@@ -10,6 +10,8 @@ import { installCard } from '../core/pwa.js';
 import { isCourse, courseLevel, courseStars } from '../core/course.js';
 import { playerName, initial } from '../core/profile.js';
 import logoKnight from '../assets/logo-knight.png';
+import { acctSlot } from '../core/acct.js';
+import { session } from '../core/cloud.js';
 
 const TASK = {
   puz: { ic: 'f-puzzle', c: 'c-mint', hint: 'Latih mata nampak tactic.' },
@@ -18,16 +20,19 @@ const TASK = {
   end: { ic: 'f-trophy', c: 'c-kaya', hint: 'Satu endgame lawan engine.' },
 };
 
-// Bar atas: logo (phone sahaja) dan profil.
+// Bar atas: logo (phone sahaja), dan akaun: Log masuk / Daftar, atau menu akaun.
+// Belum log masuk: profil dalam device ni masih ada (avatar je), sebelah butang Log masuk.
 function topbar() {
   const nm = playerName();
+  const me = session() ? '' : `<a class="me" href="#profil" title="Profil">${`<span class="avatar" style="background:${profColor()}">${esc(initial())}</span>`}<span>${nm ? esc(nm) : 'Profil'}</span></a>`;
   return `<div class="topbar"><a class="top-logo" href="#utama" aria-label="Masta Chess"><img src="${logoKnight}" alt=""><span class="tw"><b>Masta</b><b>Chess</b></span></a>
-    <a class="me" href="#profil" title="Profil">${`<span class="avatar" style="background:${profColor()}">${esc(initial())}</span>`}<span>${nm ? esc(nm) : 'Profil'}</span>${icon('down')}</a></div>`;
+    <div class="top-right">${me}${acctSlot('top')}</div></div>`;
 }
 
 // Kali pertama buka: tanya dah reti main ke belum, supaya laluan mula dari tempat yang betul.
 function welcome() {
   return `<section class="page home welcome">
+    <div class="wl-top">${session() ? '' : '<span>Dah ada akaun?</span><a class="btn small outline" href="#masuk">Log masuk</a>'}</div>
     <div class="wl-brand"><img src="${logoKnight}" alt=""><span class="brand-word"><b>Masta</b><b>Chess</b></span></div>
     <h1>Belajar chess dari kosong sampai rating 1500.</h1>
     <p class="wl-sub">Pelajaran pendek, puzzle dari game sebenar, dan bot yang main macam manusia. Masta tunjuk silap kau dan sebab dia.</p>

@@ -12,7 +12,7 @@
 // Keselamatan: publishable key selamat untuk browser. Data dilindungi Row Level Security dalam
 // Supabase (lihat supabase/schema.sql): parent cuma boleh baca dan ubah anak sendiri.
 // Login guna no phone je (tanpa PIN atau SMS): password dijana dari no phone.
-import { store, save, onSave, activeProf, linkProfile, profileForKid, addKidProfile, replaceActive, switchProfile, streak } from './store.js';
+import { store, save, onSave, activeProf, linkProfile, profileForKid, addKidProfile, replaceActive, switchProfile, streak, dropProfiles, ownedProfiles } from './store.js';
 
 export const SB_URL = 'https://tvetmynaferllevyicvv.supabase.co';
 export const SB_KEY = 'sb_publishable_OaNjzF8tGKGixaMClcQ3Dw_K81uOcda';
@@ -49,6 +49,7 @@ const MSG = {
   auth: 'Sesi tamat. Log masuk semula.',
   busy: 'Terlalu banyak cubaan. Tunggu sekejap, lepas tu cuba lagi.',
   gone: 'Anak ni dah tak ada dalam akaun ni.',
+  unsynced: 'Ada progress yang belum disimpan ke cloud sebab takde internet. Kalau log keluar sekarang, progress tu hilang dari device ni.',
 };
 class CloudError extends Error { constructor(code, msg) { super(msg || MSG[code] || 'Ada masalah dengan cloud. Cuba lagi.'); this.code = code; } }
 const errOf = (status, j) => {
@@ -81,10 +82,11 @@ async function req(path, { method = 'GET', body, token, prefer, keepalive } = {}
 // ───────── Sesi parent ─────────
 let SES = readJSON(SKEY);
 const setSession = (j, phone) => {
-  SES = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, phone };
+  const md = (j.user && j.user.user_metadata) || {};
+  SES = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, phone, name: md.name || (SES && SES.name) || '' };
   writeJSON(SKEY, SES);
 };
-export const session = () => (SES && SES.uid ? { uid: SES.uid, phone: SES.phone } : null);
+export const session = () => (SES && SES.uid ? { uid: SES.uid, phone: SES.phone, name: SES.name || '' } : null);
 
 async function login(phone) {
   const j = await req('/auth/v1/token?grant_type=password', { method: 'POST', body: creds(phone) });
@@ -112,26 +114,45 @@ async function api(path, opt = {}) {
   }
 }
 
-// Masuk guna no phone. Kalau belum daftar, pulang { fresh: true } supaya UI tanya dulu sebelum daftar.
-export async function enter(raw, create) {
+// Log masuk guna no phone. Belum daftar: pulang { fresh: true }.
+export async function signIn(raw) {
   const phone = normPhone(raw);
   if (!phone) throw new CloudError('phone', 'No phone tak betul. Contoh: 012-345 6789.');
-  if (create) {
-    try {
-      const j = await req('/auth/v1/signup', { method: 'POST', body: { ...creds(phone), data: { phone } } });
-      if (j && j.access_token) { setSession(j, phone); return { phone }; }
-    } catch (e) { if (e.code !== 'user_already_exists') throw e; }
-    await login(phone);
-    return { phone };
-  }
   try { await login(phone); return { phone }; }
   catch (e) { if (e.code === 'invalid_credentials') return { phone, fresh: true }; throw e; }
 }
-export async function logout() {
-  await flush().catch(() => {});
-  const t = SES && SES.at;
+// Daftar akaun parent. Dah daftar: pulang { exists: true } (tak log masuk terus, supaya parent tahu).
+export async function signUp(raw, name) {
+  const phone = normPhone(raw);
+  if (!phone) throw new CloudError('phone', 'No phone tak betul. Contoh: 012-345 6789.');
+  const nm = String(name || '').trim().slice(0, 40);
+  try {
+    const j = await req('/auth/v1/signup', { method: 'POST', body: { ...creds(phone), data: { phone, name: nm } } });
+    if (j && j.access_token) { setSession(j, phone); return { phone }; }
+    if (j && j.id) return { phone, exists: true }; // Supabase sorok akaun yang dah wujud dalam sesetengah setting
+  } catch (e) { if (e.code === 'user_already_exists') return { phone, exists: true }; throw e; }
+  return { phone, exists: true };
+}
+// Log keluar: simpan progress dulu, lepas tu buang profil anak akaun ni dari device ni (progress selamat dalam cloud).
+// Kalau progress tak dapat disimpan (takde internet), throw 'unsynced' kecuali force.
+export async function logout(force) {
+  if (!SES) return;
+  const p = activeLink();
+  try { await flush(); } catch (e) { if (!force && p && meta(p.kid).dirty) throw new CloudError('unsynced'); }
+  const t = SES.at, uid = SES.uid;
   SES = null; writeJSON(SKEY, null); KIDS = null;
   if (t) req('/auth/v1/logout', { method: 'POST', token: t }).catch(() => {});
+  const mine = ownedProfiles(uid).map((x) => x.id);
+  if (mine.length) dropProfiles(mine, '#utama');
+  else { location.hash = '#utama'; location.reload(); }
+}
+// Padam akaun parent dan semua anak dalam cloud. Progress dalam device ni kekal sebagai profil biasa.
+export async function deleteAccount() {
+  await api('/rest/v1/rpc/delete_my_account', { method: 'POST', body: {} });
+  const uid = SES.uid;
+  for (const x of ownedProfiles(uid)) linkProfile(x.id, null);
+  SES = null; writeJSON(SKEY, null); KIDS = null;
+  location.hash = '#utama'; location.reload();
 }
 
 // ───────── Anak ─────────
@@ -187,7 +208,18 @@ export async function playAs(kid) {
   const r = await pull(kid.id);
   setMeta(kid.id, { at: r.data_at, dirty: false });
   const nm = (kid.summary && kid.summary.name) || kid.username;
-  addKidProfile({ kid: kid.id, user: kid.username, owner: SES.uid, name: nm }, r.data || { name: nm });
+  const link = { kid: kid.id, user: kid.username, owner: SES.uid, name: nm };
+  const data = r.data || { name: nm };
+  // Profil aktif kosong (device baru): guna profil tu terus, tak perlu buat profil baru.
+  const cur = activeProf();
+  if (cur && !cur.kid && work(store) <= 0 && !store.start) {
+    linkProfile(cur.id, link);
+    applying = true;
+    location.hash = '#utama';
+    replaceActive(data);
+    return;
+  }
+  addKidProfile(link, data);
 }
 
 // ───────── Ringkasan progress (untuk parent) ─────────

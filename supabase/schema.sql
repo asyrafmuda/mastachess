@@ -70,3 +70,14 @@ create or replace view public.admin_stats with (security_invoker = true) as
     (select count(*) from public.kids) as kids,
     (select count(*) from public.kids where data_at > now() - interval '7 days') as kids_active_7d;
 revoke all on public.admin_stats from anon, authenticated;
+
+-- Parent padam akaun sendiri (dan semua anak, sebab on delete cascade) dari page Akaun.
+create or replace function public.delete_my_account() returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Belum log masuk' using errcode = '28000';
+  end if;
+  delete from auth.users where id = auth.uid();
+end; $$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

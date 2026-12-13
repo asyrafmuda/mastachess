@@ -5,11 +5,13 @@ import { store, activeProf } from '../core/store.js';
 import { render } from '../core/app.js';
 import { icon } from '../core/ui.js';
 import {
-  session, enter, logout, listKids, kidsCache, userFree, addKid, deleteKid, playAs, flush,
+  session, listKids, kidsCache, userFree, addKid, deleteKid, playAs, flush, deleteAccount, logout,
   syncState, showPhone, normUser, okUser, summary,
 } from '../core/cloud.js';
 
-const A = { phone: '', step: 'phone', busy: '', msg: '', err: '', uname: '', kname: '', useHere: null, ucheck: '', askDel: '', loadErr: '' };
+const A = { busy: '', msg: '', err: '', uname: '', kname: '', useHere: null, ucheck: '', askDel: '', loadErr: '', askGone: false, askOut: false };
+// Mesej sekali selepas daftar (dari page Daftar).
+export const setAkaunNote = (m) => { A.msg = m; };
 let loading = false;
 
 const dayKey = (d) => d.toLocaleDateString('sv');
@@ -36,29 +38,6 @@ async function load() {
   try { await listKids(); } catch (e) { A.loadErr = e.message; }
   loading = false;
   render();
-}
-
-// ───────── Belum masuk ─────────
-function loginView() {
-  const form = A.step === 'confirm'
-    ? `<p class="ak-q">No <b>${esc(showPhone(A.phone))}</b> belum daftar lagi. Daftar akaun baru dengan no ni?</p>
-       <div class="row"><button class="btn primary" data-act="aksignup" ${A.busy ? 'disabled' : ''}>${A.busy ? 'Tengah daftar…' : 'Daftar'}</button><button class="btn" data-act="akback">Tukar no</button></div>`
-    : `<label class="field"><span>No phone parent</span><input id="ak-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="012-345 6789" value="${esc(A.phone)}"></label>
-       <button class="btn primary" data-act="akenter" ${A.busy ? 'disabled' : ''}>${A.busy ? 'Tengah semak…' : 'Teruskan'}</button>`;
-  return `<div class="ak-grid">
-    <div class="ak-card ak-login">
-      <h2>${icon('phone')}Masuk guna no phone</h2>
-      <p class="muted">Dah daftar, terus masuk. Belum daftar, kami tanya dulu sebelum buat akaun.</p>
-      ${form}
-      ${A.err ? `<p class="ak-err">${esc(A.err)}</p>` : ''}
-    </div>
-    <ol class="ak-how">
-      <li><b>Parent masuk guna no phone</b><span>Satu akaun untuk satu keluarga.</span></li>
-      <li><b>Buat username untuk setiap anak</b><span>Contoh: aiman_08. Setiap anak ada progress sendiri.</span></li>
-      <li><b>Progress disimpan sendiri</b><span>Buka kat phone, tablet atau laptop lain, sambung dari tempat yang sama.</span></li>
-    </ol>
-  </div>
-  <p class="ak-note">Kami simpan no phone dan progress catur je. Untuk anak, guna nama samaran pun boleh.</p>`;
 }
 
 // ───────── Dah masuk ─────────
@@ -137,7 +116,12 @@ function accountView() {
     <h2 class="sec">Anak</h2>
     ${list}
     ${kids ? addForm(kids) : ''}
-    <div class="ak-foot"><span>${icon('phone')}Akaun: <b>${esc(showPhone(ses.phone))}</b></span><button class="btn small ghost" data-act="aklogout">Log keluar</button></div>`;
+    <div class="ak-danger">
+      <div><b>Padam akaun</b><small>Padam akaun parent dan semua progress anak dalam cloud. Progress dalam device ni kekal.</small></div>
+      ${A.askGone
+        ? `<div class="row"><button class="btn small danger" data-act="akgoneok" ${A.busy ? 'disabled' : ''}>${A.busy === 'gone' ? 'Tengah padam…' : 'Ya, padam terus'}</button><button class="btn small" data-act="akgoneno">Batal</button></div>`
+        : '<button class="btn small outline danger-o" data-act="akgone">Padam akaun</button>'}
+    </div>`;
 }
 
 export default {
@@ -145,13 +129,28 @@ export default {
   match: (h) => (h === 'akaun' ? '' : null),
   render() {
     const ses = session();
+    if (!ses) {
+      return `<section class="page akaun">
+        <header class="page-head"><h1>Akaun parent</h1><p>Simpan progress anak dalam cloud. Tukar phone atau guna laptop, progress tetap ada.</p></header>
+        <div class="ak-card ak-out">
+          <p>Log masuk atau daftar akaun parent dulu. Percuma, guna no phone je.</p>
+          <div class="row"><a class="btn primary" href="#daftar">Daftar percuma</a><a class="btn" href="#masuk">Log masuk</a></div>
+        </div>
+        <ol class="ak-how">
+          <li><b>Parent daftar guna no phone</b><span>Satu akaun untuk satu keluarga.</span></li>
+          <li><b>Buat username untuk setiap anak</b><span>Contoh: aiman_08. Setiap anak ada progress sendiri.</span></li>
+          <li><b>Progress disimpan sendiri</b><span>Buka kat phone, tablet atau laptop lain, sambung dari tempat yang sama.</span></li>
+        </ol>
+      </section>`;
+    }
     return `<section class="page akaun">
-      <header class="page-head"><h1>Akaun parent</h1><p>${ses ? 'Tengok progress setiap anak, dan pilih siapa main dalam device ni.' : 'Simpan progress anak dalam cloud. Tukar phone atau guna laptop, progress tetap ada.'}</p></header>
-      ${ses ? accountView() : loginView()}
+      <header class="page-head ak-head"><div><h1>Akaun parent</h1><p>${esc(ses.name ? `${ses.name} · ` : '')}${esc(showPhone(ses.phone))}</p></div>
+        <button class="btn small outline" data-act="akout">${icon('logout')}Log keluar</button></header>
+      ${A.askOut ? `<div class="ak-sync warn">${icon('cloud')}<span>Ada progress belum disimpan ke cloud (takde internet). Log keluar sekarang, progress tu hilang dari device ni.</span><button class="btn small danger" data-act="akoutforce">Log keluar juga</button><button class="btn small" data-act="akoutno">Batal</button></div>` : ''}
+      ${accountView()}
     </section>`;
   },
   onInput(el) {
-    if (el.id === 'ak-phone') { A.phone = el.value; A.err = ''; }
     if (el.id === 'ak-kname') A.kname = el.value;
     if (el.id === 'ak-use') A.useHere = el.checked;
     if (el.id === 'ak-uname') {
@@ -172,25 +171,17 @@ export default {
     }
   },
   actions: {
-    akenter: async () => {
-      const el = document.getElementById('ak-phone');
-      if (el) A.phone = el.value;
-      A.busy = 'enter'; A.err = ''; render();
-      try {
-        const r = await enter(A.phone, false);
-        A.phone = r.phone;
-        if (r.fresh) A.step = 'confirm';
-        else { A.step = 'phone'; load(); }
-      } catch (e) { A.err = e.message; }
-      A.busy = ''; render();
+    akout: async () => {
+      try { await logout(false); } catch (e) { if (e.code === 'unsynced') A.askOut = true; else A.err = e.message; render(); }
     },
-    aksignup: async () => {
-      A.busy = 'signup'; A.err = ''; render();
-      try { await enter(A.phone, true); A.step = 'phone'; load(); } catch (e) { A.err = e.message; }
-      A.busy = ''; render();
+    akoutforce: () => logout(true),
+    akoutno: () => { A.askOut = false; render(); },
+    akgone: () => { A.askGone = true; render(); },
+    akgoneno: () => { A.askGone = false; render(); },
+    akgoneok: async () => {
+      A.busy = 'gone'; A.err = ''; render();
+      try { await deleteAccount(); } catch (e) { A.err = e.message; A.busy = ''; A.askGone = false; render(); }
     },
-    akback: () => { A.step = 'phone'; A.err = ''; render(); },
-    aklogout: async () => { await logout(); Object.assign(A, { phone: '', step: 'phone', err: '', uname: '', kname: '', useHere: null, ucheck: '' }); render(); window.dispatchEvent(new Event('masta:cloud')); },
     akreload: () => { A.loadErr = ''; load(); },
     akadd: async () => {
       const u = normUser(A.uname);
@@ -204,7 +195,7 @@ export default {
         Object.assign(A, { uname: '', kname: '', ucheck: '', useHere: false });
         await listKids().catch(() => {});
         A.busy = '';
-        if (!useHere) A.msg = `@${r.kid.username} ditambah. Tekan "Main sebagai" untuk mula main dalam device ni.`;
+        A.msg = useHere ? `@${r.kid.username} ditambah. Progress dalam device ni sekarang disimpan untuk dia.` : `@${r.kid.username} ditambah. Tekan "Main sebagai" untuk mula main dalam device ni.`;
       } catch (e) { A.err = e.message; }
       A.busy = ''; render();
       window.dispatchEvent(new Event('masta:cloud'));

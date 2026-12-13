@@ -20,7 +20,9 @@ import endgame, { endgameList, nextEndgame } from './pages/endgame.js';
 import guide from './pages/guide.js';
 import profil from './pages/profil.js';
 import akaun from './pages/akaun.js';
+import { masuk, daftar, privasi } from './pages/auth.js';
 import { cloudStart, syncState, flush, checkRemote, session } from './core/cloud.js';
+import { acctSlot, refreshSlots, ACCT_ACTIONS } from './core/acct.js';
 import analysis from './pages/analysis.js';
 import games from './pages/games.js';
 import course from './pages/course.js';
@@ -40,7 +42,7 @@ import { BOTS, botMove } from './core/bots.js';
 import { engineSearch } from './core/engine.js';
 
 // Urutan penting: page pertama ialah default bila hash tak dikenali.
-register(home, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, books, akaun, guide, profil);
+register(home, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, books, akaun, masuk, daftar, privasi, guide, profil);
 
 // Menu: rail kiri (desktop) dan tab bawah (phone). `mobile: false` = tak masuk tab bawah.
 const NAV = [
@@ -66,18 +68,11 @@ function navFoot() {
   const tr = e.trend > 0 ? icon('up', 'up') : e.trend < 0 ? icon('down', 'down') : '';
   $('#nav-foot').innerHTML = `<span class="nav-deco cg-wrap" aria-hidden="true"><piece class="king white"></piece><piece class="pawn white"></piece></span>
     <a class="elo-card" href="#profil" title="Catat Elo kau dalam Profil"><span>${icon('f-chart')}${e.label}</span><b>${e.v}${tr}</b></a>
-    ${cloudChip()}
-    <p class="cheer">${icon('f-star')}<span>Terus belajar! Jadi lebih hebat 💪</span></p>`;
+    ${acctSlot('side')}`;
 }
 window.addEventListener('masta:profile', navFoot);
-// Status cloud kecil bawah sidebar: siapa main dan progress dah disimpan atau belum.
-function cloudChip() {
-  const st = syncState();
-  if (!st.linked) return '';
-  const t = st.state === 'offline' || st.state === 'err' ? 'Belum disimpan' : st.state === 'sending' || st.dirty ? 'Tengah simpan' : 'Disimpan';
-  return `<a class="cloud-chip ${st.state === 'offline' || st.state === 'err' ? 'warn' : ''}" href="#akaun" title="Akaun parent">${icon('cloud')}<span>@${esc(st.user)}</span><small>${t}</small></a>`;
-}
-window.addEventListener('masta:cloud', () => { navFoot(); if (S.page && S.page.id === 'akaun') render(); });
+// Status akaun atau cloud berubah: kemas kini butang akaun, dan page Akaun kalau tengah buka.
+window.addEventListener('masta:cloud', () => { refreshSlots(); if (S.page && S.page.id === 'akaun') render(); });
 
 // Butang harian: Utama → latihan yang sesuai.
 function go(k) {
@@ -109,6 +104,8 @@ const GLOBAL = {
   revlines: () => nextDrill(),
   revpuz: () => navigate('puzzle', { retry: true }),
   revmine: () => navigate('puzzle-silap'),
+  // Akaun (menu akaun, tukar anak, log keluar)
+  ...ACCT_ACTIONS,
   // PWA
   install: () => install(),
   noinstall: () => { hideInstall(); render(); },
@@ -125,6 +122,12 @@ const onInput = (e) => { if (S.page && S.page.onInput && e.target.matches('input
 document.addEventListener('input', (e) => { if (e.target.type !== 'checkbox' && e.target.type !== 'file' && e.target.tagName !== 'SELECT') onInput(e); });
 document.addEventListener('change', (e) => { if (e.target.type === 'checkbox' || e.target.type === 'file' || e.target.tagName === 'SELECT') onInput(e); });
 document.addEventListener('keydown', (e) => {
+  // Enter dalam kotak isi borang: tekan butang yang ditanda dengan data-enter.
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.enter) {
+    const b = document.querySelector(`[data-act="${e.target.dataset.enter}"]`);
+    if (b && !b.disabled) { e.preventDefault(); b.click(); }
+    return;
+  }
   if (e.target.matches && e.target.matches('input, select, textarea')) return;
   if (S.page && S.page.onKey) S.page.onKey(e);
 });
@@ -134,7 +137,7 @@ if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoices
 
 if (__DEBUG__) {
   window.__chess = { Chess };
-  window.__app = { S, store, LESSONS, ENDGAMES, PZD, loadPZ, navigate, pages: { lesson, puzzle, play, duo, scan, calc, champ, endgame, basics, analysis, akaun }, cloud: { flush, checkRemote, syncState, session, save }, bots: { BOTS, botMove }, engine: { engineSearch }, B };
+  window.__app = { S, store, LESSONS, ENDGAMES, PZD, loadPZ, navigate, pages: { lesson, puzzle, play, duo, scan, calc, champ, endgame, basics, analysis, akaun }, cloud: { flush, checkRemote, syncState, session, save }, auth: { masuk, daftar }, bots: { BOTS, botMove }, engine: { engineSearch }, B };
 }
 initPwa(() => render());
 route();

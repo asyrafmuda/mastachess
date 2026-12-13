@@ -63,6 +63,20 @@ export function addKidProfile(link, data) {
   PROF.active = id; saveProf(); reload();
   return true;
 }
+// Buang profil (dan progress dalam device) lepas log keluar. Progress dah selamat dalam cloud.
+// Kalau semua profil dibuang, buat satu profil kosong supaya app tetap boleh guna.
+export function dropProfiles(ids, to) {
+  for (const id of ids) {
+    const p = PROF.list.find((x) => x.id === id);
+    if (p) { try { localStorage.removeItem(p.key); } catch (e) { /* tak apa */ } }
+  }
+  PROF.list = PROF.list.filter((x) => !ids.includes(x.id));
+  if (!PROF.list.length) { const id = 'p' + Date.now().toString(36); PROF.list.push({ id, key: 'masta.' + id, color: COLORS[3] }); }
+  if (!PROF.list.some((x) => x.id === PROF.active)) PROF.active = PROF.list[0].id;
+  saveProf();
+  location.hash = to || '#utama'; location.reload();
+}
+export const ownedProfiles = (owner) => PROF.list.filter((x) => x.owner === owner);
 // Ganti progress profil aktif dengan data dari cloud, lepas tu muat semula page.
 export function replaceActive(data) {
   try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { return false; }
