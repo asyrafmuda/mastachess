@@ -32,10 +32,12 @@ Kat phone ada tab bar kat bawah, kat laptop ada sidebar kat kiri dengan logo dan
 | Akaun | `#akaun` | Akaun parent dalam cloud (Supabase). Buat username unik untuk setiap anak, tengok progress setiap anak (rating puzzle, puzzle betul, line hafal, endgame, aktif bila), dan pilih siapa main dalam device ni. Progress anak disimpan sendiri ke cloud dan boleh sambung kat device lain. Lihat bahagian **Akaun dan cloud** |
 | Panduan | `#panduan` | Install app, plan ke 1500, checklist, corak, kredit |
 
-**Repertoire**: 104 line, 12 opening:
+**Repertoire**: 153 line, 20 opening (8 opening terakhir ditambah Dis 2026 ikut senarai opening popular chess.com):
 
-- **Putih**: London System (10), Italian Game (8), Ruy Lopez (8), Queen's Gambit (7), Scotch Game (9), Vienna Game (8)
-- **Hitam**: Caro-Kann (13), Queen's Gambit Declined (9), Sicilian Defense (10), French Defense (8), King's Indian Defense (7), Scandinavian (7)
+- **Putih**: London System (10), Italian Game (8), Ruy Lopez (8), Queen's Gambit (7), Scotch Game (9), Vienna Game (8), English Opening (6), King's Gambit (6), Alapin Sicilian (7), King's Indian Attack (5)
+- **Hitam**: Caro-Kann (13), Queen's Gambit Declined (9), Sicilian Defense (10), French Defense (8), King's Indian Defense (7), Scandinavian (7), 1...e5 Open Game (8), Slav Defense (6), Pirc Defense (6), Dutch Stonewall (5)
+
+Setiap line repertoire disemak: move sah (validate.mjs), dan setiap move pihak kau disemak dengan Stockfish supaya tiada silap besar (2.f4 dalam King's Gambit memang gambit). Eval dalam nota ikut Stockfish.
 
 **Mana satu nak pilih?** Di atas page Opening Putih dan Hitam ada cadangan ikut gaya pemain (contoh Hitam: Caro-Kann + QGD untuk solid, Sicilian + King's Indian untuk agresif) dan jadual banding cepat (gaya, susah, banyak mana nak hafal). Buka mana-mana opening untuk tengok move awal, idea, kelebihan, kelemahan dan sesuai untuk siapa.
 

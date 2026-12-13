@@ -33,7 +33,7 @@ export const EG = Object.fromEntries(ENDGAMES.map((e) => [e.id, e]));
 // Page Opening dibahagi ikut kumpulan. Setiap kumpulan ada hash sendiri: #opening, #opening-trap, ...
 export const GROUPS = [
   { id: 'putih', hash: 'opening', name: 'Putih', cats: WHITE.map((o) => o.cat.id), blurb: 'Opening bila kau main Putih. Buka satu opening untuk tengok idea, kelebihan dan line dia, lepas tu practice sampai hafal.' },
-  { id: 'hitam', hash: 'opening-hitam', name: 'Hitam', cats: BLACK.map((o) => o.cat.id), blurb: 'Jawapan kau bila main Hitam. Lawan 1.e4: Caro-Kann, Sicilian, French, Scandinavian. Lawan 1.d4: QGD, King\'s Indian.' },
+  { id: 'hitam', hash: 'opening-hitam', name: 'Hitam', cats: BLACK.map((o) => o.cat.id), blurb: 'Jawapan kau bila main Hitam. Lawan 1.e4: Caro-Kann, Sicilian, French, Scandinavian, 1...e5, Pirc. Lawan 1.d4: QGD, King\'s Indian, Slav, Dutch.' },
   { id: 'trap', hash: 'opening-trap', name: 'Trap', cats: ['white', 'black'], blurb: 'Trap yang habiskan game cepat. Kenal corak dia, pasang bila lawan bagi peluang.' },
   { id: 'elak', hash: 'opening-elak', name: 'Elak trap', cats: ['safe'], blurb: 'Cara jawab bila lawan cuba trap yang sama pada kau.' },
   { id: 'asas', hash: 'opening-asas', name: 'Asas', cats: ['base'], blurb: 'Setup opening ringkas yang selamat untuk mula.' },

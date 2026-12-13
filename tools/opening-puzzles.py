@@ -6,8 +6,19 @@ TAGS = {
  'rep-qg': ['Queens_Gambit', 'Slav_Defense'], 'rep-scotch': ['Scotch_Game'], 'rep-vienna': ['Vienna_Game'],
  'rep-caro': ['Caro-Kann_Defense'], 'rep-qgd': ['Queens_Gambit_Declined'], 'rep-sic': ['Sicilian_Defense'],
  'rep-fr': ['French_Defense'], 'rep-kid': ['Kings_Indian_Defense'], 'rep-scan': ['Scandinavian_Defense'],
+ # Ditambah Dis 2026. Untuk opening ni, tag kena sama dengan nama keluarga opening (bukan sebahagian nama),
+ # supaya 'Slav_Defense' tak ambil 'Semi-Slav_Defense'.
+ 'rep-eng': ['English_Opening'], 'rep-kg': ['Kings_Gambit'], 'rep-alapin': ['Sicilian_Defense_Alapin_Variation'],
+ 'rep-kia': ['Kings_Indian_Attack'], 'rep-slav': ['Slav_Defense'], 'rep-pirc': ['Pirc_Defense'], 'rep-dutch': ['Dutch_Defense'],
+ 'rep-e5': ['Italian_Game', 'Ruy_Lopez', 'Scotch_Game', 'Four_Knights_Game', 'Vienna_Game', 'Kings_Gambit_Accepted'],
 }
-HERO = {'rep-london':'w','rep-italian':'w','rep-ruy':'w','rep-qg':'w','rep-scotch':'w','rep-vienna':'w','rep-caro':'b','rep-qgd':'b','rep-sic':'b','rep-fr':'b','rep-kid':'b','rep-scan':'b'}
+EXACT = {'rep-eng', 'rep-kg', 'rep-alapin', 'rep-kia', 'rep-slav', 'rep-pirc', 'rep-dutch', 'rep-e5'}
+def has(cat, ops, tags):
+    if cat not in EXACT: return any(t in ops for t in tags)
+    toks = ops.split()
+    return any(k == t or k.startswith(t + '_') for k in toks for t in tags)
+HERO = {'rep-london':'w','rep-italian':'w','rep-ruy':'w','rep-qg':'w','rep-scotch':'w','rep-vienna':'w','rep-caro':'b','rep-qgd':'b','rep-sic':'b','rep-fr':'b','rep-kid':'b','rep-scan':'b',
+        'rep-eng':'w','rep-kg':'w','rep-alapin':'w','rep-kia':'w','rep-slav':'b','rep-pirc':'b','rep-dutch':'b','rep-e5':'b'}
 cand = {k: [] for k in TAGS}
 f = open('data/lichess_db_puzzle.csv.zst', 'rb')
 r = csv.reader(io.TextIOWrapper(zstandard.ZstdDecompressor().stream_reader(f), encoding='utf-8'))
@@ -25,7 +36,7 @@ for row in r:
     if full > 28: continue
     for cat, tags in TAGS.items():
         if solver != HERO[cat]: continue
-        if any(t in ops for t in tags):
+        if has(cat, ops, tags):
             if cat == 'rep-qg' and 'Queens_Gambit_Declined' not in ops and 'Queens_Gambit_Accepted' not in ops and 'Slav_Defense' not in ops and 'Queens_Gambit' not in ops: continue
             cand[cat].append((rating, pid, fen, moves, themes, ops, pop, plays))
 print('rows', n, {k: len(v) for k, v in cand.items()})

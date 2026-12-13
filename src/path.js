@@ -58,8 +58,8 @@ export const TAHAP = [
   { id: 'repertoire', name: 'Repertoire sendiri', desc: 'Pilih opening kau dan hafal line dia.',
     steps: [
       rep('rep-putih', WHITE, 4, 'Satu opening Putih', 'Hafal 4 line dari satu opening Putih.', 'opening'),
-      rep('rep-e4', vs('1.e4'), 4, 'Hitam lawan 1.e4', 'Hafal 4 line Caro-Kann, Sicilian, French atau Scandinavian.', 'opening-hitam'),
-      rep('rep-d4', vs('1.d4'), 4, 'Hitam lawan 1.d4', "Hafal 4 line QGD atau King's Indian.", 'opening-hitam'),
+      rep('rep-e4', vs('1.e4'), 4, 'Hitam lawan 1.e4', 'Hafal 4 line dari satu opening Hitam lawan 1.e4.', 'opening-hitam'),
+      rep('rep-d4', vs('1.d4'), 4, 'Hitam lawan 1.d4', 'Hafal 4 line dari satu opening Hitam lawan 1.d4.', 'opening-hitam'),
     ] },
   { id: 'ke1500', name: 'Ke 1500', desc: 'Latihan untuk naik dari 1200 ke 1500.',
     steps: [
