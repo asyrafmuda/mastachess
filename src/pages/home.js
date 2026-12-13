@@ -12,6 +12,7 @@ import { playerName, initial } from '../core/profile.js';
 import logoKnight from '../assets/logo-knight.png';
 import { acctSlot } from '../core/acct.js';
 import { session } from '../core/cloud.js';
+import { phaseFor } from './lesson.js';
 
 const TASK = {
   puz: { ic: 'f-puzzle', c: 'c-mint', hint: 'Latih mata nampak tactic.' },
@@ -66,6 +67,12 @@ function kidHome(nx) {
     <a class="guide-link" href="#laluan">${icon('f-stairs')}<span><b>Tengok laluan penuh</b><small>${TAHAP.length} tahap, dari kenal piece sampai rating 1500.</small></span>${icon('next')}</a>
   </section>`;
 }
+// Butang line terakhir ikut fasa: Belajar dulu, lepas tu Cuba, baru Practice.
+const PH = { learn: ['eye', 'Belajar'], try: ['f-play', 'Cuba'], drill: ['f-bolt', 'Practice'] };
+function llAct(L) {
+  const ph = phaseFor(L), [ic, nm] = PH[ph];
+  return `${ph !== 'learn' ? `<a class="btn" href="#l-${L.id}">${icon('eye')}Belajar</a>` : ''}<button class="btn primary" data-act="open" data-id="${L.id}" data-m="${ph}">${icon(ic)}${nm}</button>`;
+}
 const greet = () => { const h = new Date().getHours(); return h < 11 ? 'Selamat pagi' : h < 14 ? 'Selamat tengah hari' : h < 19 ? 'Selamat petang' : 'Selamat malam'; };
 
 // Satu baris opening dalam senarai repertoire.
@@ -111,7 +118,7 @@ export default {
           <section class="panel"><div class="panel-h"><h2>Target hari ni</h2><small>${Object.keys(TARGET).length - left}/${Object.keys(TARGET).length} siap</small></div><ul class="tasks">${tasks}</ul></section>
           <section class="panel"><div class="panel-h"><h2>Line terakhir</h2><a href="#opening">Semua opening</a></div>
             <div class="last-line"><a class="ll-go" href="#l-${L.id}">${mini(L.endFen, L.hero, 'big')}<span><b>${esc(L.name)}</b><small>${esc(L.opening)}, kau ${sideName(L.hero)}</small><span class="pill-st st-${lst}"><i></i>${STATUS_NAME[lst]}</span></span></a>
-            <span class="ll-act"><a class="btn" href="#l-${L.id}">${icon('eye')}Belajar</a><button class="btn primary" data-act="open" data-id="${L.id}" data-m="drill">${icon('f-bolt')}Drill</button></span></div></section>
+            <span class="ll-act">${llAct(L)}</span></div></section>
         </div>
         <div class="home-side">
           <section class="panel"><div class="panel-h"><h2>Progress</h2></div>

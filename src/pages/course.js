@@ -7,7 +7,7 @@ import { render, navigate } from '../core/app.js';
 import { icon, mini, meter, starRow } from '../core/ui.js';
 import { LV, lvLines, lvStars, lvOpen, courseStars, courseLevel, lineStar, opzList, examIds } from '../core/course.js';
 import { row, infoBlock, firstMove } from './openings.js';
-import { openLesson, practiceCat, startSession } from './lesson.js';
+import { openLesson, practiceCat, startSession, phaseFor } from './lesson.js';
 
 let cat = '';
 const shown = new Set();
@@ -17,18 +17,18 @@ function lvGo(n) {
   if (n === 4) return navigate('opz-' + cat);
   if (n === 5) return startSession('exam', cat, examIds(cat), 5);
   const ls = lvLines(cat, n);
-  const L = ls.find((x) => lineStar(x) < 3) || ls[0];
-  const p = store.prog[L.id] || {};
-  openLesson(L.id, !p.learned ? 'learn' : !p.tried ? 'try' : 'drill');
+  // Line pertama yang belum habis Belajar atau Cuba dulu, kalau semua dah, line pertama yang belum 3 bintang.
+  const L = ls.find((x) => phaseFor(x) !== 'drill') || ls.find((x) => lineStar(x) < 3) || ls[0];
+  openLesson(L.id, phaseFor(L));
 }
 
 function lvBody(n) {
   if (n <= 3) {
-    const ls = lvLines(cat, n), learned = ls.every((L) => lineStar(L) >= 1);
+    const ls = lvLines(cat, n), learned = ls.every((L) => phaseFor(L) === 'drill');
     return `<ul class="lines">${ls.map(row).join('')}</ul>
       <div class="lv-act"><button class="btn primary" data-act="lvgo" data-n="${n}">${icon('f-play')}${ls.every((L) => lineStar(L) >= 3) ? 'Ulang' : 'Teruskan'}</button>
       ${learned && ls.length > 1 ? `<button class="btn" data-act="lvprac" data-n="${n}">${icon('bolt')}Practice semua ${ls.length} line</button>` : ''}</div>
-      <small class="hint">Setiap line ada 3 fasa: Belajar, Cuba, Practice. 1 bintang bila semua line dah dibelajar, 2 bila semua bersih sekali, 3 bila semua dah hafal.</small>`;
+      <small class="hint">Setiap line ikut turutan: Belajar, lepas tu Cuba, baru Practice. 1 bintang bila semua line dah dibelajar, 2 bila semua bersih sekali, 3 bila semua dah hafal.</small>`;
   }
   if (n === 4) {
     const c = catById[cat];
@@ -56,17 +56,18 @@ export default {
       const sub = l.n <= 3 ? `${lvLines(cat, l.n).length} line` : l.n === 4 ? `${opzList(cat).length} puzzle` : '5 line';
       return `<li><details class="lv ${state}" data-n="${l.n}" ${cur || shown.has(l.n) ? 'open' : ''}>
         <summary><span class="lv-n">${s >= 3 ? icon('tick') : !open ? icon('lock') : l.n}</span>
-          <span class="lv-t"><b>${l.name}</b><small>${esc(l.desc)} <i>${sub}</i></small></span>${starRow(s)}</summary>
+          <span class="lv-t"><b>${l.name}</b><small>${esc(l.desc)} <i>${sub}</i></small></span><span class="lv-st" data-once="lvst:${cat}:${l.n}:${s}">${starRow(s)}</span></summary>
         <div class="lv-body">${body}</div></details></li>`;
     }).join('');
-    return `<section class="page course">
+    const wide = window.innerWidth >= 1180;
+    return `<section class="page course ${c.info ? 'has-about' : ''}">
       <a class="back" href="#${g.hash}">${icon('back')}<span>Opening ${esc(g.name)}</span></a>
       <header class="course-head">${mini(catFen(cat), hero, 'big')}
         <div><h1>${esc(c.short || c.name)}</h1><p class="meta"><span class="tag side-${hero}">Kau ${sideName(hero)}</span><span>${c.info ? esc(firstMove(c.info)) : ''}</span><span>${ls.length} line</span></p>
         <div class="course-prog">${meter(st, 15)}<span>${icon('f-star')}<b>${st}</b>/15 bintang</span></div></div></header>
       <div class="row course-cta"><button class="btn cta" data-act="lvgo" data-n="${now}">${icon('f-play')}Teruskan: Level ${now}, ${LV[now - 1].name}</button><button class="btn" data-act="practice" data-cat="${cat}">${icon('bolt')}Practice campur</button></div>
       <ol class="levels">${levels}</ol>
-      ${c.info ? `<details class="about"><summary>${icon('f-info')}Tentang ${esc(c.short || c.name)}</summary>${infoBlock(c)}</details>` : ''}
+      ${c.info ? `<details class="about" ${wide ? 'open' : ''}><summary>${icon('f-info')}Tentang ${esc(c.short || c.name)}</summary>${infoBlock(c)}</details>` : ''}
     </section>`;
   },
   actions: {

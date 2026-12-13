@@ -56,8 +56,8 @@ function pickCard() {
   return `<details class="pick" ${store.pickShut ? '' : 'open'}>
     <summary><span class="pick-h">Mana satu nak pilih?</span><span class="chev">${icon('next')}<span class="lbl-open">Buka</span><span class="lbl-close">Tutup</span></span></summary>
     <div class="pick-body"><p class="pick-lead">${esc(P.lead)}</p><ul class="pick-list">${rows}</ul>
-    <h3 class="cmp-h">Banding cepat</h3>
-    <div class="cmp"><div class="cmp-row cmp-head" aria-hidden="true"><span>Opening</span><span>Gaya</span><span>Susah</span><span>Hafal</span></div>${cmp}</div>
+    <details class="cmp-box"><summary>${icon('next')}Banding cepat: ${group.cats.filter((c) => catById[c].info).length} opening</summary>
+    <div class="cmp"><div class="cmp-row cmp-head" aria-hidden="true"><span>Opening</span><span>Gaya</span><span>Susah</span><span>Hafal</span></div>${cmp}</div></details>
     <p class="pick-note">${esc(P.note)}</p></div></details>`;
 }
 

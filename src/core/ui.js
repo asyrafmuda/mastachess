@@ -112,9 +112,13 @@ export const dot = (st) => `<span class="dot ${st}" title="${STATUS_NAME[st]}"><
 
 // Kad cikgu: mesej utama setiap skrin latihan. kind: '' | 'ok' | 'no'
 // Masta bercakap: avatar kuda bermahkota + belon. kind: '' | 'ok' | 'no'.
-export function say(kind, head, lines = []) {
-  const ic = kind === 'ok' ? icon('tick') : kind === 'no' ? icon('cross') : '';
-  return `<div class="say ${kind}" role="status"><span class="say-av" aria-hidden="true"><img src="${logoKnight}" alt=""></span><div class="say-b"><h3>${ic}<span>${head}</span></h3>${lines.filter(Boolean).map((l) => `<p>${l}</p>`).join('')}</div></div>`;
+// o.fx: kunci animasi (default dari jenis + tajuk, jadi belon beranimasi bila mesej berubah, bukan setiap render).
+// o.burst: percikan kecil sekeliling avatar untuk momen siap.
+export function say(kind, head, lines = [], o = {}) {
+  const ic = kind === 'ok' ? icon('tick') : kind === 'no' ? icon('cross') : kind === 'lock' ? icon('lock') : '';
+  const key = String(o.fx || `say|${kind}|${head}`).replace(/<[^>]*>/g, '').replace(/["&]/g, '').slice(0, 90);
+  const burst = o.burst ? `<span class="burst">${'<i></i>'.repeat(10)}</span>` : '';
+  return `<div class="say ${kind}" role="status" data-fx="${key}"><span class="say-av" aria-hidden="true"><img src="${logoKnight}" alt="">${burst}</span><div class="say-b"><h3>${ic}<span>${head}</span></h3>${lines.filter(Boolean).map((l) => `<p>${l}</p>`).join('')}</div></div>`;
 }
 
 // Tab di atas page Main: lawan bot, sejarah game, papan analisis.

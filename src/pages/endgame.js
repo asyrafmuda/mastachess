@@ -164,7 +164,7 @@ export const endgameList = {
           <span class="lv-t"><b>${l.name}</b><small>${esc(l.desc)} <i>${p}/${list.length} lulus</i></small></span></summary>
         <div class="lv-body">${open ? `<div class="eg-list">${rows}</div>` : `<p class="lv-lock">${icon('lock')}Lulus separuh dari level ${l.n - 1} untuk buka.</p>`}</div></details></li>`;
     }).join('');
-    return `<section class="page course">
+    return `<section class="page course egc">
       <header class="page-head"><h1>Endgame</h1><p>Bila dah menang material, kau kena tahu cara habiskan. Setiap posisi ada contoh dulu, lepas tu lawan engine paling kuat.</p></header>
       <div class="course-prog eg-prog">${meter(done, total)}<span>${icon('f-star')}<b>${stars}</b>/${total * 3} bintang, ${done}/${total} lulus</span></div>
       ${nx ? `<div class="row course-cta"><a class="btn cta" href="#e-${nx.id}">${icon('f-play')}Teruskan: ${esc(nx.name)}</a></div>` : ''}

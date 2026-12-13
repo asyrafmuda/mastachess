@@ -12,11 +12,38 @@ import { S, T, newTick, render, navigate } from '../core/app.js';
 import { icon, label, movesGrid, meter, say, starRow } from '../core/ui.js';
 import { judgeMove, judged, gradeHtml, whyText, evalText, engineOn } from '../core/coach.js';
 import { readMove } from '../core/explain.js';
+import { lvOpen } from '../core/course.js';
 
 let L = null, mode = 'learn', ply = 0, auto = null, D = null;
+// Mesej sekali (contoh: kenapa fasa dikunci, atau kenapa dibawa ke line ni).
+let flash = '';
+// Line ni dibuka dari Ulang hari ni: butang seterusnya terus ke line ulangan lain.
+let review = false;
 
 // ───────── navigasi antara line ─────────
-export const openLesson = (id, m, sess) => navigate('l-' + id, { mode: m || 'learn', sess });
+export const openLesson = (id, m, sess, note) => navigate('l-' + id, { mode: m || 'learn', sess, note });
+
+// Susunan fasa: Belajar dulu, lepas tu Cuba, baru Practice.
+// Line yang dah pernah dipractice (atau dah cuba) terus ke Practice.
+export function phaseFor(x) {
+  const p = store.prog[x.id] || {};
+  if (p.runs || p.tried) return 'drill';
+  return p.learned ? 'try' : 'learn';
+}
+const ready = (x) => phaseFor(x) === 'drill';
+const inSess = () => !!(SESS && L && SESS.ids[SESS.k] === L.id);
+const canTry = () => { const p = store.prog[L.id] || {}; return !!(p.learned || p.tried || p.runs); };
+const canDrill = () => ready(L) || inSess();
+// Line seterusnya dalam course: line pertama (ikut susunan level) yang belum habis Belajar atau Cuba, dalam level yang dah terbuka.
+function nextInCourse(x) {
+  const c = catById[x.cat];
+  if (!c || !c.levels) return null;
+  const order = c.levels.flat().map((id) => byId[id]).filter(Boolean);
+  const i = order.findIndex((y) => y.id === x.id);
+  const lvOf = (y) => c.levels.findIndex((lv) => lv.includes(y.id)) + 1;
+  const cand = [...order.slice(i + 1), ...order.slice(0, Math.max(0, i))].filter((y) => y.id !== x.id && lvOpen(x.cat, lvOf(y)));
+  return cand.find((y) => !ready(y)) || null;
+}
 
 // ───────── sesi: practice satu level, atau ujian opening ─────────
 // SESS = { kind: 'level' | 'exam', cat, n, ids, k, res: [{ id, mistakes, hints }] }
@@ -38,9 +65,16 @@ export function practiceCat(cat) {
   const curId = S.page && S.page.id === 'lesson' && L ? L.id : null;
   const due = dueLines(ls).filter((x) => x.id !== curId);
   if (due.length) return openLesson(due[0].id, 'drill');
-  let pool = ls.filter((x) => statusOf(x) !== 'full' && x.id !== curId);
-  if (!pool.length) pool = ls.filter((x) => x.id !== curId);
-  if (!pool.length) pool = ls;
+  // Practice hanya untuk line yang dah lepas Belajar dan Cuba.
+  const ok = ls.filter(ready);
+  let pool = ok.filter((x) => statusOf(x) !== 'full' && x.id !== curId);
+  if (!pool.length) pool = ok.filter((x) => x.id !== curId);
+  if (!pool.length && ok.length) pool = ok;
+  if (!pool.length) {
+    const c = catById[cat];
+    const first = (c && c.levels ? c.levels.flat().map((id) => byId[id]).filter(Boolean) : ls).find((x) => !ready(x)) || ls[0];
+    return openLesson(first.id, phaseFor(first), false, 'Belum ada line yang sedia untuk Practice. Belajar dan Cuba line ni dulu.');
+  }
   const started = pool.filter((x) => statusOf(x) === 'half');
   openLesson(pick(started.length ? started : pool).id, 'drill');
 }
@@ -49,15 +83,31 @@ export function nextDrill() {
     if (sessNext()) return;
     const cat = SESS.cat; SESS = null; navigate('op-' + cat); return;
   }
-  const curId = S.page && S.page.id === 'lesson' && L ? L.id : null;
+  const onLesson = S.page && S.page.id === 'lesson' && L;
+  const curId = onLesson ? L.id : null;
+  // Dalam course: terus ke line seterusnya yang belum habis, dalam fasa yang betul.
+  if (onLesson && catById[L.cat] && catById[L.cat].levels) {
+    const nx = nextInCourse(L);
+    if (nx) return openLesson(nx.id, phaseFor(nx));
+    return navigate('op-' + L.cat);
+  }
   // Ulangan berjadual dulu: line yang dah sampai masa ulang.
   const due = dueLines(LESSONS).filter((x) => x.id !== curId);
   if (due.length) return openLesson(due[0].id, 'drill');
-  if (S.page && S.page.id === 'lesson' && isRep(L)) return practiceCat(L.cat);
+  if (onLesson && isRep(L)) return practiceCat(L.cat);
   let pool = LESSONS.filter((x) => x.id !== curId && statusOf(x) !== 'full');
   if (!pool.length) pool = LESSONS.filter((x) => x.id !== curId);
   const started = pool.filter((x) => statusOf(x) === 'half');
-  openLesson(pick(started.length ? started : pool).id, 'drill');
+  const nx = pick(started.length ? started : pool);
+  openLesson(nx.id, phaseFor(nx));
+}
+// Ulangan dari Utama: line yang sampai masa ulang (semua dah pernah dipractice), kalau takde, line seterusnya.
+export function reviewNext() {
+  const curId = S.page && S.page.id === 'lesson' && L ? L.id : null;
+  const due = dueLines(LESSONS).filter((x) => x.id !== curId);
+  if (due.length) return navigate('l-' + due[0].id, { mode: 'drill', review: true });
+  if (review) { review = false; return navigate('utama'); }
+  return nextDrill();
 }
 
 // ───────── belajar ─────────
@@ -75,12 +125,12 @@ function engineLine(m) {
   if (!r) { judgeLater(m); return '<span class="eng wait">Masta tengah nilai move ni…</span>'; }
   return `<span class="eng">${gradeHtml(r.key)} ${esc(whyText(r, m.color === L.hero))} <em>Eval ${evalText(r.evalWhite)}</em></span>`;
 }
-function setPly(n) { ply = Math.max(0, Math.min(L.line.length, n)); render(); }
+function setPly(n, keep) { if (!keep) flash = ''; ply = Math.max(0, Math.min(L.line.length, n)); render(); }
 // Belajar: kalau move seterusnya milik lawan, lawan jalan sendiri lepas sekejap.
 const oppNext = () => ply < L.line.length && L.line[ply].color !== L.hero;
 function oppAuto(delay = 750) {
   const t = T.n;
-  setTimeout(() => { if (t !== T.n || mode !== 'learn' || !oppNext()) return; setPly(ply + 1); maybeDone(); }, delay);
+  setTimeout(() => { if (t !== T.n || mode !== 'learn' || !oppNext()) return; setPly(ply + 1, true); maybeDone(); }, delay);
 }
 function maybeDone() {
   if (ply < L.line.length) return;
@@ -117,7 +167,9 @@ function startDrill() {
     text: L.startPly > 1 ? `Posisi lepas ${prev.num}${prev.color === 'w' ? '.' : '...'} ${prev.san}. Cari move seterusnya.` : `Kau main ${sideName(L.hero)}. Mainkan line ni dari ingatan.` };
 }
 function setMode(m) {
-  newTick(); stopAuto(); mode = m; learnWrong = '';
+  if (m === 'try' && !canTry()) { flash = 'Habiskan Belajar dulu. Main line ni sampai habis ikut anak panah, baru Cuba terbuka.'; render(); return; }
+  if (m === 'drill' && !canDrill()) { flash = canTry() ? 'Cuba dulu sampai habis. Practice terbuka lepas kau Cuba sekali.' : 'Belajar dan Cuba dulu. Practice terbuka lepas dua fasa tu.'; render(); return; }
+  newTick(); stopAuto(); mode = m; learnWrong = ''; flash = '';
   if (m === 'drill' || m === 'try') startDrill(); else { D = null; ply = 0; }
   render();
   if (m === 'learn' && oppNext()) oppAuto(1000);
@@ -138,6 +190,7 @@ async function onMove(orig, dest) {
   drillUser(orig, dest, promo);
 }
 function drillUser(orig, dest, promo) {
+  flash = '';
   const exp = L.line[D.i];
   const fen0 = drillFen();
   const g = new Chess(fen0);
@@ -231,20 +284,34 @@ function head() {
   const back = isRep(L) ? catShort(L.cat) : g.name;
   return `<a class="back" href="#${isRep(L) && catById[L.cat] && catById[L.cat].levels ? 'op-' + L.cat : g.hash}">${icon('back')}<span>${esc(back)}</span></a>
     <div class="t-title"><h1>${esc(L.name)}</h1>
-    <p class="meta"><span>${esc(L.opening)}</span><span class="tag ${L.win === 'mate' ? 'hot' : ''}">${tag}</span><span class="tag side-${L.hero}">Kau ${sideName(L.hero)}</span></p></div>
-    <div class="seg phases" role="tablist">${PHASES.map(([m, n], i) => `<button role="tab" data-act="mode" data-m="${m}" aria-pressed="${mode === m}"><i>${phaseDone(m) ? icon('tick') : i + 1}</i>${n}</button>`).join('')}</div>`;
+    <p class="meta"><span class="m-op">${esc(L.opening)}</span><span class="tag ${L.win === 'mate' ? 'hot' : ''}">${tag}</span><span class="tag side-${L.hero}">Kau ${sideName(L.hero)}</span></p></div>
+    <div class="seg phases" role="tablist" aria-label="Fasa line">${PHASES.map(([m, n], i) => {
+      const done = phaseDone(m), open = phaseOpen(m);
+      return `<button role="tab" data-act="mode" data-m="${m}" aria-pressed="${mode === m}" class="${done ? 'done' : ''} ${open ? '' : 'locked'}" ${open ? '' : 'aria-disabled="true" title="Belum terbuka"'}><i ${done ? `data-fx="ph:${L.id}:${m}"` : ''}>${done ? icon('tick') : open ? i + 1 : icon('lock')}</i>${n}</button>`;
+    }).join('')}${phBar()}</div>`;
+}
+// Penanda fasa meluncur dari fasa lama ke fasa baru.
+let lastPh = { id: '', i: 0 };
+function phBar() {
+  const i = PHASES.findIndex(([m]) => m === mode), from = lastPh.id === L.id ? lastPh.i : i;
+  if (lastPh.id !== L.id || lastPh.i !== i) lastPh = { id: L.id, i, from };
+  return `<span class="ph-bar" data-fx="phbar:${L.id}:${mode}" style="--ph:${i};--ph0:${lastPh.from}" aria-hidden="true"></span>`;
 }
 
 const PHASES = [['learn', 'Belajar'], ['try', 'Cuba'], ['drill', 'Practice']];
+const phaseOpen = (m) => m === 'learn' || (m === 'try' ? canTry() : canDrill());
 function phaseDone(m) {
   const p = store.prog[L.id];
   if (!p) return false;
   return m === 'learn' ? !!p.learned : m === 'try' ? !!p.tried : p.perfect >= 2;
 }
+// Mesej bila fasa dikunci, atau kenapa kau dibawa ke line ni.
+const flashCard = () => (flash ? say('lock', 'Ikut turutan', [esc(flash)], { fx: 'flash:' + flash }) : '');
 
 function practiceBox() {
-  if (!isRep(L)) return '';
+  if (!isRep(L) || inSess()) return '';
   const ls = lessonsIn(L.cat), done = doneIn(ls);
+  if (!ls.some(ready)) return '';
   return `<div class="practice"><div><b>Practice semua line ${esc(catShort(L.cat))}</b><span>${done} dari ${ls.length} line dah hafal</span>${meter(done, ls.length)}</div>
     <button class="btn" data-act="practice" data-cat="${L.cat}">Practice</button></div>`;
 }
@@ -262,15 +329,17 @@ function renderLearn() {
   const task = mine ? `<b class="your-move">Giliran kau: ikut anak panah hijau, ${esc(nx.san)}.</b>` : nx ? '<small>Lawan tengah jalan…</small>' : '';
   let side;
   if (learnWrong && mine) side = say('no', learnWrong === 'x' ? 'Move tak sah' : `Bukan ${esc(learnWrong)}`, [`Dalam fasa Belajar, ikut anak panah hijau: ${esc(nx.san)}.`]);
-  else if (ply >= L.line.length) side = say('ok', 'Line habis. Bagus!', [m && esc(m.comment), engineLine(m), 'Seterusnya: <b>Cuba</b>. Kau main sendiri tanpa anak panah, ada Hint kalau lupa.']);
+  else if (ply >= L.line.length) side = say('ok', 'Belajar siap. Bagus!', [m && esc(m.comment), engineLine(m), 'Seterusnya: <b>Cuba</b>. Kau main sendiri tanpa anak panah, ada Hint kalau lupa.'], { burst: true, fx: 'learn-done:' + L.id });
   else side = m
     ? say('', label(m), [esc(m.comment) || (m.color === L.hero ? 'Move kau.' : 'Move lawan.'), engineLine(m), task])
     : say('', 'Idea line ni', [esc(L.idea), task || '<small>Lawan jalan dulu…</small>']);
   learnWrong = '';
+  side = flashCard() + side;
   side += readCard(m);
   side += movesGrid(L.line, ply, true);
-  side += `<div class="row">${ply >= L.line.length ? `<button class="btn cta" data-act="mode" data-m="try">${icon('f-play')}Cuba sendiri</button>` : `<button class="btn primary" data-act="mode" data-m="drill">${icon('bolt')}Terus Practice</button>`}<button class="btn" data-act="playhere">${icon('pawn')}Main dari posisi ni</button></div>`;
-  side += practiceBox();
+  const end = ply >= L.line.length;
+  side += `<div class="row">${end ? `<button class="btn cta nudge" data-act="mode" data-m="try" data-fx="cta-try:${L.id}">${icon('f-play')}Cuba sendiri</button>`
+    : canTry() ? `<button class="btn" data-act="mode" data-m="try">${icon('f-play')}Terus ke Cuba</button>` : ''}<button class="btn" data-act="playhere">${icon('pawn')}Main dari posisi ni</button></div>`;
   side += `<p class="note"><b>${noteHead}:</b> ${esc(L.note)}</p>`;
   side += engineToggle();
   side += `<p class="out"><a target="_blank" rel="noopener" href="https://lichess.org/analysis/standard/${encodeURI(fen.replace(/ /g, '_'))}">Buka posisi ni kat Lichess analysis</a></p>`;
@@ -279,7 +348,7 @@ function renderLearn() {
       <button class="btn icon" data-act="ply" data-n="0" aria-label="Mula" ${ply ? '' : 'disabled'}>${icon('first')}</button>
       <button class="btn icon" data-act="ply" data-n="${ply - 1}" aria-label="Undur" ${ply ? '' : 'disabled'}>${icon('prev')}</button>
       <span class="count">${ply}/${n}</span>
-      <button class="btn icon primary" data-act="ply" data-n="${ply + 1}" aria-label="Depan" ${ply < n ? '' : 'disabled'}>${icon('next')}</button>
+      ${ply < n ? `<button class="btn icon primary" data-act="ply" data-n="${ply + 1}" aria-label="Depan">${icon('next')}</button>` : `<button class="btn cta nudge bar-cta" data-act="mode" data-m="try" data-fx="bar-try:${L.id}">${icon('f-play')}Cuba</button>`}
       <button class="btn icon" data-act="ply" data-n="${n}" aria-label="Habis" ${ply < n ? '' : 'disabled'}>${icon('last')}</button></div>
     <button class="btn" data-act="auto">${auto ? icon('pause') + 'Henti' : icon('play') + 'Main semua'}</button>
     <button class="btn icon" data-act="flip" aria-label="Pusing papan">${icon('flip')}</button>`;
@@ -311,6 +380,23 @@ function sessCard() {
   return `<div class="sess"><b>${t}</b><span class="stage-dots">${dots}</span><small>Line ${SESS.k + 1} dari ${SESS.ids.length}.${SESS.kind === 'exam' ? ' Silap dan hint dikira.' : ''}</small>${end}</div>`;
 }
 
+// Label butang seterusnya dalam Practice: sesi, course, atau line lain.
+function nextStep() {
+  if (review) {
+    const more = dueLines(LESSONS).some((x) => x.id !== L.id);
+    return more ? { short: 'Ulang seterusnya', long: 'Ulang line seterusnya' } : { short: 'Siap ulang', long: 'Siap ulang hari ni' };
+  }
+  if (inSess()) {
+    const last = SESS.k === SESS.ids.length - 1;
+    return last ? { short: 'Habis', long: 'Habis, balik ke course' } : { short: `Line ${SESS.k + 2}/${SESS.ids.length}`, long: `Line seterusnya (${SESS.k + 2}/${SESS.ids.length})` };
+  }
+  if (catById[L.cat] && catById[L.cat].levels) {
+    const nx = nextInCourse(L);
+    return nx ? { short: 'Line seterusnya', long: `Seterusnya: ${esc(nx.name)}` } : { short: 'Balik ke course', long: 'Balik ke course' };
+  }
+  return { short: 'Line lain', long: isRep(L) ? `Line ${esc(catShort(L.cat))} lain` : 'Line lain' };
+}
+
 function renderDrill() {
   const fen = D.altFen || drillFen();
   const lastM = D.i ? L.line[D.i - 1] : null;
@@ -324,23 +410,24 @@ function renderDrill() {
       : `<span class="eng">${gradeHtml(r.key)} ${esc(whyText(r, true))}${r.key === 'best' || r.key === 'good' ? ' Move ni boleh main, tapi line buku guna move lain. Cuba ingat move dalam line.' : ''}</span>`;
   }
   const engLine = D.eng ? `<span class="eng">Move kau tadi: ${gradeHtml(D.eng.key)} ${esc(D.eng.key === 'best' ? 'Move pilihan engine.' : whyText(D.eng, true))}</span>` : '';
-  let side = say(D.kind, esc(D.head), [altLine, D.text && esc(D.text), engLine, D.text2 && esc(D.text2), D.done && `<b>${esc(D.end)}</b>`, D.done && mode === 'drill' && D.due && `<small>${esc(D.due)}</small>`]);
+  const fin = D.done ? { burst: mode === 'try' || (!D.mistakes && !D.hints), fx: `done:${mode}:${L.id}:${p ? p.runs : 0}` } : {};
+  let side = flashCard() + say(D.kind, esc(D.head), [altLine, D.text && esc(D.text), engLine, D.text2 && esc(D.text2), D.done && `<b>${esc(D.end)}</b>`, D.done && mode === 'drill' && D.due && `<small>${esc(D.due)}</small>`], fin);
   if (mode === 'try') side += '<p class="stars">Fasa Cuba: salah tak dikira. Tekan Hint kalau lupa.</p>';
   else side += `<p class="stars">${p && p.runs ? `Dah practice ${p.runs} kali, ${p.perfect} kali bersih.` : 'Belum pernah practice line ni.'} Dua kali bersih = hafal.${p && p.due ? ` Ulang seterusnya: ${dueText(p.due)}.` : ''}</p>`;
-  if (D.done && mode === 'try') side += `<div class="row"><button class="btn cta" data-act="mode" data-m="drill">${icon('f-play')}Practice sekarang</button></div>`;
+  const nx = nextStep();
+  if (D.done && mode === 'try') side += `<div class="row"><button class="btn cta nudge" data-act="mode" data-m="drill" data-fx="cta-drill:${L.id}">${icon('f-play')}Practice sekarang</button><button class="btn" data-act="redo">${icon('redo')}Cuba lagi</button></div>`;
+  if (D.done && mode === 'drill') side += `<div class="row"><button class="btn cta nudge" data-act="next" data-fx="cta-next:${L.id}:${p ? p.runs : 0}">${nx.long}${icon('next')}</button></div>`;
   side += movesGrid(L.line.slice(0, D.i), 0, false);
-  side += practiceBox();
+  if (mode === 'drill') side += practiceBox();
   if (D.done) side += `<p class="note"><b>${noteHead}:</b> ${esc(L.note)}</p>`;
   side += engineToggle();
-  let nextLabel = isRep(L) ? `Line ${esc(catShort(L.cat))} lain` : 'Line lain';
-  if (SESS && SESS.ids[SESS.k] === L.id) {
-    const last = SESS.k === SESS.ids.length - 1;
-    nextLabel = last ? 'Habis, balik ke course' : `Line seterusnya (${SESS.k + 2}/${SESS.ids.length})`;
-    side = sessCard() + side;
-  }
+  if (inSess()) side = sessCard() + side;
+  const third = mode === 'try'
+    ? `<button class="btn ${D.done ? 'primary' : ''} grow" data-act="mode" data-m="drill" ${canDrill() ? '' : 'aria-disabled="true"'}>${canDrill() ? icon('bolt') : icon('lock')}Practice</button>`
+    : `<button class="btn ${D.done ? 'primary' : ''} grow" data-act="next">${nx.short}${icon('next')}</button>`;
   const bar = `<button class="btn" data-act="hint" ${D.done || D.wait ? 'disabled' : ''}>${icon('bulb')}Hint</button>
     <button class="btn" data-act="redo">${icon('redo')}Ulang</button>
-    <button class="btn ${D.done ? 'primary' : ''} grow" data-act="next">${nextLabel}${icon('next')}</button>
+    ${third}
     <button class="btn icon" data-act="flip" aria-label="Pusing papan">${icon('flip')}</button>`;
   return { side, bar };
 }
@@ -350,8 +437,13 @@ export default {
   match: (h) => (h.startsWith('l-') && byId[h.slice(2)] ? h.slice(2) : null),
   enter(id, opts) {
     stopAuto();
-    L = byId[id]; mode = opts.mode || 'learn'; ply = 0; D = null; learnWrong = '';
+    L = byId[id]; mode = opts.mode || 'learn'; ply = 0; D = null; learnWrong = ''; flash = opts.note || ''; review = !!opts.review;
     if (!opts.sess && !(SESS && SESS.ids[SESS.k] === id)) SESS = null;
+    // Jangan lompat fasa: line baru mula dari Belajar, kemudian Cuba, baru Practice.
+    if ((mode === 'drill' && !canDrill()) || (mode === 'try' && !canTry())) {
+      mode = phaseFor(L);
+      if (!flash) flash = mode === 'learn' ? 'Line ni belum dibelajar. Mula dengan Belajar dulu.' : 'Cuba dulu sekali tanpa anak panah, baru Practice terbuka.';
+    }
     store.last = id; save();
     if (mode === 'drill' || mode === 'try') startDrill();
     B.mover = onMove;
@@ -360,7 +452,8 @@ export default {
   leave() { stopAuto(); },
   render() {
     const v = mode === 'learn' ? renderLearn() : renderDrill();
-    return { head: head(), ...v };
+    // Panel dibungkus ikut fasa supaya dia meluncur masuk bila tukar fasa atau line.
+    return { head: head(), side: `<div class="pane" data-fx="pane:${L.id}:${mode}">${v.side}</div>`, bar: v.bar };
   },
   actions: {
     mode: (t) => setMode(t.dataset.m),
@@ -369,8 +462,8 @@ export default {
     hint: () => drillHint(),
     redo: () => { startDrill(); render(); },
     // dari Utama: mula ulangan berjadual
-    review: () => nextDrill(),
-    next: () => nextDrill(),
+    review: () => reviewNext(),
+    next: () => (review ? reviewNext() : nextDrill()),
     playhere: () => navigate('main', { prefix: L.sans.slice(0, ply), user: L.hero }),
   },
   onInput(t) { if (t.dataset.act === 'engine') { store.engine = t.checked; save(); render(); } },

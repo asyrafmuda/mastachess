@@ -57,6 +57,39 @@ export function route(force) {
   render();
 }
 
+// Animasi masuk: elemen dengan data-fx beranimasi sekali bila kunci dia muncul kali pertama,
+// bukan setiap kali page render semula (contoh: bila engine siap nilai move).
+// data-once: animasi sekali sahaja dalam sesi (contoh: bintang baru dapat).
+// Page selalu render semula (contoh: engine siap nilai move). Supaya animasi tak terpotong atau mula semula,
+// elemen yang masih dalam tempoh animasi dapat class fx semula dengan --fxd negatif: animasi sambung dari tempat tadi.
+const FX_MS = 6000;
+let FX = new Map();
+const ONCE = new Map();
+function mark(el, start, t) {
+  const age = t - start;
+  if (age > FX_MS) return;
+  el.classList.add('fx');
+  el.style.setProperty('--fxd', `${-Math.round(age)}ms`);
+}
+function fx(roots, fresh) {
+  const t = performance.now(), now = new Map();
+  for (const r of roots) {
+    if (!r) continue;
+    for (const el of r.querySelectorAll('[data-fx]')) {
+      const k = el.dataset.fx, st = FX.has(k) ? FX.get(k) : t;
+      now.set(k, st);
+      mark(el, st, t);
+    }
+    for (const el of r.querySelectorAll('[data-once]')) {
+      const k = el.dataset.once;
+      if (!ONCE.has(k)) ONCE.set(k, t);
+      mark(el, ONCE.get(k), t);
+    }
+  }
+  FX = now;
+  if (fresh) for (const r of roots) if (r && r.firstElementChild && !r.closest('.train-page')) r.firstElementChild.classList.add('fx-page');
+}
+
 let shell = null;
 export function render(rebuild) {
   const p = S.page;
@@ -82,11 +115,14 @@ export function render(rebuild) {
     $('.train-page').classList.toggle('strips', !!(v.top || v.foot));
     $('#t-side').innerHTML = v.side || '';
     $('#t-bar').innerHTML = v.bar || '';
+    if (rebuild) $('.train-page').classList.add('fx-page');
+    fx([$('#t-head'), $('#t-side'), $('#t-bar')]);
     // Tajuk atas papan boleh tukar tinggi (phone), jadi papan beralih. Kira semula kedudukan papan untuk klik.
     if (B.cg) B.cg.state.dom.bounds.clear();
   } else {
     shell = null;
     if (B.cg) { B.cg.setAutoShapes([]); B.cg.setShapes([]); }
     view.innerHTML = p.render();
+    fx([view], rebuild);
   }
 }

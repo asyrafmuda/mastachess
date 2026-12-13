@@ -12,7 +12,7 @@ import { eloNow } from './core/profile.js';
 import logoKnight from './assets/logo-knight.png';
 import home from './pages/home.js';
 import openings, { openCat } from './pages/openings.js';
-import lesson, { openLesson, practiceCat, nextDrill } from './pages/lesson.js';
+import lesson, { openLesson, practiceCat, nextDrill, reviewNext } from './pages/lesson.js';
 import puzzle from './pages/puzzle.js';
 import pstages from './pages/pstages.js';
 import play from './pages/play.js';
@@ -101,7 +101,7 @@ const GLOBAL = {
   step: (t) => goStep(t.dataset.id),
   pathnext: () => { const s = nextStep(); goStep(s && s.id); },
   // Ulangan berjadual
-  revlines: () => nextDrill(),
+  revlines: () => reviewNext(),
   revpuz: () => navigate('puzzle', { retry: true }),
   revmine: () => navigate('puzzle-silap'),
   // Akaun (menu akaun, tukar anak, log keluar)
