@@ -1,0 +1,157 @@
+# Masta Chess
+
+Platform belajar chess peribadi: dari budak yang belum reti main sampai rating 1500, lepas tu 1800. Dulu nama dia Perangkap.
+
+Dua cara guna:
+
+- **Satu fail**: buka `masta-chess.html` dalam browser (double-click). Takde install, takde server, jalan offline.
+- **Laman web + PWA**: upload folder `dist/web/` ke hosting (contoh Cloudflare Pages). Kat phone, buka link tu dan tekan **Install** (Android/Chrome) atau **Share, Add to Home Screen** (iPhone, Safari). App keluar kat home screen dan jalan tanpa internet.
+
+Kat phone ada tab bar kat bawah, kat laptop ada sidebar kat kiri dengan logo dan Elo kau.
+
+## Page
+
+| Page | Hash | Isi |
+| --- | --- | --- |
+| Utama | `#utama` | Kali pertama: tanya nama dan dah reti main ke belum. Lepas tu: target harian, langkah seterusnya, line terakhir, repertoire. Pemain yang masih belajar asas dapat skrin ringkas dengan satu butang besar |
+| Laluan | `#laluan` | 8 tahap dari kenal piece sampai 1500. Satu butang **Mula** untuk langkah seterusnya |
+| Pelajaran asas | `#b-<id>` | 15 pelajaran untuk budak: nama petak, kumpul bintang dengan setiap piece, makan, nilai piece, check, lari dari check, checkmate, stalemate, castling, promote, en passant |
+| Opening | `#opening`, `#opening-trap`, `#opening-elak`, `#opening-asas`, `#opening-gm` | Semua line ikut kumpulan, dengan carian dan thumbnail posisi |
+| Line | `#l-<id>` | Tiga fasa: **Belajar** (anak panah tunjuk move, kau gerak sendiri, lawan jalan auto), **Cuba** (tanpa anak panah, ada Hint, tak dikira), **Practice** (dari ingatan, dikira). Dua kali bersih = hafal |
+| Puzzle | `#puzzle`, `#puzzle-stage`, `#ps-<tema>`, `#pz-<tema>-<level>`, `#rush`, `#puzzle-silap` | 21,316 puzzle dari game sebenar (Lichess, CC0). Enam mod: **Rating** (ikut rating kau), **Stage** (24 tema x 10 level x 10 puzzle, bintang, buka level satu-satu), **Rush** (3 minit, makin susah, 3 nyawa), **Semak** (`#semak`, lihat bawah), **Kira** (`#kira`, lihat bawah), **Silap aku** (posisi dari game kau sendiri di mana kau buat silap, ulang ikut jadual). Matlamat ditunjuk dari awal (contoh: Cari mate dalam 2) |
+| Main | `#main` | Lawan 8 bot yang main macam manusia: Adik Danish (400), Kak Mira (700), Pak Mat (900), Cikgu Lim (1100), Abang Rizal (1300), Puan Siti (1500), Coach Arif (1800), Masta Bot (2400). Setiap bot ada gaya, opening dan ayat sendiri. Jam 10 min, 5 min, 3+2. Masta tegur silap. **Hint** tunjuk move terbaik dengan sebab: tujuan move, jawapan lawan yang dijangka, dan threat lawan sekarang |
+| 2 pemain | `#duo` | Dua orang main dalam satu phone atau tablet, gilir-gilir. Nama lawan, pilih warna, jam pilihan, papan pusing ikut giliran (boleh tutup), Undo (tanpa jam), ajak seri, menyerah. Takde engine masa main. Game disimpan dalam Game aku dan boleh di-review; "Main lagi" tukar warna |
+| Game aku | `#game` | Semua game: lawan bot dan 2 pemain (disimpan sendiri bila habis) dan import 20 game terbaru dari chess.com atau Lichess (username je, API awam). Ketepatan dan bilangan silap setiap game |
+| Analisis | `#analisis`, `#g-<id>` | Papan bebas (gerak piece, tampal FEN atau PGN) atau satu game penuh: Masta analisis setiap move (gred, ketepatan ala Lichess), senarai silap kau, 3 move terbaik engine, dan butang **Kenapa?** untuk setiap cadangan. Silap kau automatik jadi puzzle dalam **Silap aku**. Setiap game ada **PGN**: salin atau muat turun fail .pgn untuk dibuka kat chess.com atau Lichess |
+| Endgame | `#endgame`, `#e-<id>` | Course 28 posisi dalam 5 level (Mate asas, Pawn, Rook, Piece kecil, Teknik lanjut). Setiap posisi: **Tengok contoh** (line Stockfish penuh, main sendiri atau satu-satu) lepas tu **Cuba sendiri** lawan engine. 3 bintang ikut berapa move berbanding contoh, tolak satu untuk setiap Hint atau Undo. Level terbuka bila separuh level sebelum dah lulus |
+| Profil | `#profil` | Banyak profil dalam satu device (contoh ayah dan anak-anak, progress berasingan), nama, catatan Elo, bunyi on/off, backup dan pulih |
+| Juara | `#juara`, `#juara-<id>`, `#juara-<id>-teka` | 7 game juara dunia (Morphy, Steinitz, Lasker, Capablanca, Fischer, Kasparov, Carlsen). **Tengok**: move demi move, nota BM untuk move penting, Masta terangkan move lain (engine). **Teka move**: kau main sebagai juara dan teka setiap move dia, dapat peratus. Data dalam `src/champions.js` (move disemak python-chess, nota taktik disemak Stockfish) |
+| Buku | `#buku` | 5 e-book Masta Chess ikut tahap (Jom Main Catur!, Catur: Dari Kosong ke 1200, Juara Catur di Sekolah, Sistem 3×3 Catur, Think Like a Grandmaster) dan pakej 3 buku. Setiap buku ada link ke bahagian app yang sepadan. Butang Tengok buku, Log masuk dan Buku saya buka laman buku (bukucatur.asyrafdev.workers.dev). Senarai dan harga dalam `src/pages/books.js` |
+| Akaun | `#akaun` | Akaun parent dalam cloud (Supabase). Parent masuk guna no phone, buat username unik untuk setiap anak, tengok progress setiap anak (rating puzzle, puzzle betul, line hafal, endgame, aktif bila), dan pilih siapa main dalam device ni. Progress anak disimpan sendiri ke cloud dan boleh sambung kat device lain. Lihat bahagian **Akaun dan cloud** |
+| Panduan | `#panduan` | Install app, plan ke 1500, checklist, corak, kredit |
+
+**Repertoire**: 104 line, 12 opening:
+
+- **Putih**: London System (10), Italian Game (8), Ruy Lopez (8), Queen's Gambit (7), Scotch Game (9), Vienna Game (8)
+- **Hitam**: Caro-Kann (13), Queen's Gambit Declined (9), Sicilian Defense (10), French Defense (8), King's Indian Defense (7), Scandinavian (7)
+
+**Mana satu nak pilih?** Di atas page Opening Putih dan Hitam ada cadangan ikut gaya pemain (contoh Hitam: Caro-Kann + QGD untuk solid, Sicilian + King's Indian untuk agresif) dan jadual banding cepat (gaya, susah, banyak mana nak hafal). Buka mana-mana opening untuk tengok move awal, idea, kelebihan, kelemahan dan sesuai untuk siapa.
+
+**Course 5 level** (macam chess.com): klik opening untuk buka page course `#op-<opening>`. Setiap level ada 3 bintang (jumlah 15) dan level seterusnya terbuka bila level sebelum dapat sekurang-kurangnya 1 bintang:
+
+1. **Kenal**: satu line pendek, idea opening dan rumah setiap piece.
+2. **Line utama**: jawapan untuk move lawan yang paling biasa.
+3. **Lawan buat lain**: variasi tepi, trap untuk pasang, trap untuk elak.
+4. **Lepas opening**: 3 plan middlegame dan 10 puzzle dari game sebenar Lichess yang mula dengan opening tu (`#opz-<opening>`, `src/opening-puzzles.js`, dijana oleh `tools/opening-puzzles.py`).
+5. **Ujian**: 5 line rawak dari ingatan, silap dan hint dikira. Lepas lulus, main lawan bot dari opening tu.
+
+Level 1 hingga 3: 1 bintang bila semua line dah dibelajar, 2 bila semua bersih sekali, 3 bila semua hafal. Level ditetapkan dalam `cat.levels` dan plan dalam `cat.plan` dalam setiap fail `src/repertoire/*.js`; logik bintang dalam `src/core/course.js`.
+
+**Baca lawan**: setiap kali lawan jalan (fasa Belajar dan lawan bot), Masta terangkan tujuan move tu dan apa yang dia ugut sekarang, termasuk pawn yang belum dijaga. Boleh tutup dalam Tetapan game. Tak keluar dalam game berjam.
+
+Butang **Practice** drill line dalam opening yang sama ikut giliran rawak sampai semua hafal. Ada juga 57 line lain: trap Putih dan Hitam, cara elak trap, opening asas, game GM. Semua penerangan ditulis sendiri dan disemak dengan Stockfish.
+
+**Engine**: Stockfish 19 lite (WASM, satu thread, NNUE kecil) dari pakej npm `stockfish`. Tak perlu header khas di server. Versi web muat `stockfish-<hash>.js` dan `.wasm` sebelah dia; versi satu fail benam dua-dua sebagai base64 (fail .wasm diberi kepada worker terus, sebab page tanpa origin tak boleh fetch blob). Kekuatan bot ditala dengan Stockfish 19: purata rugi peluang menang setiap move lebih kurang 22% (400), 17% (700), 12% (900), 7% (1100), 4% (1300), 2 hingga 3% (1500), 1% (1800), dinilai dengan Stockfish penuh pada depth 14.
+
+**Masta** (dulu dipanggil cikgu engine): Stockfish nilai setiap move dan beri gred *Terbaik*, *Bagus*, *Kurang tepat*, *Silap* atau *Blunder*, dengan sebab (contoh: "Lawan boleh jawab Qxg4 dan kau hilang bishop", atau "Bagus, tapi Nf3 sedikit lebih kuat").
+
+- Belajar: setiap move dalam line dinilai, termasuk move lawan, dengan eval posisi.
+- Drill: kalau move kau bukan line buku, Masta beritahu sama ada ia bagus (tak dikira salah) atau silap, dan tunjuk anak panah.
+- Puzzle: move lain yang sama bagus tak dikira salah.
+- Main: Masta tegur juga move yang kurang tepat, bukan blunder je, dan tunjuk eval.
+- Boleh tutup dengan checkbox "Masta" kalau nak laju.
+
+**Semak bahaya** (`#semak`, tab Semak dalam Puzzle): 10 posisi dari game sebenar setiap pusingan. Tekan piece kau yang dalam bahaya (lawan boleh makan percuma atau dengan piece lebih murah), atau piece lawan yang kau boleh makan untung, atau Takde. Rugi dikira satu langkah dengan move sah sahaja (jadi pin dikira). 400 posisi dalam `src/scan.js`, dijana oleh `tools/scan.py`. Tujuan: bina tabiat semak papan sebelum jalan, sebab bawah 1500 kebanyakan game kalah sebab piece tergantung.
+
+**Kira dalam kepala** (`#kira`, `#kira-<level>`, tab Kira dalam Puzzle): selesaikan puzzle tanpa papan bergerak. Papan kekal pada posisi awal; tekan petak asal lalu petak tuju untuk setiap move, move lawan ditulis je. 4 level: Bayang 1 move (move lawan pertama tak ditunjuk), Kira 2 move, Bayang + kira 2, Kira 3 move. 10 puzzle satu pusingan; dapat 6 untuk buka level seterusnya. Intip tunjuk posisi sebenar sekejap (soalan tu tak dikira betul). Lepas setiap soalan papan main semula seluruh line.
+
+**Laluan belajar** (9 tahap): Kenal papan dan piece, Peraturan main, Mata taktik (puzzle ikut tema), Buka game dengan betul, Main lawan bot, Middlegame dan strategi (semak ugutan lawan, kawal tengah, castle, baiki piece paling teruk, outpost, fail terbuka, rook di rank 7, awas back rank, bishop baik dan jahat, pawn terpencil, passed pawn, tukar piece bila menang material, plan London, plan Caro-Kann), Endgame wajib, Repertoire sendiri, Ke 1500.
+
+**Ulangan berjadual**: Practice bersih = line keluar balik lepas 1, 3, 7, 14, 30, 60 hari. Silap = ulang esok. Puzzle yang salah pun keluar balik ikut jadual. Utama tunjuk kad **Ulang hari ni**.
+
+**Bunyi**: gerak, makan, castle, check, promote, betul, salah, menang, kalah. Dijana dengan Web Audio (takde fail audio). Tutup dalam Profil.
+
+**Backup**: page Profil: Simpan backup (fail JSON) dan Pulihkan backup (untuk profil yang aktif). Guna sebelum tukar phone atau clear data browser. Setiap langkah tanda siap sendiri bila progress cukup (contoh 10 puzzle mate dalam 1, menang lawan bot level 2).
+
+Progress disimpan dalam browser (localStorage). Profil pertama guna key `perangkap.v1` (nama lama dikekalkan supaya progress tak hilang), profil lain `masta.<id>`, senarai profil dalam `masta.profiles`. Clear data browser = progress hilang.
+
+**Versi web dipecah supaya laju**: `index.html` + `app-*.js` (lebih kurang 0.5 MB) dimuat dulu. Data puzzle (`c-*.js`, 2 MB) dimuat bila page Puzzle dibuka, dan Stockfish (`stockfish-*.js` + `stockfish-*.wasm`, lebih kurang 1.9 MB) bila engine mula. Service worker simpan semua fail untuk offline. Versi satu fail (`masta-chess.html`) masih ada semua dalam satu fail.
+
+## Struktur code
+
+    src/
+      main.js            titik mula: daftar page, menu, event
+      core/
+        app.js           router (hash) dan render. Bentuk page diterangkan kat atas fail ni
+        pwa.js           service worker dan butang Install
+        profile.js       nama pemain dan catatan Elo
+        pz.js            data puzzle (dimuat bila perlu), stage, matlamat puzzle
+        games.js         game disimpan, analisis penuh, gred dan ketepatan, import chess.com/Lichess, puzzle dari silap sendiri
+        explain.js       terangkan move: tujuan, jawapan lawan, line, threat. readMove: baca move lawan
+        course.js        course opening 5 level: bintang, kunci, senarai ujian
+        sfx.js           bunyi (Web Audio)
+        bots.js          bot persona: rating, gaya, plan opening, cara pilih move macam manusia
+        board.js         satu papan chessground yang dikongsi semua page
+        data.js          line, endgame, kumpulan page Opening (GROUPS)
+        store.js         progress dalam localStorage, profil, target harian, streak
+        cloud.js         akaun parent (Supabase): login no phone, anak, sync progress ke cloud
+        engine.js        Stockfish 19 lite (WASM dalam Web Worker) dan analisis
+        coach.js         Masta: gred move (Terbaik → Blunder) dan sebab dalam BM
+        voice.js         suara Masta
+        ui.js            icon, papan mini, senarai move, kad Masta
+        util.js          helper kecil
+      pages/             satu fail satu page: home, path, basics, openings, course, lesson, puzzle, pstages, scan (Semak bahaya), calc (Kira dalam kepala), play, duo (2 pemain), analysis, games, endgame, champs (Belajar dari juara), books (Buku Masta Chess), akaun (Akaun parent), guide, profil
+      basics.js          pelajaran asas untuk budak (kumpul bintang, peraturan)
+      strategy.js        pelajaran middlegame dan strategi (posisi disemak Stockfish)
+      scan.js            posisi latihan Semak bahaya (dijana oleh tools/scan.py)
+      path.js            laluan belajar: tahap dan langkah
+      lessons.js         line trap, GM, elak trap, asas, endgame, panduan
+      repertoire/        satu fail satu opening (london.js, caro.js, sicilian.js, ...) + index.js
+      puzzles.js         data puzzle (dijana oleh tools/puzzles.py, jangan edit tangan; tak masuk source.zip sebab data yang sama ada dalam chunk c-*.js)
+      champions.js       game juara dunia dan nota BM
+      puzzle-stages.js   stage puzzle: tema, level, id (dijana oleh tools/puzzles.py)
+      opening-puzzles.js 10 puzzle setiap opening untuk Level 4 (dijana oleh tools/opening-puzzles.py)
+      app.css            semua style. Warna dan font kat bahagian token paling atas
+      index.tpl.html     template HTML
+      assets/            logo Masta Chess dan gambar hero (dibenam dalam HTML masa build)
+      pwa/               ikon app, service worker, teks lesen
+    supabase/schema.sql  table anak, Row Level Security, trigger dan admin_stats untuk Supabase
+
+## Akaun dan cloud
+
+Tanpa login, app jalan macam biasa: progress dalam browser je. Bila parent masuk kat `#akaun`, progress anak juga disimpan ke Supabase.
+
+- **Login**: no phone je (tanpa PIN atau SMS). No phone ditukar jadi email dalaman `60123456789@masta-chess.pages.dev` dan password dijana dari no tu, dalam `src/core/cloud.js`. Sesiapa yang tahu no phone boleh masuk akaun tu, jadi untuk lebih selamat nanti tambah PIN atau SMS OTP.
+- **Anak**: table `kids` (lihat `supabase/schema.sql`): username unik (huruf kecil, nombor, `_`, 3 hingga 20), `summary` (ringkasan untuk parent), `data` (semua progress), `data_at` (masa server bila progress berubah). Row Level Security: parent cuma nampak anak sendiri. Had 10 anak satu akaun.
+- **Sync**: setiap `save()` dalam `store.js` tandakan ada perubahan; progress dihantar 5 saat lepas tu (paling lambat 30 saat), dan terus bila app ditutup. Bila app dibuka, kalau device lain dah hantar progress lebih baru, app ambil dan muat semula. Kalau dua-dua device ada perubahan, yang lebih banyak latihan menang.
+- **Setup project Supabase baru**: run `supabase/schema.sql` dalam SQL Editor, tutup **Confirm email** (Authentication → Sign In / Providers), lepas tu tukar `SB_URL` dan `SB_KEY` (publishable key) dalam `src/core/cloud.js`.
+- **Admin**: bilangan parent, anak dan anak aktif 7 hari: `select * from admin_stats;` dalam SQL Editor. Senarai parent dalam Authentication → Users.
+- **Free plan**: project Supabase percuma akan pause kalau tak ada langsung aktiviti seminggu. Kalau jadi, buka dashboard dan tekan Restore.
+
+## Cara tambah benda
+
+- **Line baru**: tambah dalam fail opening dalam `src/repertoire/` atau dalam `src/lessons.js` (format PGN ringkas, `{komen}` lepas move). Line terus muncul dalam page Opening.
+- **Opening baru**: salin mana-mana fail dalam `src/repertoire/`, tukar `cat` dan line, lepas tu import dalam `src/repertoire/index.js` dan masukkan dalam `WHITE` atau `BLACK`. Isi juga `cat.info` (moves, vs untuk Hitam, style, level 1-3, theory 1-3, pick, idea, pros, cons, fit, dan nick kalau nama panjang) supaya info dan jadual banding keluar. Cadangan "Mana satu nak pilih?" ada dalam `PICKS` dalam fail yang sama. Page Opening, Utama dan Practice terus kenal opening tu.
+- **Pelajaran asas baru**: tambah dalam `BASICS` (`src/basics.js`). Jenis peringkat: `tap` (tekan petak), `stars` (kumpul bintang dengan satu piece), `goal` (posisi sebenar dengan matlamat: check, mate, castle, ...). Lepas tu letak id dia dalam `TAHAP` (`src/path.js`).
+- **Langkah laluan baru**: tambah dalam `TAHAP` (`src/path.js`). Guna pembantu `pz()` (puzzle ikut tema), `bot()`, `eg()`, `ids()`, `rep()`, atau tulis `{ id, name, desc, total, count(), go() }` sendiri.
+- **Bot baru**: tambah satu objek dalam `BOTS` (`src/core/bots.js`): rating, kedalaman, `temp` (makin tinggi makin rawak), `blunder` (peluang silap besar), `likes` (suka makan, check, main senyap), `plan` opening, dan ayat dia.
+- **Puzzle lebih banyak atau tukar pilihan**: letak `data/lichess_db_puzzle.csv.zst` (dari database.lichess.org), `pip install zstandard`, lepas tu `python3 tools/puzzles-scan.py` dan `python3 tools/puzzles.py`. Puzzle lama kekal supaya progress tak hilang.
+- **Endgame baru**: tambah posisi dalam `tools/endgames.json`, jalankan `python3 tools/endgames.py check` (Stockfish kata menang atau seri?) dan `python3 tools/endgames.py demo` (line contoh dan par), lepas tu tambah dalam `ENDGAMES` (`src/lessons.js`) dengan `lv`, `name`, `tips`, `demo` dan `par`.
+- **Pelajaran strategi baru**: tambah dalam `src/strategy.js` (goal `move` dengan senarai `ok`, atau `tap` atas posisi). Semak move tema dengan Stockfish dulu.
+- **Page baru**: buat fail dalam `src/pages/` ikut bentuk dalam `src/core/app.js`, import dan `register()` dalam `src/main.js`, dan tambah satu baris dalam `NAV` kalau nak ia ada dalam menu.
+- **Tukar warna atau font**: edit token kat atas `src/app.css`. Ada dua set: `:root` (tema Malam, navy dan emas ikut logo) dan `html[data-theme="light"]` (tema Siang). Pemain tukar tema dalam Profil (disimpan dalam `masta.theme` untuk device tu).
+
+Lepas edit:
+
+    npm install
+    node validate.mjs   # check semua move sah dan mate betul-betul mate
+    node check-basics.mjs  # check pelajaran asas: bintang boleh dikutip, posisi sah, ada jawapan
+    node build.mjs      # hasil: dist/masta-chess.html (salin ke masta-chess.html) dan dist/web/ (PWA)
+
+Upload versi web ke Cloudflare Pages:
+
+    npx wrangler pages deploy dist/web --project-name masta-chess
+
+## Kredit
+
+chess.js (BSD), chessground (GPL-3.0), Stockfish 19 lite melalui stockfish.js (GPL-3.0), piece set cburnett (GPL-2.0+, king dan bishop diubah suai tanpa salib), font Poppins (SIL OFL 1.1), puzzle dari database.lichess.org (CC0).
