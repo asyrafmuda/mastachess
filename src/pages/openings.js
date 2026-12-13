@@ -2,7 +2,7 @@
 import { esc, sideName } from '../core/util.js';
 import { LESSONS, GROUPS, WIN, catById, lessonsIn, catFen, isRep } from '../core/data.js';
 import { statusOf, doneIn, STATUS_NAME, store, save } from '../core/store.js';
-import { PICKS } from '../repertoire/index.js';
+import { PICKS, SECTIONS } from '../repertoire/index.js';
 import { icon, mini, meter, dot } from '../core/ui.js';
 import { navigate } from '../core/app.js';
 import { LV, isCourse, lvStars, courseLevel, courseStars } from '../core/course.js';
@@ -101,6 +101,19 @@ function catBlock(cat) {
   return `<section class="grp plain"><div class="grp-title"><h2>${esc(c.name)}</h2><span>${done}/${ls.length} hafal</span></div><ul class="lines">${ls.map(row).join('')}</ul></section>`;
 }
 
+// Senarai opening, dipecah ikut bahagian (SECTIONS) kalau kumpulan ni ada bahagian.
+function sectioned() {
+  const S = SECTIONS[group.id];
+  if (!S) return group.cats.map(catBlock).join('');
+  const left = [...group.cats];
+  return S.map((sec) => {
+    const mine = left.filter((cat) => sec.has((catById[cat] && catById[cat].info) || {}));
+    for (const c of mine) left.splice(left.indexOf(c), 1);
+    if (!mine.length) return '';
+    return `<section class="op-sec"><div class="op-sec-h"><h2>${esc(sec.h)}</h2>${sec.sub ? `<p>${esc(sec.sub)}</p>` : ''}<span>${mine.length} opening</span></div>${mine.map(catBlock).join('')}</section>`;
+  }).join('');
+}
+
 export default {
   id: 'openings', tab: 'opening', board: false,
   match: (h) => { const g = GROUPS.find((x) => x.hash === h); if (g) { group = g; return h; } return null; },
@@ -113,7 +126,7 @@ export default {
       body = hits.length ? `<p class="found">${hits.length} line padan dengan "${esc(q)}"</p><ul class="lines">${hits.map(row).join('')}</ul>`
         : `<div class="empty"><b>Takde line padan dengan "${esc(q)}".</b><span>Cuba nama opening (caro, london, sicilian) atau jenis menang (mate, queen).</span></div>`;
     } else {
-      body = `<p class="blurb">${esc(group.blurb)}</p>` + pickCard() + group.cats.map(catBlock).join('');
+      body = `<p class="blurb">${esc(group.blurb)}</p>` + pickCard() + sectioned();
     }
     return `<section class="page">
       <header class="page-head"><h1>Opening</h1><p class="kpi"><b>${done}</b><span>dari ${LESSONS.length} line dah hafal</span></p></header>

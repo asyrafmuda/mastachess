@@ -460,6 +460,11 @@ cg-board square.check { background: radial-gradient(ellipse at center, rgba(232,
 .pick-ops .plus, .pick-ops .or { color: var(--muted); font-size: 13.5px; font-weight: 600; }
 .op-chip { min-height: 36px; padding: 0 13px; border-radius: 999px; border: 0; background: var(--card); color: var(--ink); font-weight: 600; font-size: 14px; }
 .op-chip:hover { box-shadow: inset 0 0 0 1px var(--kaya); }
+.op-sec { margin-top: 26px; }
+.op-sec-h { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 12px; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.op-sec-h h2 { margin: 0; font-size: 17px; }
+.op-sec-h span { color: var(--muted); font-size: 12.5px; grid-row: 1; grid-column: 2; }
+.op-sec-h p { margin: 0; color: var(--muted); font-size: 13px; grid-column: 1 / -1; }
 .cmp-h { margin: 20px 0 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
 .cmp { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .cmp-row { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 7.5em 8.5em 8.5em; gap: 10px; align-items: center; padding: 10px 12px; border: 0; background: var(--card); color: var(--ink); text-align: left; font-size: 14px; }

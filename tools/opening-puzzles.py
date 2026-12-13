@@ -11,14 +11,40 @@ TAGS = {
  'rep-eng': ['English_Opening'], 'rep-kg': ['Kings_Gambit'], 'rep-alapin': ['Sicilian_Defense_Alapin_Variation'],
  'rep-kia': ['Kings_Indian_Attack'], 'rep-slav': ['Slav_Defense'], 'rep-pirc': ['Pirc_Defense'], 'rep-dutch': ['Dutch_Defense'],
  'rep-e5': ['Italian_Game', 'Ruy_Lopez', 'Scotch_Game', 'Four_Knights_Game', 'Vienna_Game', 'Kings_Gambit_Accepted'],
+ # Kumpulan 1 dari senarai course chess.com. Lichess panggil Petrov "Russian Game".
+ 'rep-osic': ['Sicilian_Defense_Najdorf_Variation', 'Sicilian_Defense_Dragon_Variation', 'Sicilian_Defense_Classical_Variation',
+              'Sicilian_Defense_Richter-Rauzer_Variation', 'Sicilian_Defense_Lasker-Pelikan_Variation', 'Sicilian_Defense_Taimanov_Variation',
+              'Sicilian_Defense_Kan_Variation', 'Sicilian_Defense_Accelerated_Dragon', 'Sicilian_Defense_Scheveningen_Variation',
+              'Sicilian_Defense_Open', 'Sicilian_Defense_Four_Knights_Variation', 'Sicilian_Defense_Paulsen_Variation', 'Sicilian_Defense_Kalashnikov_Variation'],
+ 'rep-xcaro': ['Caro-Kann_Defense_Advance_Variation'], 'rep-xfr': ['French_Defense_Advance_Variation'], 'rep-xscan': ['Scandinavian_Defense'],
+ 'rep-4kn': ['Four_Knights_Game', 'Three_Knights_Opening'], 'rep-pet': ['Russian_Game', 'Petrovs_Defense'],
+ 'rep-qga': ['Queens_Gambit_Accepted'], 'rep-nimzo': ['Nimzo-Indian_Defense'],
+ # Kumpulan 2. Tag Lichess cuma ada nama opening dan variasi, jadi Two Knights ambil semua game Two Knights.
+ 'rep-2kn': ['Italian_Game_Two_Knights_Defense'], 'rep-bish': ['Bishops_Opening'], 'rep-reti': ['Reti_Opening'],
+ 'rep-xpet': ['Russian_Game', 'Petrovs_Defense'], 'rep-xale': ['Alekhine_Defense'], 'rep-xphil': ['Philidor_Defense'],
+ 'rep-xpirc': ['Pirc_Defense', 'Modern_Defense'], 'rep-ale': ['Alekhine_Defense'],
+ # Kumpulan 3.
+ 'rep-xengl': ['Englund_Gambit'], 'rep-xnimzo': ['Nimzo-Indian_Defense'], 'rep-xkid': ['Kings_Indian_Defense', 'Grunfeld_Defense'],
+ 'rep-phil': ['Philidor_Defense'], 'rep-stein': ['Ruy_Lopez_Steinitz_Defense'],
+ 'rep-anti': ['Bogo-Indian_Defense', 'Catalan_Opening', 'Queens_Indian_Defense'],
+ 'rep-xre': ['English_Opening_Kings_English_Variation', 'English_Opening_Four_Knights_System', 'Reti_Opening'],
+ 'rep-kps': ['Kings_Pawn_Game_Wayward_Queen_Attack', 'Center_Game', 'Danish_Gambit', 'Ponziani_Opening', 'Bishops_Opening'],
+ 'rep-qps': ['Queens_Pawn_Game_Accelerated_London_System', 'Queens_Pawn_Game_London_System', 'London_System', 'Queens_Pawn_Game_Colle_System',
+             'Rapport-Jobava_System', 'Blackmar-Diemer_Gambit', 'Richter-Veresov_Attack', 'Queens_Pawn_Game_Veresov_Attack', 'Queens_Pawn_Game_Levitsky_Attack'],
 }
-EXACT = {'rep-eng', 'rep-kg', 'rep-alapin', 'rep-kia', 'rep-slav', 'rep-pirc', 'rep-dutch', 'rep-e5'}
+EXACT = {'rep-eng', 'rep-kg', 'rep-alapin', 'rep-kia', 'rep-slav', 'rep-pirc', 'rep-dutch', 'rep-e5',
+         'rep-osic', 'rep-xcaro', 'rep-xfr', 'rep-xscan', 'rep-4kn', 'rep-pet', 'rep-qga', 'rep-nimzo',
+         'rep-2kn', 'rep-bish', 'rep-reti', 'rep-xpet', 'rep-xale', 'rep-xphil', 'rep-xpirc', 'rep-ale',
+         'rep-xengl', 'rep-xnimzo', 'rep-xkid', 'rep-phil', 'rep-stein', 'rep-anti', 'rep-xre', 'rep-kps', 'rep-qps'}
 def has(cat, ops, tags):
     if cat not in EXACT: return any(t in ops for t in tags)
     toks = ops.split()
     return any(k == t or k.startswith(t + '_') for k in toks for t in tags)
 HERO = {'rep-london':'w','rep-italian':'w','rep-ruy':'w','rep-qg':'w','rep-scotch':'w','rep-vienna':'w','rep-caro':'b','rep-qgd':'b','rep-sic':'b','rep-fr':'b','rep-kid':'b','rep-scan':'b',
-        'rep-eng':'w','rep-kg':'w','rep-alapin':'w','rep-kia':'w','rep-slav':'b','rep-pirc':'b','rep-dutch':'b','rep-e5':'b'}
+        'rep-eng':'w','rep-kg':'w','rep-alapin':'w','rep-kia':'w','rep-slav':'b','rep-pirc':'b','rep-dutch':'b','rep-e5':'b',
+        'rep-osic':'w','rep-xcaro':'w','rep-xfr':'w','rep-xscan':'w','rep-4kn':'w','rep-pet':'b','rep-qga':'b','rep-nimzo':'b',
+        'rep-2kn':'w','rep-bish':'w','rep-reti':'w','rep-xpet':'w','rep-xale':'w','rep-xphil':'w','rep-xpirc':'w','rep-ale':'b',
+        'rep-xengl':'w','rep-xnimzo':'w','rep-xkid':'w','rep-phil':'b','rep-stein':'b','rep-anti':'b','rep-xre':'b','rep-kps':'b','rep-qps':'b'}
 cand = {k: [] for k in TAGS}
 f = open('data/lichess_db_puzzle.csv.zst', 'rb')
 r = csv.reader(io.TextIOWrapper(zstandard.ZstdDecompressor().stream_reader(f), encoding='utf-8'))

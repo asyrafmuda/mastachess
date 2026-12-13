@@ -63,7 +63,7 @@ export default {
     id: 'it-friedliver', cat: 'rep-italian', hero: 'w', name: 'Dia main ...Nf6: Ng5', opening: 'Italian, Two Knights', win: 'setup',
     idea: 'Lawan main ...Nf6 dan bukan ...Bc5. Ng5 terus serang f7 dengan dua piece.',
     pgn: `1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 {Two Knights Defense. Dia serang e4 dan bukan main ...Bc5.} 4. Ng5 {Knight dan bishop sama-sama serang f7. Hanya king yang jaga petak tu.}`,
-    note: 'Dia mesti jawab 4...d5. Lepas 5.exd5, main line ialah 5...Na5. Kalau dia main 5...Nxd5?, masuk Fried Liver: tengok line Fried Liver Attack dalam bahagian Trap.',
+    note: 'Jawapan terbaik dia 4...d5 (ada juga 4...Bc5, Traxler). Lepas 5.exd5, main line ialah 5...Na5. Kalau dia main 5...Nxd5?, masuk Fried Liver. Semua line ni ada dalam course Fried Liver Attack.',
   },
   ],
 };

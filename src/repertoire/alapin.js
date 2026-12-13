@@ -6,6 +6,7 @@ export default {
     plan: ["Tolak d4 secepat mungkin. Dua pawn di tengah ialah tujuan 2.c3.", "Kalau pawn d4 kau terpencil, guna aktiviti: Bd3, Qe2, Ne5 dan rook ke d1 atau e1.", "Kalau pawn d5 dia yang terpencil, tukar piece dan tekan pawn tu."],
     info: {
       moves: "1.e4 c5 2.c3",
+      vs: "1...c5",
       style: "Solid",
       level: 1,
       theory: 2,
