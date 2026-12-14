@@ -21,6 +21,7 @@ import guide from './pages/guide.js';
 import profil from './pages/profil.js';
 import akaun from './pages/akaun.js';
 import { masuk, daftar, privasi } from './pages/auth.js';
+import admin from './pages/admin.js';
 import { cloudStart, syncState, flush, checkRemote, session } from './core/cloud.js';
 import { acctSlot, refreshSlots, ACCT_ACTIONS } from './core/acct.js';
 import analysis from './pages/analysis.js';
@@ -42,7 +43,7 @@ import { BOTS, botMove } from './core/bots.js';
 import { engineSearch } from './core/engine.js';
 
 // Urutan penting: page pertama ialah default bila hash tak dikenali.
-register(home, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, books, akaun, masuk, daftar, privasi, guide, profil);
+register(home, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, books, akaun, masuk, daftar, privasi, guide, profil, admin);
 
 // Menu: rail kiri (desktop) dan tab bawah (phone). `mobile: false` = tak masuk tab bawah.
 const NAV = [
@@ -72,7 +73,7 @@ function navFoot() {
 }
 window.addEventListener('masta:profile', navFoot);
 // Status akaun atau cloud berubah: kemas kini butang akaun, dan page Akaun kalau tengah buka.
-window.addEventListener('masta:cloud', () => { refreshSlots(); if (S.page && S.page.id === 'akaun') render(); });
+window.addEventListener('masta:cloud', () => { refreshSlots(); if (S.page && (S.page.id === 'akaun' || S.page.id === 'utama')) render(); });
 
 // Butang harian: Utama → latihan yang sesuai.
 function go(k) {

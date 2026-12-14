@@ -335,8 +335,25 @@ export async function checkRemote(force) {
 }
 
 // Mula: dipanggil sekali dari main.js.
+// ───────── Link group komuniti (admin set dalam #admin) ─────────
+// Disimpan dalam browser supaya kad Sertai komuniti keluar terus, dan disemak semula setiap 6 jam.
+const CKEY = 'masta.community';
+export const communityLink = () => { const c = readJSON(CKEY); return c && typeof c.link === 'string' && /^https:\/\//.test(c.link) ? c.link : ''; };
+export async function refreshCommunity(force) {
+  const c = readJSON(CKEY);
+  if (!force && c && Date.now() - (c.at || 0) < 6 * 3600 * 1000) return;
+  try {
+    const j = await req('/rest/v1/rpc/public_settings', { method: 'POST', body: {} });
+    const link = (j && j.community_link) || '';
+    const was = communityLink();
+    writeJSON(CKEY, { link, at: Date.now() });
+    if (link !== was) tellUi();
+  } catch (e) { /* takde internet: guna yang lama */ }
+}
+
 export function cloudStart() {
   onSave(changed);
+  refreshCommunity().catch(() => {});
   window.addEventListener('online', () => { const p = activeLink(); if (p && meta(p.kid).dirty) flush().catch(() => {}); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flush(false, true).catch(() => {});

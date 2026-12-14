@@ -126,3 +126,13 @@ export const gtabs = (cur) => `<nav class="ptabs" aria-label="Main">${[['main', 
 
 // Tiga bintang (0 hingga 3 menyala).
 export const starRow = (n, big) => `<span class="stars3 ${big ? '' : 'sm'}" aria-label="${n} bintang dari 3">${[1, 2, 3].map((i) => `<span class="${i <= n ? 'on' : ''}">${icon('f-star')}</span>`).join('')}</span>`;
+
+// Kad Sertai komuniti: keluar bila admin dah letak link group dalam #admin.
+export function communityCard(link) {
+  if (!link) return '';
+  const wa = /whatsapp|wa\.me/i.test(link), tg = /t\.me|telegram/i.test(link);
+  const where = wa ? 'group WhatsApp' : tg ? 'group Telegram' : 'group komuniti';
+  return `<section class="panel comm-card"><div class="comm-ic" aria-hidden="true">${icon('f-family')}</div>
+    <div class="comm-t"><b>Komuniti Masta Chess</b><small>Sertai ${where} untuk tips, cabaran mingguan dan kenal pemain lain.</small></div>
+    <a class="btn primary" href="${link.replace(/"/g, '%22')}" target="_blank" rel="noopener noreferrer">Sertai</a></section>`;
+}

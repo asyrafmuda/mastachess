@@ -136,7 +136,8 @@ Tanpa login, app jalan macam biasa: progress dalam browser je. Bila parent masuk
 - **Sync**: setiap `save()` dalam `store.js` tandakan ada perubahan; progress dihantar 5 saat lepas tu (paling lambat 30 saat), dan terus bila app ditutup. Bila app dibuka, kalau device lain dah hantar progress lebih baru, app ambil dan muat semula. Kalau dua-dua device ada perubahan, yang lebih banyak latihan menang.
 - **Setup project Supabase baru**: run `supabase/schema.sql` dalam SQL Editor, tutup **Confirm email** (Authentication → Sign In / Providers), lepas tu tukar `SB_URL` dan `SB_KEY` (publishable key) dalam `src/core/cloud.js`.
 - **Hubungi** (page Privasi dan Log masuk): `CONTACT` dalam `src/pages/auth.js`.
-- **Admin**: bilangan parent, anak dan anak aktif 7 hari: `select * from admin_stats;` dalam SQL Editor. Senarai parent dalam Authentication → Users.
+- **Admin**: buka `#admin` (tak ada dalam menu). Kali pertama, tekan *Cipta akaun admin* dan guna sistemidaman@gmail.com. Akaun pertama tu terus jadi admin dan tiada akaun lain boleh claim lepas tu (`supabase/admin.sql`). Panel tunjuk jumlah sahaja: parent, anak, anak aktif hari ni / 7 / 30 hari, carta 30 hari, ciri yang diguna, taburan rating. Tiada no phone, nama atau username. Link group komuniti diset kat situ, dan kad *Sertai komuniti* keluar kat Utama dan Akaun.
+- **Pelawat**: Cloudflare Web Analytics (tanpa cookie) untuk masta-chess.pages.dev, dihidupkan dalam setting Pages project.
 - **Free plan**: project Supabase percuma akan pause kalau tak ada langsung aktiviti seminggu. Kalau jadi, buka dashboard dan tekan Restore.
 
 ## Cara tambah benda

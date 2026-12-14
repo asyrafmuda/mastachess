@@ -106,7 +106,7 @@ export const privasi = {
   match: (h) => (h === 'privasi' ? '' : null),
   render() {
     return `<section class="page doc">
-      <header class="page-head"><h1>Privasi dan terma</h1><p>Kemas kini terakhir: 13 Disember 2026</p></header>
+      <header class="page-head"><h1>Privasi dan terma</h1><p>Kemas kini terakhir: 14 Disember 2026</p></header>
       <div class="doc-body">
         <h2>Ringkasnya</h2>
         <p>Masta Chess boleh guna tanpa akaun. Tanpa akaun, semua progress disimpan dalam browser kau je dan tak dihantar ke mana-mana. Kalau parent daftar akaun, progress anak juga disimpan dalam cloud supaya boleh sambung kat device lain dan parent boleh tengok progress setiap anak.</p>
@@ -121,7 +121,13 @@ export const privasi = {
         <p>Kami tak simpan lokasi, gambar, kenalan atau maklumat bayaran. Kami tak hantar SMS dan tak call.</p>
 
         <h2>Untuk apa</h2>
-        <p>Untuk simpan dan pulihkan progress, dan tunjuk progress anak kepada parent. Kami tak jual atau kongsi data dengan pihak lain, dan tak guna untuk iklan. Kami mungkin tengok jumlah keseluruhan (contoh berapa akaun dan berapa anak aktif) untuk baiki Masta Chess.</p>
+        <p>Untuk simpan dan pulihkan progress, dan tunjuk progress anak kepada parent. Kami tak jual atau kongsi data dengan pihak lain, dan tak guna untuk iklan. Pemilik Masta Chess tengok jumlah keseluruhan sahaja (contoh berapa akaun, berapa anak aktif setiap hari, dan berapa puzzle diselesaikan) untuk baiki Masta Chess. Panel admin tak tunjuk no phone, nama atau username sesiapa.</p>
+
+        <h2>Kiraan pelawat</h2>
+        <p>Kami guna Cloudflare Web Analytics untuk kira berapa orang buka Masta Chess, termasuk yang tak daftar. Ia tak guna cookie dan tak simpan maklumat peribadi seperti nama atau no phone.</p>
+
+        <h2>Group komuniti</h2>
+        <p>Kalau ada butang <b>Sertai komuniti</b>, ia bawa kau ke group luar (contoh WhatsApp atau Telegram). Masuk group tu pilihan sendiri, dan apa yang dikongsi dalam group ikut terma aplikasi tu. Kami tak masukkan sesiapa ke dalam group guna no phone akaun.</p>
 
         <h2>Di mana disimpan</h2>
         <p>Dalam pangkalan data Supabase (server di Mumbai, India). Setiap akaun cuma boleh baca dan ubah anak sendiri.</p>

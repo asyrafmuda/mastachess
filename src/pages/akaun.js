@@ -3,10 +3,10 @@
 import { esc } from '../core/util.js';
 import { store, activeProf } from '../core/store.js';
 import { render } from '../core/app.js';
-import { icon } from '../core/ui.js';
+import { icon, communityCard } from '../core/ui.js';
 import {
   session, listKids, kidsCache, userFree, addKid, deleteKid, playAs, flush, deleteAccount, logout,
-  syncState, showPhone, normUser, okUser, summary,
+  syncState, showPhone, normUser, okUser, summary, communityLink,
 } from '../core/cloud.js';
 
 const A = { busy: '', msg: '', err: '', uname: '', kname: '', useHere: null, ucheck: '', askDel: '', loadErr: '', askGone: false, askOut: false };
@@ -113,6 +113,7 @@ function accountView() {
       : '<p class="muted ak-empty">Belum ada anak. Tambah anak pertama di bawah.</p>';
   return `${syncBar()}
     ${A.msg ? `<p class="ak-ok">${esc(A.msg)}</p>` : ''}
+    ${communityCard(communityLink())}
     <h2 class="sec">Anak</h2>
     ${list}
     ${kids ? addForm(kids) : ''}

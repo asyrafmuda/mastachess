@@ -3,7 +3,7 @@
 import { esc, sideName } from '../core/util.js';
 import { LESSONS, ENDGAMES, TARGET, TNAME, GROUPS, byId, catById, lessonsIn, catFen } from '../core/data.js';
 import { store, today, streak, nextTask, doneIn, statusOf, STATUS_NAME, dueLines, duePuzzles, dueMine, profColor } from '../core/store.js';
-import { icon, mini, meter, pieceIc, ring } from '../core/ui.js';
+import { icon, mini, meter, pieceIc, ring, communityCard } from '../core/ui.js';
 import { TAHAP, START, nextStep, tahapDone } from '../path.js';
 import { stepRow, nextCard } from './path.js';
 import { installCard } from '../core/pwa.js';
@@ -11,7 +11,7 @@ import { isCourse, courseLevel, courseStars } from '../core/course.js';
 import { playerName, initial } from '../core/profile.js';
 import logoKnight from '../assets/logo-knight.png';
 import { acctSlot } from '../core/acct.js';
-import { session } from '../core/cloud.js';
+import { session, communityLink } from '../core/cloud.js';
 import { phaseFor } from './lesson.js';
 
 const TASK = {
@@ -127,6 +127,7 @@ export default {
               <a href="#opening"><b>${doneIn(LESSONS)}<i>/${LESSONS.length}</i></b><span>Line hafal</span><small>Drill bersih 2 kali</small></a>
               <a href="#endgame"><b>${passed}<i>/${ENDGAMES.length}</i></b><span>Endgame</span><small>Lulus lawan engine</small></a>
             </div></section>
+          ${communityCard(communityLink())}
           <section class="panel"><div class="panel-h"><h2>Repertoire kau</h2><a href="#opening">Ubah</a></div><div class="rep2">${repList(GROUPS[0], 'w')}${repList(GROUPS[1], 'b')}</div></section>
           <nav class="quick">
             <a href="#duo">${icon('pawn')}<span><b>2 pemain</b><small>Lawan kawan dalam satu phone</small></span></a>
