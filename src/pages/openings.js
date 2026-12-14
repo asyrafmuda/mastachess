@@ -4,8 +4,9 @@ import { LESSONS, GROUPS, WIN, catById, lessonsIn, catFen, isRep } from '../core
 import { statusOf, doneIn, STATUS_NAME, store, save } from '../core/store.js';
 import { PICKS, SECTIONS } from '../repertoire/index.js';
 import { icon, mini, meter, dot } from '../core/ui.js';
-import { navigate } from '../core/app.js';
+import { navigate, render } from '../core/app.js';
 import { LV, isCourse, lvStars, courseLevel, courseStars } from '../core/course.js';
+import { opMode, opWhy, started, FOCUS_PICK, FOCUS_AT } from '../core/level.js';
 
 let group = GROUPS[0];
 let q = '';
@@ -114,6 +115,25 @@ function sectioned() {
   }).join('');
 }
 
+// Mod fokus (bawah 1200): opening disyorkan dan yang dah dimula dulu, semua yang lain dalam satu bahagian yang boleh dibuka.
+function focusView() {
+  const rec = FOCUS_PICK[group.id] || [];
+  const mine = group.cats.filter((c) => started(c) && !rec.includes(c));
+  const show = [...rec, ...mine];
+  const white = group.id === 'putih';
+  const n = group.cats.length;
+  return `<div class="focus-card">
+      <div class="fc-txt"><h2>Mod fokus</h2>
+        <p>${esc(opWhy())} Bawah ${FOCUS_AT}, game selalu kalah sebab taktik, bukan opening. ${white ? 'Pilih satu opening Putih' : 'Pilih satu lawan 1.e4 dan satu lawan 1.d4'}, lepas tu banyakkan puzzle.</p>
+        <div class="row"><a class="btn primary" href="#puzzle">${icon('f-puzzle')}Buat puzzle</a><a class="btn" href="#semak">${icon('search')}Semak bahaya</a></div></div>
+      <button class="linkbtn fc-switch" data-act="opmode" data-v="all">Tunjuk semua opening</button>
+    </div>
+    <section class="op-sec"><div class="op-sec-h"><h2>Disyorkan untuk kau</h2><p>${white ? 'Dua-dua senang dan ajar asas yang betul. Pilih satu.' : 'Caro-Kann lawan 1.e4, QGD lawan 1.d4. Solid dan kurang risiko.'}${mine.length ? ' Opening yang kau dah mula pun ada kat sini.' : ''}</p><span>${show.length} opening</span></div>${show.map(catBlock).join('')}</section>
+    <details class="op-all"><summary>${icon('next')}<span><b>Semua opening ${white ? 'Putih' : 'Hitam'}</b><small>${n} opening, untuk bila kau dah sedia</small></span></summary>
+      <div class="op-all-body">${pickCard()}${sectioned()}</div></details>`;
+}
+const allBar = () => `<p class="mode-bar">Semua opening ditunjuk. <button class="linkbtn" data-act="opmode" data-v="focus">Tukar ke mod fokus</button>${store.oplv ? ' <button class="linkbtn" data-act="opmode" data-v="">Ikut rating aku</button>' : ''}</p>`;
+
 export default {
   id: 'openings', tab: 'opening', board: false,
   match: (h) => { const g = GROUPS.find((x) => x.hash === h); if (g) { group = g; return h; } return null; },
@@ -126,7 +146,10 @@ export default {
       body = hits.length ? `<p class="found">${hits.length} line padan dengan "${esc(q)}"</p><ul class="lines">${hits.map(row).join('')}</ul>`
         : `<div class="empty"><b>Takde line padan dengan "${esc(q)}".</b><span>Cuba nama opening (caro, london, sicilian) atau jenis menang (mate, queen).</span></div>`;
     } else {
-      body = `<p class="blurb">${esc(group.blurb)}</p>` + pickCard() + sectioned();
+      const rep = !!FOCUS_PICK[group.id];
+      body = !rep ? `<p class="blurb">${esc(group.blurb)}</p>` + pickCard() + sectioned()
+        : opMode() === 'focus' ? focusView()
+          : allBar() + `<p class="blurb">${esc(group.blurb)}</p>` + pickCard() + sectioned();
     }
     return `<section class="page">
       <header class="page-head"><h1>Opening</h1><p class="kpi"><b>${done}</b><span>dari ${LESSONS.length} line dah hafal</span></p></header>
@@ -134,6 +157,9 @@ export default {
       <nav class="chips" aria-label="Kumpulan line">${GROUPS.map((g) => `<a href="#${g.hash}" aria-current="${!term && g === group ? 'page' : 'false'}">${g.name}<span>${doneIn(g.cats.flatMap(lessonsIn))}/${g.cats.flatMap(lessonsIn).length}</span></a>`).join('')}</nav>
       <div id="op-body">${body}</div>
     </section>`;
+  },
+  actions: {
+    opmode: (t) => { store.oplv = t.dataset.v || ''; save(); render(); },
   },
   onInput(t) {
     if (t.id !== 'q') return;

@@ -13,6 +13,7 @@ import logoKnight from '../assets/logo-knight.png';
 import { acctSlot } from '../core/acct.js';
 import { session, communityLink } from '../core/cloud.js';
 import { phaseFor } from './lesson.js';
+import { opMode, started, FOCUS_PICK, FOCUS_AT } from '../core/level.js';
 
 const TASK = {
   puz: { ic: 'f-puzzle', c: 'c-mint', hint: 'Latih mata nampak tactic.' },
@@ -84,6 +85,14 @@ function repRow(cat) {
     <button class="btn small" data-act="practice" data-cat="${cat}" aria-label="Practice ${nm}">${icon('bolt')}Practice</button></li>`;
 }
 // Tiga opening teratas: yang paling banyak progress dulu, kalau sama ikut susunan asal.
+const topN = (cats, k) => cats.map((c, i) => ({ c, i, n: lessonsIn(c).filter((L) => statusOf(L) !== 'new').length })).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, k).map((x) => x.c);
+// Mod fokus: opening yang dah dimula, kalau takde, yang disyorkan. Putih satu, Hitam dua (lawan 1.e4 dan 1.d4).
+function focusCats(g) {
+  const pick = (cats, rec) => topN(cats.filter(started), 1)[0] || rec;
+  if (g.id === 'putih') return [pick(g.cats, FOCUS_PICK.putih[0])];
+  const vs = (v) => g.cats.filter((c) => { const i = catById[c].info || {}; return i.vs === v && !i.extra; });
+  return [pick(vs('1.e4'), FOCUS_PICK.hitam[0]), pick(vs('1.d4'), FOCUS_PICK.hitam[1])];
+}
 const top3 = (cats) => cats.map((c, i) => ({ c, i, n: lessonsIn(c).filter((L) => statusOf(L) !== 'new').length })).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, 3).map((x) => x.c);
 
 export default {
@@ -105,7 +114,8 @@ export default {
     const lst = statusOf(L);
     const passed = ENDGAMES.filter((e) => store.eg[e.id]).length;
     const z = store.pz;
-    const repList = (g, color) => `<div class="rep-col"><h3>${pieceIc('king', color === 'w' ? 'white' : 'black')}<span>${color === 'w' ? 'Putih' : 'Hitam'}</span></h3><ul class="replist">${top3(g.cats).map(repRow).join('')}</ul></div>`;
+    const focus = opMode() === 'focus';
+    const repList = (g, color) => `<div class="rep-col"><h3>${pieceIc('king', color === 'w' ? 'white' : 'black')}<span>${color === 'w' ? 'Putih' : 'Hitam'}</span></h3><ul class="replist">${(focus ? focusCats(g) : top3(g.cats)).map(repRow).join('')}</ul></div>`;
     return `<section class="page home">
       ${topbar()}
       <header class="hello-row"><div><p class="hello-sub">${greet()}${nm ? `, ${esc(nm)}` : ''}</p><h1>${left ? 'Jom sambung latihan.' : 'Target hari ni siap. Hebat!'}</h1></div>
@@ -128,7 +138,7 @@ export default {
               <a href="#endgame"><b>${passed}<i>/${ENDGAMES.length}</i></b><span>Endgame</span><small>Lulus lawan engine</small></a>
             </div></section>
           ${communityCard(communityLink())}
-          <section class="panel"><div class="panel-h"><h2>Repertoire kau</h2><a href="#opening">Ubah</a></div><div class="rep2">${repList(GROUPS[0], 'w')}${repList(GROUPS[1], 'b')}</div></section>
+          <section class="panel"><div class="panel-h"><h2>Repertoire kau</h2><a href="#opening">Ubah</a></div>${focus ? `<p class="rep-focus">${icon('f-puzzle')}<span>Mod fokus: bawah ${FOCUS_AT}, puzzle lagi penting dari opening. Cukup satu opening setiap warna.</span></p>` : ''}<div class="rep2">${repList(GROUPS[0], 'w')}${repList(GROUPS[1], 'b')}</div></section>
           <nav class="quick">
             <a href="#duo">${icon('pawn')}<span><b>2 pemain</b><small>Lawan kawan dalam satu phone</small></span></a>
             <a href="#game">${icon('list')}<span><b>Game aku</b><small>Review dan import game</small></span></a>
