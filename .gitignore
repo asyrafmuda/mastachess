@@ -1,0 +1,16 @@
+# Dependencies dan hasil build
+node_modules/
+dist/
+deploy/
+masta-chess.html
+*.zip
+
+# Data besar (database puzzle Lichess, ~300 MB). Muat turun sendiri dari database.lichess.org.
+data/
+
+# Backup dan fail sistem
+backup-*/
+Claude outputs/
+.DS_Store
+.env
+.env.*

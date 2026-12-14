@@ -1,0 +1,146 @@
+// Titik mula app. Daftar page, sambung event, mula router.
+// Nak tambah page baru: buat fail dalam src/pages/, import kat sini, masukkan dalam register(),
+// dan tambah link dalam NAV kalau nak ia muncul dalam menu.
+import { Chess } from 'chess.js';
+import { $, esc } from './core/util.js';
+import { store, nextTask } from './core/store.js';
+import { B } from './core/board.js';
+import { S, register, route, render, navigate } from './core/app.js';
+import { loadVoices } from './core/voice.js';
+import { icon } from './core/ui.js';
+import { eloNow } from './core/profile.js';
+import logoKnight from './assets/logo-knight.png';
+import home from './pages/home.js';
+import openings, { openCat } from './pages/openings.js';
+import lesson, { openLesson, practiceCat, nextDrill, reviewNext } from './pages/lesson.js';
+import puzzle from './pages/puzzle.js';
+import pstages from './pages/pstages.js';
+import play from './pages/play.js';
+import endgame, { endgameList, nextEndgame } from './pages/endgame.js';
+import guide from './pages/guide.js';
+import profil from './pages/profil.js';
+import akaun from './pages/akaun.js';
+import { masuk, daftar, privasi } from './pages/auth.js';
+import admin from './pages/admin.js';
+import { cloudStart, syncState, flush, checkRemote, session } from './core/cloud.js';
+import { acctSlot, refreshSlots, ACCT_ACTIONS } from './core/acct.js';
+import analysis from './pages/analysis.js';
+import games from './pages/games.js';
+import course from './pages/course.js';
+import duo from './pages/duo.js';
+import scan from './pages/scan.js';
+import books from './pages/books.js';
+import calc from './pages/calc.js';
+import champ, { champList } from './pages/champs.js';
+import basics from './pages/basics.js';
+import path from './pages/path.js';
+import { goStep, nextStep } from './path.js';
+import { initPwa, install, hideInstall } from './core/pwa.js';
+import { save } from './core/store.js';
+import { LESSONS, ENDGAMES } from './core/data.js';
+import { PZD, loadPZ } from './core/pz.js';
+import { BOTS, botMove } from './core/bots.js';
+import { engineSearch } from './core/engine.js';
+
+// Urutan penting: page pertama ialah default bila hash tak dikenali.
+register(home, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, books, akaun, masuk, daftar, privasi, guide, profil, admin);
+
+// Menu: rail kiri (desktop) dan tab bawah (phone). `mobile: false` = tak masuk tab bawah.
+const NAV = [
+  { tab: 'utama', href: 'utama', ic: 'f-home', name: 'Utama' },
+  { tab: 'laluan', href: 'laluan', ic: 'f-stairs', name: 'Laluan' },
+  { tab: 'opening', href: 'opening', ic: 'f-book', name: 'Opening' },
+  { tab: 'puzzle', href: 'puzzle', ic: 'f-puzzle', name: 'Puzzle' },
+  { tab: 'play', href: 'main', ic: 'f-play', name: 'Main' },
+  { tab: 'end', href: 'endgame', ic: 'f-trophy', name: 'Endgame', mobile: false },
+  { tab: 'juara', href: 'juara', ic: 'f-crown', name: 'Juara', mobile: false },
+  { tab: 'buku', href: 'buku', ic: 'f-library', name: 'Buku', mobile: false },
+  { tab: 'akaun', href: 'akaun', ic: 'f-family', name: 'Akaun', mobile: false },
+  { tab: 'panduan', href: 'panduan', ic: 'f-info', name: 'Panduan', mobile: false },
+];
+// Tema (Malam atau Siang) untuk device ni, bukan setiap profil.
+try { const th = localStorage.getItem('masta.theme'); if (th === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) { /* tak apa */ }
+$('#nav').innerHTML = `<a class="brand" href="#utama" aria-label="Masta Chess, ke Utama"><img class="brand-knight" src="${logoKnight}" alt=""><span class="brand-word"><b>Masta</b><b>Chess</b></span></a>
+  <div class="nav-links">${NAV.map((n) => `<a href="#${n.href}" data-tab="${n.tab}" class="${n.mobile === false ? 'desk-only' : ''}">${icon(n.ic)}<span>${n.name}</span></a>`).join('')}</div>
+  <div class="nav-foot" id="nav-foot"></div>`;
+// Bahagian bawah sidebar: Elo (atau rating puzzle) dan kata semangat.
+function navFoot() {
+  const e = eloNow();
+  const tr = e.trend > 0 ? icon('up', 'up') : e.trend < 0 ? icon('down', 'down') : '';
+  $('#nav-foot').innerHTML = `<span class="nav-deco cg-wrap" aria-hidden="true"><piece class="king white"></piece><piece class="pawn white"></piece></span>
+    <a class="elo-card" href="#profil" title="Catat Elo kau dalam Profil"><span>${icon('f-chart')}${e.label}</span><b>${e.v}${tr}</b></a>
+    ${acctSlot('side')}`;
+}
+window.addEventListener('masta:profile', navFoot);
+// Status akaun atau cloud berubah: kemas kini butang akaun, dan page Akaun kalau tengah buka.
+window.addEventListener('masta:cloud', () => { refreshSlots(); if (S.page && (S.page.id === 'akaun' || S.page.id === 'utama')) render(); });
+
+// Butang harian: Utama → latihan yang sesuai.
+function go(k) {
+  if (k === 'puz') navigate('puzzle');
+  else if (k === 'drill') nextDrill();
+  else if (k === 'game') navigate('main', { fresh: true });
+  else if (k === 'end') navigate('e-' + nextEndgame());
+}
+
+// Action yang boleh dipanggil dari mana-mana page.
+const GLOBAL = {
+  open: (t) => openLesson(t.dataset.id, t.dataset.m),
+  practice: (t) => practiceCat(t.dataset.cat),
+  opencat: (t) => openCat(t.dataset.cat),
+  go: (t) => go(t.dataset.k),
+  resume: () => go(nextTask() || 'puz'),
+  flip: () => { B.flip = !B.flip; render(); },
+  // Laluan belajar
+  start: (t) => {
+    const nm = document.getElementById('nm');
+    if (nm && nm.value.trim()) store.name = nm.value.trim().slice(0, 20);
+    store.start = t.dataset.v;
+    if (t.dataset.v === 'zero' && !store.pz.n) store.pz.r = 700;
+    save(); render(); window.scrollTo(0, 0);
+  },
+  step: (t) => goStep(t.dataset.id),
+  pathnext: () => { const s = nextStep(); goStep(s && s.id); },
+  // Ulangan berjadual
+  revlines: () => reviewNext(),
+  revpuz: () => navigate('puzzle', { retry: true }),
+  revmine: () => navigate('puzzle-silap'),
+  // Akaun (menu akaun, tukar anak, log keluar)
+  ...ACCT_ACTIONS,
+  // PWA
+  install: () => install(),
+  noinstall: () => { hideInstall(); render(); },
+};
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-act]');
+  if (!t || t.tagName === 'INPUT' || t.tagName === 'SELECT') return;
+  const a = t.dataset.act;
+  const fn = (S.page && S.page.actions && S.page.actions[a]) || GLOBAL[a];
+  if (fn) { e.preventDefault(); fn(t); }
+});
+const onInput = (e) => { if (S.page && S.page.onInput && e.target.matches('input, select')) S.page.onInput(e.target); };
+document.addEventListener('input', (e) => { if (e.target.type !== 'checkbox' && e.target.type !== 'file' && e.target.tagName !== 'SELECT') onInput(e); });
+document.addEventListener('change', (e) => { if (e.target.type === 'checkbox' || e.target.type === 'file' || e.target.tagName === 'SELECT') onInput(e); });
+document.addEventListener('keydown', (e) => {
+  // Enter dalam kotak isi borang: tekan butang yang ditanda dengan data-enter.
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.enter) {
+    const b = document.querySelector(`[data-act="${e.target.dataset.enter}"]`);
+    if (b && !b.disabled) { e.preventDefault(); b.click(); }
+    return;
+  }
+  if (e.target.matches && e.target.matches('input, select, textarea')) return;
+  if (S.page && S.page.onKey) S.page.onKey(e);
+});
+window.addEventListener('hashchange', () => { route(); navFoot(); });
+
+if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = () => { loadVoices(); if (S.page && S.page.id === 'play') render(); }; }
+
+if (__DEBUG__) {
+  window.__chess = { Chess };
+  window.__app = { S, store, LESSONS, ENDGAMES, PZD, loadPZ, navigate, pages: { lesson, puzzle, play, duo, scan, calc, champ, endgame, basics, analysis, akaun }, cloud: { flush, checkRemote, syncState, session, save }, auth: { masuk, daftar }, bots: { BOTS, botMove }, engine: { engineSearch }, B };
+}
+initPwa(() => render());
+route();
+navFoot();
+cloudStart();
