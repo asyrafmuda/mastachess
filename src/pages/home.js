@@ -39,7 +39,9 @@ function topbar() {
 // Langkah 1 dan 2 dalam ONB (tak disimpan); langkah 3 bila store.onb === 'save' dan belum log masuk.
 let ONB = 0;
 function welcome() {
-  if (ONB === 0) {
+  // Dah log masuk (contoh terus Daftar tanpa onboarding): langkau skrin mula, tanya tahap je.
+  const ses = session();
+  if (ONB === 0 && !ses) {
     return `<section class="page home welcome onb">
       <div class="wl-brand"><img src="${logoKnight}" alt=""><span class="brand-word"><b>Masta</b><b>Chess</b></span></div>
       <h1>Belajar chess dari kosong sampai rating 1500.</h1>
@@ -56,8 +58,9 @@ function welcome() {
     </section>`;
   }
   return `<section class="page home welcome onb">
-    <div class="wl-top"><button class="linkbtn" data-act="onbback">${icon('back')}Balik</button><span class="onb-step">Langkah 1 dari 2</span></div>
-    <h1>Kenalkan diri kau.</h1>
+    ${ses ? '' : `<div class="wl-top"><button class="linkbtn" data-act="onbback">${icon('back')}Balik</button><span class="onb-step">Langkah 1 dari 2</span></div>`}
+    ${ses ? flash() : ''}
+    <h1>${ses ? 'Satu soalan lagi.' : 'Kenalkan diri kau.'}</h1>
     <p class="wl-sub">Masta pilih tempat mula yang sesuai dengan kau.</p>
     <label class="name-field"><span>Nama kau</span><input id="nm" type="text" maxlength="20" autocomplete="nickname" placeholder="Contoh: Aysar" value="${esc(store.name || '')}"><small class="hint">Nama samaran pun boleh.</small></label>
     <p class="q">Kau dah reti main chess?</p>

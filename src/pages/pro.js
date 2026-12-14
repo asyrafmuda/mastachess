@@ -4,7 +4,7 @@ import { esc } from '../core/util.js';
 import { store, save } from '../core/store.js';
 import { render, navigate } from '../core/app.js';
 import { icon } from '../core/ui.js';
-import { session, publicSettings } from '../core/cloud.js';
+import { session, publicSettings, refreshCommunity } from '../core/cloud.js';
 import { isPro, proState, refreshPro, sendReceipt, qrUrl, PRICE, PERKS, FREE, proTag } from '../core/pro.js';
 import { botByLv } from '../core/bots.js';
 import { CONTACT } from './auth.js';
@@ -137,7 +137,12 @@ const FAQ = [
 export default {
   id: 'pro', tab: 'pro', board: false,
   match: (h) => (h === 'pro' ? '' : null),
-  enter() { P.err = ''; P.msg = ''; if (session()) refreshPro(true).then(() => render()).catch(() => {}); },
+  enter() {
+    P.err = ''; P.msg = '';
+    // QR dan nota bayaran terbaru setiap kali page ni dibuka (cache biasa 6 jam terlalu lama untuk page bayar).
+    refreshCommunity(true).then(() => render()).catch(() => {});
+    if (session()) refreshPro(true).then(() => render()).catch(() => {});
+  },
   render() {
     const pro = isPro();
     return `<section class="page pro">
