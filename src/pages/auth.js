@@ -121,7 +121,7 @@ export const privasi = {
         <p>Kami tak simpan lokasi, gambar, kenalan atau maklumat bayaran. Kami tak hantar SMS dan tak call.</p>
 
         <h2>Untuk apa</h2>
-        <p>Untuk simpan dan pulihkan progress, dan tunjuk progress anak kepada parent. Kami tak jual atau kongsi data dengan pihak lain, dan tak guna untuk iklan. Pemilik Masta Chess tengok jumlah keseluruhan sahaja (contoh berapa akaun, berapa anak aktif setiap hari, dan berapa puzzle diselesaikan) untuk baiki Masta Chess. Panel admin tak tunjuk no phone, nama atau username sesiapa.</p>
+        <p>Untuk simpan dan pulihkan progress, dan tunjuk progress anak kepada parent. Kami tak jual atau kongsi data dengan pihak lain, dan tak guna untuk iklan. Pemilik Masta Chess boleh tengok no phone akaun parent, username dan nama anak, bila daftar, dan progress latihan (contoh rating puzzle dan bila last aktif). Kami guna maklumat ni untuk urus akaun, baiki Masta Chess, dan hubungi parent melalui WhatsApp tentang Masta Chess. Kalau tak nak dihubungi, balas mesej kami atau emel ${CONTACT}.</p>
 
         <h2>Kiraan pelawat</h2>
         <p>Kami guna Cloudflare Web Analytics untuk kira berapa orang buka Masta Chess, termasuk yang tak daftar. Ia tak guna cookie dan tak simpan maklumat peribadi seperti nama atau no phone.</p>

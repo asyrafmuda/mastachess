@@ -1,26 +1,23 @@
 // Admin panel (#admin): statistik keseluruhan untuk pemilik Masta Chess.
 // Tak ada dalam menu. Admin log masuk dengan emel dan password sendiri, berasingan dari akaun parent
 // (sesi disimpan dalam 'masta.admin', tak kacau sesi parent atau sync progress).
-// Server yang semak siapa admin (supabase/admin.sql). Panel ni cuma tunjuk jumlah keseluruhan:
-// tiada no phone, nama atau username, ikut page Privasi.
+// Server yang semak siapa admin (supabase/admin.sql dan admin-users.sql). Tiada cara jadi admin
+// dari app: admin ditambah dari Supabase SQL Editor sahaja.
 import { esc } from '../core/util.js';
 import { render } from '../core/app.js';
 import { icon, communityCard } from '../core/ui.js';
-import { SB_URL, SB_KEY, refreshCommunity } from '../core/cloud.js';
+import { SB_URL, SB_KEY, refreshCommunity, showPhone } from '../core/cloud.js';
 
 const AKEY = 'masta.admin';
-const ADMIN_MAIL = 'sistemidaman@gmail.com';
 const CF_WA = 'https://dash.cloudflare.com/57edb650002bd5a49d67d5d9e5980d70/web-analytics';
 const read = () => { try { return JSON.parse(localStorage.getItem(AKEY)); } catch (e) { return null; } };
 const write = (v) => { try { if (v) localStorage.setItem(AKEY, JSON.stringify(v)); else localStorage.removeItem(AKEY); } catch (e) { /* tak apa */ } };
 
-const A = { mode: 'login', email: '', busy: false, err: '', data: null, at: 0, link: null, linkMsg: '', linkErr: '' };
+const A = { tab: 'sum', email: '', busy: false, err: '', data: null, users: null, q: '', at: 0, link: null, linkMsg: '', linkErr: '' };
 let SES = read();
 
 const MSG = {
   invalid_credentials: 'Emel atau password salah.',
-  user_already_exists: 'Emel ni dah ada akaun. Log masuk je.',
-  weak_password: 'Password terlalu lemah. Guna sekurang-kurangnya 10 aksara.',
   over_request_rate_limit: 'Terlalu banyak cubaan. Tunggu sekejap.',
   '42501': 'Akaun ni bukan admin.',
   '22023': 'Link mesti mula dengan https:// dan tiada ruang.',
@@ -47,12 +44,13 @@ async function token() {
   return SES.at;
 }
 const rpc = async (fn, body) => call('/rest/v1/rpc/' + fn, body, await token());
-function logout() { SES = null; write(null); A.data = null; A.link = null; }
+function logout() { SES = null; write(null); A.data = null; A.users = null; A.link = null; }
 
 async function load() {
   A.busy = true; A.err = ''; render();
   try {
-    A.data = await rpc('admin_overview');
+    const [d, u] = await Promise.all([rpc('admin_overview'), rpc('admin_users')]);
+    A.data = d; A.users = u || [];
     A.at = Date.now();
     if (A.link === null) A.link = A.data.link || '';
   } catch (e) {
@@ -88,17 +86,50 @@ function hbars(items) {
 }
 
 function loginView() {
-  const setup = A.mode === 'setup';
   return `<section class="page auth"><div class="auth-card">
-    <h1>${setup ? 'Cipta akaun admin' : 'Admin Masta Chess'}</h1>
-    <p class="auth-sub">${setup ? `Sekali je. Guna emel ${ADMIN_MAIL} dan password yang kuat (sekurang-kurangnya 10 aksara). Lepas akaun pertama dicipta, tiada akaun lain boleh jadi admin.` : 'Untuk pemilik Masta Chess sahaja. Log masuk dengan emel dan password admin.'}</p>
-    <label class="field"><span>Emel</span><input id="ad-email" type="email" autocomplete="username" value="${esc(A.email)}" placeholder="${ADMIN_MAIL}" data-enter="${setup ? 'adsetup' : 'adlogin'}"></label>
-    <label class="field"><span>Password</span><input id="ad-pass" type="password" autocomplete="${setup ? 'new-password' : 'current-password'}" data-enter="${setup ? 'adsetup' : 'adlogin'}"></label>
-    ${setup ? '<label class="field"><span>Taip semula password</span><input id="ad-pass2" type="password" autocomplete="new-password" data-enter="adsetup"></label>' : ''}
+    <h1>Admin</h1>
+    <p class="auth-sub">Log masuk dengan emel dan password admin.</p>
+    <label class="field"><span>Emel</span><input id="ad-email" type="email" autocomplete="username" value="${esc(A.email)}" data-enter="adlogin"></label>
+    <label class="field"><span>Password</span><input id="ad-pass" type="password" autocomplete="current-password" data-enter="adlogin"></label>
     ${A.err ? `<p class="auth-alert bad" role="alert">${esc(A.err)}</p>` : ''}
-    <button class="btn primary block" data-act="${setup ? 'adsetup' : 'adlogin'}" ${A.busy ? 'disabled' : ''}>${A.busy ? 'Sekejap…' : setup ? 'Cipta dan masuk' : 'Log masuk'}</button>
-    <p class="auth-alt">${setup ? '<button class="linkbtn" data-act="admode" data-m="login">Dah ada akaun admin? Log masuk</button>' : '<button class="linkbtn" data-act="admode" data-m="setup">Kali pertama? Cipta akaun admin</button>'}</p>
+    <button class="btn primary block" data-act="adlogin" ${A.busy ? 'disabled' : ''}>${A.busy ? 'Sekejap…' : 'Log masuk'}</button>
   </div></section>`;
+}
+
+const when = (t) => (t ? new Date(t).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' }) : '-');
+const lastDay = (k) => (k ? day(k) : 'belum');
+function match(p, q) {
+  if (!q) return true;
+  const hay = [p.phone, showPhone(p.phone), ...p.kids.flatMap((k) => [k.user, k.name])].join(' ').toLowerCase().replace(/[\s-]/g, '');
+  return hay.includes(q.toLowerCase().replace(/[\s-]/g, ''));
+}
+function usersView() {
+  const all = A.users || [], list = all.filter((p) => match(p, A.q.trim()));
+  const kids = all.reduce((a, p) => a + p.kids.length, 0);
+  const rows = list.map((p) => {
+    const kl = p.kids.length ? p.kids.map((k) => `<li><b>${esc(k.name || k.user)}</b>${k.name && k.name !== k.user ? ` <small>@${esc(k.user)}</small>` : ''}
+        <span>Rating ${n(k.rating)} · ${n(k.solved)} puzzle · ${n(k.lines)} line · aktif ${esc(lastDay(k.last))}</span></li>`).join('') : '<li class="muted">Belum tambah anak</li>';
+    return `<article class="ad-user">
+      <div class="ad-u-top"><div><b class="ad-phone">${esc(showPhone(p.phone))}</b><small>Daftar ${esc(when(p.created))} · log masuk ${esc(when(p.seen))}</small></div>
+        <a class="btn small" href="https://wa.me/${esc(p.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
+      <ul class="ad-kids">${kl}</ul></article>`;
+  }).join('');
+  return `<div class="ad-tools"><label class="field"><span>Cari no phone, nama atau username</span><input id="ad-q" type="search" value="${esc(A.q)}" autocomplete="off"></label>
+      <button class="btn" data-act="adcsv" ${all.length ? '' : 'disabled'}>Muat turun CSV</button></div>
+    <p class="ad-note">${n(all.length)} parent, ${n(kids)} anak${A.q ? `. ${n(list.length)} padan carian.` : '.'}</p>
+    <div class="ad-users">${rows || '<p class="muted">Tiada yang padan.</p>'}</div>`;
+}
+function csv() {
+  const q = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+  const out = [['No phone', 'Daftar', 'Log masuk terakhir', 'Anak (username)', 'Nama anak', 'Rating', 'Puzzle selesai', 'Line hafal', 'Aktif terakhir'].map(q).join(',')];
+  for (const p of A.users || []) {
+    const base = [showPhone(p.phone), when(p.created), when(p.seen)];
+    if (!p.kids.length) out.push([...base, '', '', '', '', '', ''].map(q).join(','));
+    for (const k of p.kids) out.push([...base, k.user, k.name, k.rating, k.solved, k.lines, k.last || ''].map(q).join(','));
+  }
+  const url = URL.createObjectURL(new Blob(['\ufeff' + out.join('\n')], { type: 'text/csv' }));
+  const a = document.createElement('a'); a.href = url; a.download = `masta-chess-pengguna-${(A.data && A.data.today) || 'data'}.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function dashView() {
@@ -108,10 +139,11 @@ function dashView() {
   const u = d.use7 || {}, w = d.work7 || {}, sm = d.sum || {}, ac = d.active || {};
   const time = new Date(A.at).toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
   return `<section class="page admin">
-    <header class="ad-head"><div><h1>Admin Masta Chess</h1><p>Data sehingga ${esc(time)}, ${esc(day(d.today))}. Semua nombor ialah jumlah keseluruhan.</p></div>
+    <header class="ad-head"><div><h1>Admin Masta Chess</h1><p>Data sehingga ${esc(time)}, ${esc(day(d.today))}.</p></div>
       <div class="row"><button class="btn small" data-act="adload" ${A.busy ? 'disabled' : ''}>${icon('redo')}Muat semula</button><button class="btn small" data-act="adout">Log keluar admin</button></div></header>
     ${A.err ? `<p class="auth-alert bad" role="alert">${esc(A.err)}</p>` : ''}
-    <div class="ad-tiles">
+    <div class="ad-tabs" role="tablist"><button role="tab" aria-selected="${A.tab === 'sum'}" class="${A.tab === 'sum' ? 'on' : ''}" data-act="adtab" data-t="sum">Ringkasan</button><button role="tab" aria-selected="${A.tab === 'users'}" class="${A.tab === 'users' ? 'on' : ''}" data-act="adtab" data-t="users">Pengguna (${n(d.parents)})</button></div>
+    ${A.tab === 'users' ? usersView() : `<div class="ad-tiles">
       ${tile('Parent berdaftar', d.parents, `+${n(d.parents_7d)} dalam 7 hari`)}
       ${tile('Anak (profil)', d.kids, `+${n(d.kids_7d)} dalam 7 hari`)}
       ${tile('Aktif hari ni', ac.d1, 'anak yang berlatih')}
@@ -143,7 +175,7 @@ function dashView() {
       <section class="panel"><div class="panel-h"><h2>Pelawat tanpa akaun</h2></div>
         <p class="ad-note">Ramai main tanpa daftar. Bilangan pelawat (tanpa cookie) ada dalam Cloudflare Web Analytics untuk masta-chess.pages.dev.</p>
         <div class="row"><a class="btn" href="${CF_WA}" target="_blank" rel="noopener noreferrer">${icon('next')}Buka Cloudflare Web Analytics</a></div></section>
-    </div>
+    </div>`}
   </section>`;
 }
 
@@ -155,9 +187,11 @@ export default {
   onInput(el) {
     if (el.id === 'ad-email') A.email = el.value;
     if (el.id === 'ad-link') { A.link = el.value; A.linkMsg = ''; A.linkErr = ''; }
+    if (el.id === 'ad-q') { A.q = el.value; const pos = el.selectionStart; render(); const i = document.getElementById('ad-q'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (e) { /* tak apa */ } } }
   },
   actions: {
-    admode: (el) => { A.mode = el.dataset.m; A.err = ''; render(); },
+    adtab: (el) => { A.tab = el.dataset.t; render(); },
+    adcsv: () => csv(),
     adlogin: async () => {
       const em = (document.getElementById('ad-email') || {}).value || '', pw = (document.getElementById('ad-pass') || {}).value || '';
       A.email = em.trim();
@@ -165,23 +199,8 @@ export default {
       A.busy = true; A.err = ''; render();
       try { keep(await call('/auth/v1/token?grant_type=password', { email: A.email, password: pw })); A.busy = false; await load(); } catch (e) { A.err = e.message; A.busy = false; render(); }
     },
-    adsetup: async () => {
-      const em = ((document.getElementById('ad-email') || {}).value || '').trim().toLowerCase();
-      const pw = (document.getElementById('ad-pass') || {}).value || '', pw2 = (document.getElementById('ad-pass2') || {}).value || '';
-      A.email = em;
-      if (em !== ADMIN_MAIL) { A.err = `Akaun admin mesti guna ${ADMIN_MAIL}.`; render(); return; }
-      if (pw.length < 10) { A.err = 'Password sekurang-kurangnya 10 aksara.'; render(); return; }
-      if (pw !== pw2) { A.err = 'Password tak sama. Taip semula.'; render(); return; }
-      A.busy = true; A.err = ''; render();
-      try {
-        keep(await call('/auth/v1/signup', { email: em, password: pw }));
-        const ok = await rpc('claim_admin');
-        if (!ok) throw Object.assign(new Error('Admin dah ada. Log masuk dengan akaun admin.'), { code: '42501' });
-        A.busy = false; await load();
-      } catch (e) { if (e.code === '42501') logout(); A.err = e.message; A.busy = false; render(); }
-    },
     adload: () => load(),
-    adout: () => { logout(); A.mode = 'login'; A.err = ''; render(); },
+    adout: () => { logout(); A.tab = 'sum'; A.err = ''; render(); },
     adlink: async () => {
       const v = ((document.getElementById('ad-link') || {}).value || '').trim();
       A.busy = true; A.linkErr = ''; A.linkMsg = ''; render();

@@ -1570,3 +1570,20 @@ cg-board square.scan-bad { background: rgba(140, 150, 170, .35); box-shadow: ins
 @media (max-width: 560px) { .ad-h li { grid-template-columns: 112px 1fr 36px; font-size: 13px; } .comm-card { grid-template-columns: auto 1fr; } .comm-card .btn { grid-column: 1 / -1; } }
 .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--kaya); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .field input[type=email], .field input[type=password] { width: 100%; min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--row); color: var(--ink); font-size: 16px; }
+
+/* Admin: tab dan senarai pengguna */
+.ad-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--row); margin-bottom: 14px; }
+.ad-tabs button { border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 10px; cursor: pointer; }
+.ad-tabs button.on { background: var(--card); color: var(--ink); box-shadow: var(--lift); }
+.ad-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.ad-tools .field { flex: 1 1 260px; margin: 0; }
+.ad-tools input[type=search] { width: 100%; min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--row); color: var(--ink); font-size: 16px; }
+.ad-users { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 10px; margin-top: 10px; }
+.ad-user { background: var(--card); border-radius: 16px; padding: 14px 16px; box-shadow: var(--lift); }
+.ad-u-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.ad-phone { font-size: 17px; font-variant-numeric: tabular-nums; }
+.ad-u-top small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.ad-kids { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.ad-kids li { font-size: 14px; }
+.ad-kids li small { color: var(--muted); }
+.ad-kids li span { display: block; color: var(--muted); font-size: 12.5px; margin-top: 1px; }
