@@ -14,6 +14,7 @@ import { acctSlot } from '../core/acct.js';
 import { session, communityLink } from '../core/cloud.js';
 import { phaseFor } from './lesson.js';
 import { opMode, started, FOCUS_PICK, FOCUS_AT } from '../core/level.js';
+import { isPro, PRICE, PERKS, puzLeft, FREE, catLocked, lockTag } from '../core/pro.js';
 
 const TASK = {
   puz: { ic: 'f-puzzle', c: 'c-mint', hint: 'Latih mata nampak tactic.' },
@@ -28,7 +29,7 @@ function topbar() {
   const nm = playerName();
   const me = session() ? '' : `<a class="me" href="#profil" title="Profil">${`<span class="avatar" style="background:${profColor()}">${esc(initial())}</span>`}<span>${nm ? esc(nm) : 'Profil'}</span></a>`;
   return `<div class="topbar"><a class="top-logo" href="#utama" aria-label="Masta Chess"><img src="${logoKnight}" alt=""><span class="tw"><b>Masta</b><b>Chess</b></span></a>
-    <div class="top-right">${me}${acctSlot('top')}</div></div>`;
+    <div class="top-right">${isPro() ? `<a class="top-pro on" href="#pro" title="Masta Pro">${icon('f-crown')}<span>PRO</span></a>` : `<a class="top-pro" href="#pro">${icon('f-crown')}<span>Pro RM${PRICE()}</span></a>`}${me}${acctSlot('top')}</div></div>`;
 }
 
 // Kali pertama buka: tanya dah reti main ke belum, supaya laluan mula dari tempat yang betul.
@@ -41,6 +42,18 @@ function welcome() {
     <label class="name-field"><span>Nama kau</span><input id="nm" type="text" maxlength="20" autocomplete="nickname" placeholder="Contoh: Aysar" value="${esc(store.name || '')}"></label>
     <p class="q">Kau dah reti main chess?</p>
     <div class="start-opts">${START.map((o) => `<button class="start-opt" data-act="start" data-v="${o.v}"><b>${esc(o.name)}</b><small>${esc(o.desc)}</small>${icon('next')}</button>`).join('')}</div>
+  </section>`;
+}
+
+// Kad Masta Pro untuk yang belum Pro: harga, 4 kelebihan, satu butang.
+function proCard(kid) {
+  if (isPro()) return '';
+  const left = puzLeft();
+  return `<section class="pro-card ${kid ? 'kid' : ''}">
+    <div class="pc-top"><span class="pro-badge">${icon('f-crown')}Masta Pro</span><span class="pc-price"><b>RM${PRICE()}</b><small>sekali bayar, seumur hidup</small></span></div>
+    <h2>${kid ? 'Bila dah sedia, buka semua Masta Chess.' : 'Naik rating lebih laju dengan semua latihan terbuka.'}</h2>
+    <ul>${PERKS.slice(0, 4).map(([ic, t]) => `<li>${icon(ic)}${t}</li>`).join('')}</ul>
+    <div class="pc-act"><a class="btn cta" href="#pro">${icon('f-crown')}Dapatkan Pro</a><small>${left < FREE.puz ? `${left} puzzle percuma lagi hari ni. ` : ''}Untuk semua pemain dalam akaun.</small></div>
   </section>`;
 }
 
@@ -66,6 +79,7 @@ function kidHome(nx) {
     <h2 class="sec">Tahap ${nx.tahap + 1}: ${esc(t.name)}</h2>
     <ol class="steplist">${t.steps.map((x) => stepRow(x, nx, false)).join('')}</ol>
     <a class="guide-link" href="#laluan">${icon('f-stairs')}<span><b>Tengok laluan penuh</b><small>${TAHAP.length} tahap, dari kenal piece sampai rating 1500.</small></span>${icon('next')}</a>
+    ${proCard(true)}
   </section>`;
 }
 // Butang line terakhir ikut fasa: Belajar dulu, lepas tu Cuba, baru Practice.
@@ -81,7 +95,7 @@ function repRow(cat) {
   const c = catById[cat], ls = lessonsIn(cat), done = doneIn(ls), hero = c.hero || ls[0].hero, nm = esc(c.short || c.name);
   const lv = isCourse(cat) ? `Level ${courseLevel(cat)} dari 5, ${courseStars(cat)}/15 bintang` : `${done}/${ls.length} line hafal`;
   const bar = isCourse(cat) ? meter(courseStars(cat), 15) : meter(done, ls.length);
-  return `<li><button class="rep-go" data-act="opencat" data-cat="${cat}">${mini(catFen(cat), hero)}<span><b>${nm}</b><small>${lv}</small>${bar}</span></button>
+  return `<li><button class="rep-go" data-act="opencat" data-cat="${cat}">${mini(catFen(cat), hero)}<span><b>${nm}${lockTag(catLocked(cat))}</b><small>${lv}</small>${bar}</span></button>
     <button class="btn small" data-act="practice" data-cat="${cat}" aria-label="Practice ${nm}">${icon('bolt')}Practice</button></li>`;
 }
 // Tiga opening teratas: yang paling banyak progress dulu, kalau sama ikut susunan asal.
@@ -124,6 +138,7 @@ export default {
       <div class="home-grid">
         <div class="home-main">
           ${nextCard(nx, false)}
+          ${proCard(false)}
           ${reviewCard()}
           <section class="panel"><div class="panel-h"><h2>Target hari ni</h2><small>${Object.keys(TARGET).length - left}/${Object.keys(TARGET).length} siap</small></div><ul class="tasks">${tasks}</ul></section>
           <section class="panel"><div class="panel-h"><h2>Line terakhir</h2><a href="#opening">Semua opening</a></div>

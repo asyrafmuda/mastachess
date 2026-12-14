@@ -114,6 +114,29 @@ async function api(path, opt = {}) {
   }
 }
 
+// Panggil fungsi Supabase (RPC) sebagai akaun yang tengah login.
+export const rpc = (fn, body) => api('/rest/v1/rpc/' + fn, { method: 'POST', body: body || {} });
+// Upload fail ke Supabase Storage sebagai akaun yang tengah login. Pulang path fail dalam bucket.
+export async function uploadFile(bucket, path, file) {
+  const send = async () => {
+    let r;
+    try {
+      r = await fetch(`${SB_URL}/storage/v1/object/${bucket}/${path}`, {
+        method: 'POST', body: file,
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + (await token()), 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'false' },
+      });
+    } catch (e) { throw new CloudError('net'); }
+    const j = await r.json().catch(() => null);
+    if (r.status === 413 || (j && /size/i.test(j.message || ''))) throw new CloudError('big', 'Fail terlalu besar. Hantar gambar bawah 6 MB.');
+    if (r.status === 415 || (j && /mime/i.test(j.message || ''))) throw new CloudError('type', 'Jenis fail tak boleh. Hantar gambar (JPG atau PNG) atau PDF.');
+    if (!r.ok) throw errOf(r.status, j && j.statusCode ? { code: String(j.statusCode) } : j);
+    return path;
+  };
+  try { return await send(); } catch (e) { if (e.code !== 'auth' || !SES) throw e; SES.exp = 0; return send(); }
+}
+// URL awam untuk fail dalam bucket awam (contoh QR bayaran).
+export const publicUrl = (bucket, path) => (path ? `${SB_URL}/storage/v1/object/public/${bucket}/${path}` : '');
+
 // Log masuk guna no phone. Belum daftar: pulang { fresh: true }.
 export async function signIn(raw) {
   const phone = normPhone(raw);
@@ -335,19 +358,21 @@ export async function checkRemote(force) {
 }
 
 // Mula: dipanggil sekali dari main.js.
-// ───────── Link group komuniti (admin set dalam #admin) ─────────
-// Disimpan dalam browser supaya kad Sertai komuniti keluar terus, dan disemak semula setiap 6 jam.
+// ───────── Setting awam (admin set dalam #admin) ─────────
+// Link group komuniti, QR bayaran Pro, nota bayaran dan harga. Disimpan dalam browser supaya keluar terus,
+// dan disemak semula setiap 6 jam (setiap kali app dibuka lepas tu: satu panggilan kecil ke Supabase).
 const CKEY = 'masta.community';
 export const communityLink = () => { const c = readJSON(CKEY); return c && typeof c.link === 'string' && /^https:\/\//.test(c.link) ? c.link : ''; };
+export const publicSettings = () => { const c = readJSON(CKEY) || {}; return { qr: c.qr || '', note: c.note || '', price: c.price || '10' }; };
 export async function refreshCommunity(force) {
   const c = readJSON(CKEY);
-  if (!force && c && Date.now() - (c.at || 0) < 6 * 3600 * 1000) return;
+  if (!force && c && 'qr' in c && Date.now() - (c.at || 0) < 6 * 3600 * 1000) return;
   try {
-    const j = await req('/rest/v1/rpc/public_settings', { method: 'POST', body: {} });
-    const link = (j && j.community_link) || '';
-    const was = communityLink();
-    writeJSON(CKEY, { link, at: Date.now() });
-    if (link !== was) tellUi();
+    const j = (await req('/rest/v1/rpc/public_settings', { method: 'POST', body: {} })) || {};
+    const next = { link: j.community_link || '', qr: j.pro_qr || '', note: j.pro_note || '', price: j.pro_price || '10', at: Date.now() };
+    const was = readJSON(CKEY) || {};
+    writeJSON(CKEY, next);
+    if (next.link !== was.link || next.qr !== was.qr || next.note !== was.note || next.price !== was.price) tellUi();
   } catch (e) { /* takde internet: guna yang lama */ }
 }
 

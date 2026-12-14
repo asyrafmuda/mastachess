@@ -14,3 +14,6 @@ Claude outputs/
 .DS_Store
 .env
 .env.*
+
+# Alat local Claude (server ujian)
+.claude/

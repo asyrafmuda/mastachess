@@ -1,0 +1,12 @@
+name = "masta-keepalive"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Setiap hari pukul 11 pagi waktu Malaysia (03:00 UTC).
+[triggers]
+crons = ["0 3 * * *"]
+
+# Publishable key Supabase: sama macam dalam app (src/core/cloud.js), selamat untuk didedahkan.
+[vars]
+SB_URL = "https://tvetmynaferllevyicvv.supabase.co"
+SB_KEY = "sb_publishable_OaNjzF8tGKGixaMClcQ3Dw_K81uOcda"

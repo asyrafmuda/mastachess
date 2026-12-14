@@ -8,6 +8,7 @@ import { B, showBoard, promoFor } from '../core/board.js';
 import { sfx } from '../core/sfx.js';
 import { S, T, newTick, render, navigate } from '../core/app.js';
 import { BOTS, botByLv, botMove, thinkMs, initials } from '../core/bots.js';
+import { botLocked, lockTag, PRICE } from '../core/pro.js';
 import { engineSearch, analyze, moveLoss, flagMove, pvSan, lineText, threatOf, AN, THREATS, PIECE } from '../core/engine.js';
 import { V, speak, pickVoice, sanSpeak } from '../core/voice.js';
 import { icon, glyphHtml, movesGrid, say, gtabs } from '../core/ui.js';
@@ -307,8 +308,9 @@ function settings() {
   const b = bot(), st = (store.botStats || {})[b.id];
   const tcName = (TC.find((x) => x[0] === (store.tc || 'none')) || TC[0])[1];
   return `<details class="settings" ${(setOpen ?? !P.game.history().length) ? 'open' : ''}><summary>${icon('gear')}Tetapan game<span>${sideName(P.user)}, lawan ${esc(b.name)}, ${tcName}</span></summary>
-    <div class="field"><span>Pilih lawan</span><div class="bots">${BOTS.map((x) => `<button class="bot-pick" data-act="pickbot" data-lv="${x.lv}" aria-pressed="${x.lv === b.lv}"><span class="bot-av" style="--c:${x.color}">${initials(x.name)}</span><span><b>${esc(x.name)}</b><small>${x.rating}, ${esc(x.style)}</small></span></button>`).join('')}</div>
-      <small class="hint">${esc(b.blurb)}${st ? ` Rekod kau: menang ${st.w}, kalah ${st.l}, seri ${st.d}.` : ''}</small></div>
+    <div class="field"><span>Pilih lawan</span><div class="bots">${BOTS.map((x) => `<button class="bot-pick" data-act="pickbot" data-lv="${x.lv}" aria-pressed="${x.lv === b.lv}"><span class="bot-av" style="--c:${x.color}">${initials(x.name)}</span><span><b>${esc(x.name)}${lockTag(botLocked(x.lv))}</b><small>${x.rating}, ${esc(x.style)}</small></span></button>`).join('')}</div>
+      <small class="hint">${esc(b.blurb)}${st ? ` Rekod kau: menang ${st.w}, kalah ${st.l}, seri ${st.d}.` : ''}</small>
+      ${P.proBot && botLocked(P.proBot) ? `<div class="pro-inline">${icon('lock')}<span><b>${esc(botByLv(P.proBot).name)} (${botByLv(P.proBot).rating}) untuk Masta Pro</b><small>Lawan semua 8 bot sampai Masta Bot 2400. RM${esc(PRICE())} sekali bayar.</small></span><a class="btn small primary" href="#pro">Dapatkan Pro</a></div>` : ''}</div>
     <div class="field"><span>Kau main</span><div class="seg"><button data-act="color" data-c="w" aria-pressed="${P.user === 'w'}">Putih</button><button data-act="color" data-c="b" aria-pressed="${P.user === 'b'}">Hitam</button></div></div>
     <div class="field"><span>Jam</span><div class="seg seg4">${TC.map(([k, n]) => `<button data-act="tc" data-v="${k}" aria-pressed="${(store.tc || 'none') === k}">${n}</button>`).join('')}</div>
       <small class="hint">Dengan jam: macam game sebenar. Takde undo, takde hint, Masta cuma komen.</small></div>
@@ -402,7 +404,12 @@ export default {
     undo: () => playUndo(),
     phint: () => playHint(),
     color: (t) => newGame([], t.dataset.c),
-    pickbot: (t) => { store.level = +t.dataset.lv; save(); newGame([], P.user); },
+    pickbot: (t) => {
+      const lv = +t.dataset.lv;
+      // Bot Pro tanpa Pro: tunjuk kad Pro bawah senarai bot, level tak bertukar.
+      if (botLocked(lv)) { P.proBot = lv; render(); return; }
+      P.proBot = 0; store.level = lv; save(); newGame([], P.user);
+    },
     tc: (t) => { store.tc = t.dataset.v; save(); newGame([], P.user); },
     goon: () => { if (P.pending) { newTick(); afterMove(); } },
     tone: (t) => { store.coach.tone = t.dataset.t; save(); render(); if (coachOn()) speak({ gentle: 'Okay. I will go easy on you.', strict: 'Strict mode. Think before you move.', savage: 'Savage mode. Do not waste my time.' }[store.coach.tone]); },

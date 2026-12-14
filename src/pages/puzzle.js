@@ -17,6 +17,7 @@ import { sfx } from '../core/sfx.js';
 import { S, T, newTick, render, navigate } from '../core/app.js';
 import { icon, movesGrid, say, starRow } from '../core/ui.js';
 import { judgeMove, gradeHtml, whyText, engineOn } from '../core/coach.js';
+import { isPro, puzLeft, FREE, lockTag, PRICE } from '../core/pro.js';
 
 let Z = null;
 let theme = '';
@@ -33,6 +34,12 @@ function pickPuzzle() {
   let w = 90, c = [];
   while (!(c = pool.filter((p) => Math.abs(p.rating - store.pz.r) <= w)).length) w *= 2;
   return pick(c);
+}
+// Mod Rating: puzzle seterusnya, kecuali had puzzle percuma hari ni dah habis (Pro takde had).
+function nextRating() {
+  if (puzLeft() <= 0) { Z = null; M.limit = true; return; }
+  M.limit = false;
+  startPuzzle(pickPuzzle());
 }
 function startPuzzle(p, retry) {
   const t = newTick();
@@ -264,11 +271,15 @@ function emptyView() {
       + `<div class="row"><a class="btn primary" href="#game">${icon('list')}Game aku</a><a class="btn" href="#main">${icon('f-play')}Main lawan bot</a></div>`, bar: '' };
   }
   const head = M.mode === 'rush' ? ptabs('rush') : ptabs(M.mode === 'stage' ? 'stage' : 'rating');
+  if (M.limit && M.mode === 'rating') {
+    return { head, side: say('ok', `${FREE.puz} puzzle hari ni siap!`, ['Itu had puzzle percuma untuk hari ni. Esok dapat lagi.', `Nak teruskan sekarang? Masta Pro: puzzle tanpa had, Rush dan Silap aku. RM${esc(PRICE())} sekali bayar.`])
+      + `<div class="row"><a class="btn cta" href="#pro">${icon('f-crown')}Dapatkan Pro</a><a class="btn" href="#semak">Latihan Semak bahaya</a></div>`, bar: '' };
+  }
   return { head, side: say('', M.loadErr ? 'Puzzle tak dapat dimuat' : 'Tengah muat puzzle…', [M.loadErr ? 'Semak internet, lepas tu buka page ni semula. Lepas sekali dimuat, puzzle jalan tanpa internet.' : 'Sekejap je. Lepas ni puzzle jalan tanpa internet.']), bar: '' };
 }
 
 // Tab mod di atas page puzzle.
-export const ptabs = (cur) => `<nav class="ptabs" aria-label="Mod puzzle">${[['puzzle', 'rating', 'Rating'], ['puzzle-stage', 'stage', 'Stage'], ['rush', 'rush', 'Rush'], ['semak', 'scan', 'Semak'], ['kira', 'calc', 'Kira'], ['puzzle-silap', 'mine', 'Silap aku']].map(([h, m, n]) => `<a href="#${h}" aria-current="${cur === m ? 'page' : 'false'}">${n}</a>`).join('')}</nav>`;
+export const ptabs = (cur) => `<nav class="ptabs" aria-label="Mod puzzle">${[['puzzle', 'rating', 'Rating'], ['puzzle-stage', 'stage', 'Stage'], ['rush', 'rush', 'Rush', 1], ['semak', 'scan', 'Semak'], ['kira', 'calc', 'Kira'], ['puzzle-silap', 'mine', 'Silap aku', 1]].map(([h, m, n, p]) => `<a href="#${h}" aria-current="${cur === m ? 'page' : 'false'}">${n}${lockTag(p && !isPro())}</a>`).join('')}</nav>`;
 
 function headFor() {
   const z = store.pz;
@@ -314,8 +325,8 @@ export default {
     if (param) { const i = param.lastIndexOf('-'); startStage(param.slice(0, i), +param.slice(i + 1)); return; }
     const was = M.mode; M.mode = 'rating';
     if (opts.retry) { zRetry(); return; }
-    if (opts.theme !== undefined) { theme = opts.theme; startPuzzle(pickPuzzle()); return; }
-    if (!Z || Z.done || Z.wait || opts.fresh || was !== 'rating') startPuzzle(pickPuzzle());
+    if (opts.theme !== undefined) { theme = opts.theme; nextRating(); return; }
+    if (!Z || Z.done || Z.wait || opts.fresh || was !== 'rating') nextRating();
   },
   leave() { clearInterval(rushTick); rushTick = null; },
   render() {
@@ -360,6 +371,7 @@ export default {
     }
     if (Z.done && M.mode !== 'rush' && !Z.p.my) side += `<p class="out"><a target="_blank" rel="noopener" href="https://lichess.org/training/${esc(Z.p.id)}">Tengok puzzle ni dan game asal kat Lichess</a></p>`;
     if (M.mode !== 'rush') side += `<label class="check eng-toggle"><input type="checkbox" data-act="engine" ${engineOn() ? 'checked' : ''}><span>Masta: kalau move kau bukan jawapan, beritahu sama ada ia bagus atau silap</span></label>`;
+    if (M.mode === 'rating' && !isPro()) side += `<p class="pro-left">${icon('f-puzzle')}<span>${puzLeft()} puzzle percuma lagi hari ni. <a href="#pro">Pro: tanpa had</a></span></p>`;
     if (M.mode === 'rating') side += `<p class="note">Semua puzzle dari game sebenar (Lichess). Rating puzzle biasanya lebih tinggi dari rating game: guna untuk tengok trend kau naik.</p>`;
     if (M.mode === 'rush') side += `<p class="note">3 minit. Setiap betul, puzzle seterusnya lebih susah. 3 salah, habis. Takde hint.</p>`;
     let bar;
@@ -382,7 +394,7 @@ export default {
         if (!Z.done) { zFail(); Z.done = true; if (M.k >= M.list.length - 1) { stageEnd(); render(); return; } }
         stageNext(); return;
       }
-      startPuzzle(pickPuzzle());
+      nextRating();
     },
     zretry: () => zRetry(),
     psnext: () => navigate(`pz-${M.theme}-${M.lv + 1}`),
@@ -392,7 +404,7 @@ export default {
     rushstop: () => rushOver(),
   },
   onInput(t) {
-    if (t.dataset.act === 'ztheme') { theme = t.value; startPuzzle(pickPuzzle()); }
+    if (t.dataset.act === 'ztheme') { theme = t.value; nextRating(); render(); }
     else if (t.dataset.act === 'engine') { store.engine = t.checked; save(); render(); }
   },
   get debug() { return { Z, M, zUser, startPuzzle, rushOver }; },

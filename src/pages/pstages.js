@@ -6,6 +6,7 @@ import { S, render } from '../core/app.js';
 import { store } from '../core/store.js';
 import { icon, meter } from '../core/ui.js';
 import { ptabs, psGet, psUnlocked } from './puzzle.js';
+import { stageLocked, lockTag } from '../core/pro.js';
 
 const starsOf = (th) => Object.values(psGet(th)).reduce((a, b) => a + b, 0);
 const passedOf = (th) => Object.values(psGet(th)).filter((x) => x >= 1).length;
@@ -38,7 +39,7 @@ function levels(th) {
       const r = ids.map((id) => PZD.byId[id]).filter(Boolean).map((p) => p.rating);
       const range = r.length ? `Rating ${Math.min(...r)} hingga ${Math.max(...r)}` : '10 puzzle';
       return open
-        ? `<a class="level ${s ? 'done' : ''}" href="#pz-${th}-${lv}"><b>Level ${lv}</b>${starRow(s)}<small>${range}</small></a>`
+        ? `<a class="level ${s ? 'done' : ''}" href="#pz-${th}-${lv}"><b>Level ${lv}${lockTag(stageLocked(lv))}</b>${starRow(s)}<small>${range}</small></a>`
         : `<span class="level locked" aria-disabled="true"><b>Level ${lv}</b>${icon('lock')}<small>Lulus level ${lv - 1} dulu</small></span>`;
     }).join('')}</div>
   </section>`;

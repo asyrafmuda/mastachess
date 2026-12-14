@@ -5,7 +5,7 @@ import { Chess } from 'chess.js';
 import { $, esc } from './core/util.js';
 import { store, nextTask } from './core/store.js';
 import { B } from './core/board.js';
-import { S, register, route, render, navigate } from './core/app.js';
+import { S, register, route, render, navigate, setGate } from './core/app.js';
 import { loadVoices } from './core/voice.js';
 import { icon } from './core/ui.js';
 import { eloNow } from './core/profile.js';
@@ -22,6 +22,8 @@ import profil from './pages/profil.js';
 import akaun from './pages/akaun.js';
 import { masuk, daftar, privasi } from './pages/auth.js';
 import admin from './pages/admin.js';
+import pro, { lockPage } from './pages/pro.js';
+import { lockFor, proStart, isPro } from './core/pro.js';
 import { cloudStart, syncState, flush, checkRemote, session } from './core/cloud.js';
 import { acctSlot, refreshSlots, ACCT_ACTIONS } from './core/acct.js';
 import analysis from './pages/analysis.js';
@@ -43,7 +45,9 @@ import { BOTS, botMove } from './core/bots.js';
 import { engineSearch } from './core/engine.js';
 
 // Urutan penting: page pertama ialah default bila hash tak dikenali.
-register(home, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, books, akaun, masuk, daftar, privasi, guide, profil, admin);
+register(home, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, books, akaun, masuk, daftar, privasi, guide, profil, admin, pro, lockPage);
+// Benda Pro yang dibuka tanpa Pro: router tunjuk page kunci (src/pages/pro.js).
+setGate(lockFor, lockPage);
 
 // Menu: rail kiri (desktop) dan tab bawah (phone). `mobile: false` = tak masuk tab bawah.
 const NAV = [
@@ -53,7 +57,8 @@ const NAV = [
   { tab: 'puzzle', href: 'puzzle', ic: 'f-puzzle', name: 'Puzzle' },
   { tab: 'play', href: 'main', ic: 'f-play', name: 'Main' },
   { tab: 'end', href: 'endgame', ic: 'f-trophy', name: 'Endgame', mobile: false },
-  { tab: 'juara', href: 'juara', ic: 'f-crown', name: 'Juara', mobile: false },
+  { tab: 'juara', href: 'juara', ic: 'f-star', name: 'Juara', mobile: false },
+  { tab: 'pro', href: 'pro', ic: 'f-crown', name: 'Pro', mobile: false, pro: true },
   { tab: 'buku', href: 'buku', ic: 'f-library', name: 'Buku', mobile: false },
   { tab: 'akaun', href: 'akaun', ic: 'f-family', name: 'Akaun', mobile: false },
   { tab: 'panduan', href: 'panduan', ic: 'f-info', name: 'Panduan', mobile: false },
@@ -61,7 +66,7 @@ const NAV = [
 // Tema (Malam atau Siang) untuk device ni, bukan setiap profil.
 try { const th = localStorage.getItem('masta.theme'); if (th === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) { /* tak apa */ }
 $('#nav').innerHTML = `<a class="brand" href="#utama" aria-label="Masta Chess, ke Utama"><img class="brand-knight" src="${logoKnight}" alt=""><span class="brand-word"><b>Masta</b><b>Chess</b></span></a>
-  <div class="nav-links">${NAV.map((n) => `<a href="#${n.href}" data-tab="${n.tab}" class="${n.mobile === false ? 'desk-only' : ''}">${icon(n.ic)}<span>${n.name}</span></a>`).join('')}</div>
+  <div class="nav-links">${NAV.map((n) => `<a href="#${n.href}" data-tab="${n.tab}" class="${n.mobile === false ? 'desk-only' : ''}${n.pro ? ' nav-pro' : ''}">${icon(n.ic)}<span>${n.name}</span></a>`).join('')}</div>
   <div class="nav-foot" id="nav-foot"></div>`;
 // Bahagian bawah sidebar: Elo (atau rating puzzle) dan kata semangat.
 function navFoot() {
@@ -72,6 +77,15 @@ function navFoot() {
     ${acctSlot('side')}`;
 }
 window.addEventListener('masta:profile', navFoot);
+// Status Pro berubah (approve, tarik balik, log masuk akaun Pro): semak kunci semula untuk page sekarang.
+window.addEventListener('masta:pro', () => {
+  document.body.classList.toggle('is-pro', isPro());
+  navFoot();
+  // Route semula hanya bila kunci berubah untuk page ni (baru dapat Pro, atau Pro ditarik balik). Kalau tak, render je,
+  // supaya game atau puzzle yang tengah jalan tak dimulakan semula.
+  const h = location.hash.replace(/^#/, '');
+  if (S.page === lockPage ? !lockFor(h) : !!lockFor(h)) route(true); else render();
+});
 // Status akaun atau cloud berubah: kemas kini butang akaun, dan page Akaun kalau tengah buka.
 window.addEventListener('masta:cloud', () => { refreshSlots(); if (S.page && (S.page.id === 'akaun' || S.page.id === 'utama')) render(); });
 
@@ -141,6 +155,8 @@ if (__DEBUG__) {
   window.__app = { S, store, LESSONS, ENDGAMES, PZD, loadPZ, navigate, pages: { lesson, puzzle, play, duo, scan, calc, champ, endgame, basics, analysis, akaun }, cloud: { flush, checkRemote, syncState, session, save }, auth: { masuk, daftar }, bots: { BOTS, botMove }, engine: { engineSearch }, B };
 }
 initPwa(() => render());
+document.body.classList.toggle('is-pro', isPro());
 route();
 navFoot();
 cloudStart();
+proStart();

@@ -10,6 +10,7 @@ import { B, showBoard, promoFor } from '../core/board.js';
 import { sfx } from '../core/sfx.js';
 import { T, newTick, render, navigate } from '../core/app.js';
 import { engineSearch } from '../core/engine.js';
+import { FREE, isPro, lockTag } from '../core/pro.js';
 import { icon, mini, say, movesGrid, starRow, meter } from '../core/ui.js';
 
 let G = null;
@@ -161,7 +162,7 @@ export const endgameList = {
       const rows = list.map((e) => `<a class="eg-row" href="#e-${e.id}">${mini(e.fen, e.hero)}<span class="eg-txt"><b>${esc(e.name)}</b><small>${goalText(e)}</small></span>${starRow(starsOf(e))}</a>`).join('');
       return `<li><details class="lv ${state}" ${cur ? 'open' : ''}>
         <summary><span class="lv-n">${p === list.length ? icon('tick') : !open ? icon('lock') : l.n}</span>
-          <span class="lv-t"><b>${l.name}</b><small>${esc(l.desc)} <i>${p}/${list.length} lulus</i></small></span></summary>
+          <span class="lv-t"><b>${l.name}${lockTag(l.n > FREE.eg && !isPro())}</b><small>${esc(l.desc)} <i>${p}/${list.length} lulus</i></small></span></summary>
         <div class="lv-body">${open ? `<div class="eg-list">${rows}</div>` : `<p class="lv-lock">${icon('lock')}Lulus separuh dari level ${l.n - 1} untuk buka.</p>`}</div></details></li>`;
     }).join('');
     return `<section class="page course egc">

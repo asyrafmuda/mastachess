@@ -31,6 +31,7 @@ Kat phone ada tab bar kat bawah, kat laptop ada sidebar kat kiri dengan logo dan
 | Privasi dan terma | `#privasi` | Data apa disimpan, untuk apa, di mana, keselamatan log masuk, anak-anak, padam data, terma guna, email hubungi |
 | Akaun | `#akaun` | Akaun dalam cloud (Supabase). Setiap pemain (diri sendiri atau anak) ada username unik. Tengok progress setiap pemain (rating puzzle, puzzle betul, line hafal, endgame, aktif bila), dan pilih siapa main dalam device ni. Progress setiap pemain disimpan sendiri ke cloud dan boleh sambung kat device lain. Lihat bahagian **Akaun dan cloud** |
 | Panduan | `#panduan` | Install app, plan ke 1500, checklist, corak, kredit |
+| Masta Pro | `#pro` | RM10 sekali bayar, seumur hidup, untuk satu akaun (semua pemain). Kelebihan, banding Percuma dan Pro, scan QR, upload resit, status semakan. Lihat bahagian **Masta Pro** |
 
 **Repertoire**: 297 line, 45 opening. Senarai opening ikut senarai course Openings di chess.com (Dis 2026), tapi semua line dan penerangan ditulis sendiri. Page Opening Putih dan Hitam dipecah ikut bahagian (`SECTIONS` dalam `src/repertoire/index.js`).
 
@@ -105,6 +106,7 @@ Progress disimpan dalam browser (localStorage). Profil pertama guna key `perangk
         engine.js        Stockfish 19 lite (WASM dalam Web Worker) dan analisis
         coach.js         Masta: gred move (Terbaik → Blunder) dan sebab dalam BM
         voice.js         suara Masta
+        pro.js           Masta Pro: apa yang percuma (FREE), kunci (lockFor), status Pro, hantar resit
         ui.js            icon, papan mini, senarai move, kad Masta
         util.js          helper kecil
       pages/             satu fail satu page: home, path, basics, openings, course, lesson, puzzle, pstages, scan (Semak bahaya), calc (Kira dalam kepala), play, duo (2 pemain), analysis, games, endgame, champs (Belajar dari juara), books (Buku Masta Chess), akaun (Akaun), auth (Log masuk, Daftar, Privasi), guide, profil
@@ -123,6 +125,7 @@ Progress disimpan dalam browser (localStorage). Profil pertama guna key `perangk
       assets/            logo Masta Chess dan gambar hero (dibenam dalam HTML masa build)
       pwa/               ikon app, service worker, teks lesen
     supabase/schema.sql  table anak, Row Level Security, trigger dan admin_stats untuk Supabase
+    supabase/pro.sql     Masta Pro: permintaan, akaun Pro, bucket resit dan QR, fungsi approve
 
 ## Akaun dan cloud
 
@@ -139,6 +142,25 @@ Tanpa login, app jalan macam biasa: progress dalam browser je. Bila log masuk ka
 - **Admin**: buka `#admin` (tak ada dalam menu) dan log masuk dengan akaun admin. Tab *Ringkasan*: jumlah akaun, pemain, pemain aktif, carta 30 hari, ciri yang diguna, rating, dan link group komuniti. Tab *Pengguna*: senarai akaun (no phone, nama, bila daftar, log masuk terakhir, butang WhatsApp) dengan pemain masing-masing (nama, username, sendiri atau anak, rating, puzzle, line, aktif terakhir), carian dan muat turun CSV. Tiada cara jadi admin dari app: tambah admin dalam SQL Editor, `insert into public.admins(uid) select id from auth.users where email = '<emel>';` (`supabase/admin.sql`, `supabase/admin-users.sql`, `supabase/players.sql`).
 - **Pelawat**: Cloudflare Web Analytics (tanpa cookie) untuk masta-chess.pages.dev, dihidupkan dalam setting Pages project.
 - **Free plan**: project Supabase percuma akan pause kalau tak ada langsung aktiviti seminggu. Kalau jadi, buka dashboard dan tekan Restore.
+
+## Masta Pro
+
+Asas Masta Chess percuma. **Masta Pro** (RM10 sekali bayar, seumur hidup) buka semua latihan untuk semua pemain dalam satu akaun.
+
+- **Apa yang percuma**: `FREE` dalam `src/core/pro.js`. Sekarang: 20 puzzle sehari, 4 opening disyorkan (Italian, London, Caro-Kann, QGD) dengan opening asas, trap dan elak trap, bot sampai 1100, endgame level 1, stage puzzle level 1 hingga 3, Kira level 1, 2 pelajaran strategi, 1 game juara. Pelajaran asas untuk budak, Semak bahaya, 2 pemain, papan analisis dan akaun cloud semua percuma.
+- **Kunci**: `lockFor(hash)` dalam `src/core/pro.js`. Router (`setGate` dalam `src/core/app.js`) tunjuk page kunci (`lockPage`, `src/pages/pro.js`) bila pemain buka benda Pro tanpa Pro. Senarai (opening, bot, endgame, stage, juara, Kira, tab puzzle) tunjuk tanda **PRO**.
+- **Bayar**: page `#pro`. Pengguna kena log masuk, scan QR, bayar, upload resit (gambar dikecilkan dulu dalam browser). Resit masuk bucket private `receipts/<uid>/`, dan `pro_request()` daftar permintaan.
+- **Approve**: `#admin`, tab **Pro**. Tengok resit, Approve atau Tolak (dengan sebab yang pengguna nampak). Upload QR bayaran dan nota bayaran (contoh nama penerima). Bagi Pro terus atau tarik balik guna no phone.
+- **Status dalam app**: `my_pro()` disemak bila app dibuka (sekali sehari kalau dah Pro) dan disimpan dalam `masta.pro`, jadi Pro jalan tanpa internet.
+- **Setup Supabase**: run `supabase/pro.sql` dalam SQL Editor (lepas `schema.sql` dan `admin.sql`). Ia buat table `pro_requests` dan `pro_users`, bucket `receipts` (private) dan `masta-public` (QR), policy storage, dan kemas kini `public_settings()`.
+- **Kunci dalam app boleh dielak oleh orang yang pandai ubah code** (app ni GPL dan jalan offline). Yang betul-betul dikawal server ialah status Pro dan resit.
+
+## Supabase jangan pause
+
+Project Supabase percuma pause kalau seminggu takde aktiviti. Dua benda jaga dia:
+
+- App panggil `public_settings()` setiap kali dibuka (paling kerap sekali setiap 6 jam), dan semua progress pemain yang log masuk (rating puzzle, game, line, endgame) dihantar ke table `kids` beberapa saat lepas setiap latihan.
+- `keepalive/`: Cloudflare Worker yang panggil Supabase sekali sehari (cron). Deploy: `cd keepalive && npx wrangler deploy`. Buka URL worker tu untuk semak: `ok 200` bermaksud Supabase jalan.
 
 ## Cara tambah benda
 

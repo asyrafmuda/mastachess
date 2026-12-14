@@ -92,7 +92,7 @@ export const daftar = {
     const me = F.who !== 'kid';
     const opt = (v, t, d) => `<label class="who-opt ${F.who === v ? 'on' : ''}"><input type="radio" name="au-who" value="${v}" ${F.who === v ? 'checked' : ''}><span><b>${t}</b><small>${d}</small></span></label>`;
     return page(`<h1>Daftar akaun</h1>
-      <p class="auth-sub">Percuma. Untuk sesiapa yang nak belajar catur: budak sekolah, remaja, dewasa atau parent. Progress disimpan dalam cloud.</p>
+      <p class="auth-sub">Daftar percuma. Untuk sesiapa yang nak belajar catur: budak sekolah, remaja, dewasa atau parent. Progress disimpan dalam cloud, dan akaun boleh naik ke <a href="#pro">Masta Pro</a> bila-bila masa.</p>
       <fieldset class="who"><legend>Siapa yang akan main?</legend>
         ${opt('me', 'Saya sendiri', 'Saya nak berlatih')}
         ${opt('kid', 'Anak saya', 'Saya parent atau penjaga')}
@@ -153,10 +153,10 @@ export const privasi = {
   match: (h) => (h === 'privasi' ? '' : null),
   render() {
     return `<section class="page doc">
-      <header class="page-head"><h1>Privasi dan terma</h1><p>Kemas kini terakhir: 14 Disember 2026</p></header>
+      <header class="page-head"><h1>Privasi dan terma</h1><p>Kemas kini terakhir: 15 Disember 2026</p></header>
       <div class="doc-body">
         <h2>Ringkasnya</h2>
-        <p>Masta Chess boleh guna tanpa akaun. Tanpa akaun, semua progress disimpan dalam browser kau je dan tak dihantar ke mana-mana. Kalau kau daftar akaun, progress disimpan dalam cloud supaya boleh sambung kat device lain. Satu akaun boleh ada beberapa pemain: diri sendiri, anak, atau dua-dua.</p>
+        <p>Masta Chess boleh guna tanpa akaun. Tanpa akaun, semua progress disimpan dalam browser kau je dan tak dihantar ke mana-mana. Kalau kau daftar akaun, progress disimpan dalam cloud supaya boleh sambung kat device lain. Satu akaun boleh ada beberapa pemain: diri sendiri, anak, atau dua-dua. Asas Masta Chess percuma. Masta Pro buka semua latihan dengan bayaran sekali.</p>
 
         <h2>Apa yang kami simpan</h2>
         <ul>
@@ -164,11 +164,16 @@ export const privasi = {
           <li>Nama pemilik akaun, kalau diisi.</li>
           <li>Nama dan username setiap pemain. Nama samaran pun boleh.</li>
           <li>Progress latihan: rating dan rekod puzzle, line opening, endgame, game lawan bot, dan hari aktif.</li>
+          <li>Kalau kau beli Masta Pro: gambar resit atau screenshot bayaran yang kau upload, nota yang kau tulis (contoh nama pembayar), dan status Pro akaun.</li>
         </ul>
-        <p>Kami tak simpan lokasi, gambar, kenalan atau maklumat bayaran. Kami tak hantar SMS dan tak call.</p>
+        <p>Kami tak simpan lokasi, kenalan, no kad atau maklumat log masuk bank. Resit cuma dilihat oleh pemilik Masta Chess untuk sahkan bayaran. Kami tak hantar SMS dan tak call.</p>
 
         <h2>Untuk apa</h2>
         <p>Untuk simpan dan pulihkan progress, dan tunjuk progress setiap pemain kepada pemilik akaun. Kami tak jual atau kongsi data dengan pihak lain, dan tak guna untuk iklan. Pemilik Masta Chess boleh tengok no phone dan nama pemilik akaun, username dan nama setiap pemain, bila daftar, dan progress latihan (contoh rating puzzle dan bila last aktif). Kami guna maklumat ni untuk urus akaun, baiki Masta Chess, dan hubungi pemilik akaun melalui WhatsApp tentang Masta Chess. Kalau tak nak dihubungi, balas mesej kami atau emel ${CONTACT}.</p>
+
+        <h2>Masta Pro</h2>
+        <p>Masta Pro ialah bayaran sekali (sekarang RM10) untuk satu akaun. Semua pemain dalam akaun tu dapat semua ciri Pro, seumur hidup Masta Chess. Bayar dengan scan QR dalam page <a href="#pro">Pro</a>, lepas tu upload resit. Kami semak resit secara manual dan aktifkan Pro, biasanya dalam 24 jam. Kalau resit tak dapat disahkan, kami tolak dan tunjuk sebab dalam page Pro.</p>
+        <p>Ada masalah dengan bayaran, atau nak refund? Emel <a href="mailto:${CONTACT}">${CONTACT}</a> dengan no phone akaun kau. Pro yang dibuat dengan resit palsu atau bayaran yang ditarik balik boleh dibatalkan.</p>
 
         <h2>Kiraan pelawat</h2>
         <p>Kami guna Cloudflare Web Analytics untuk kira berapa orang buka Masta Chess, termasuk yang tak daftar. Ia tak guna cookie dan tak simpan maklumat peribadi seperti nama atau no phone.</p>
@@ -190,7 +195,8 @@ export const privasi = {
 
         <h2>Terma guna</h2>
         <ul>
-          <li>Masta Chess percuma untuk belajar catur.</li>
+          <li>Asas Masta Chess percuma untuk belajar catur. Ciri Pro perlukan Masta Pro (bayaran sekali untuk satu akaun).</li>
+          <li>Jangan kongsi akaun dengan orang luar keluarga kau. Satu akaun untuk satu keluarga, sampai 10 pemain.</li>
           <li>Guna dengan cara yang baik. Jangan cuba ganggu sistem atau akaun orang lain.</li>
           <li>Kami cuba pastikan cloud sentiasa jalan, tapi kadang-kadang ada penyelenggaraan. Latihan dalam app tetap boleh jalan tanpa internet.</li>
           <li>Kami boleh ubah privasi dan terma ni. Tarikh kemas kini ada kat atas.</li>

@@ -1,0 +1,137 @@
+// Masta Pro: RM10 sekali bayar, seumur hidup, untuk satu akaun (semua pemain dalam akaun tu).
+// Cara bayar: scan QR, bayar, upload resit dalam #pro. Admin approve dalam #admin (supabase/pro.sql).
+//
+// Status Pro disimpan dalam browser (masta.pro) supaya Pro jalan tanpa internet. Bila ada internet,
+// app semak semula dengan Supabase (my_pro): Pro yang ditarik balik hilang, Pro baru muncul.
+//
+// Apa yang percuma dan apa yang Pro: semua dalam FREE dan lockFor() di bawah. Tukar kat sini je.
+import { store, today } from './store.js';
+import { byId, catById, EG } from './data.js';
+import { FOCUS_PICK } from './level.js';
+import { botByLv } from './bots.js';
+import { CHAMPS } from '../champions.js';
+import { TAHAP } from '../path.js';
+import { session, rpc, uploadFile, publicSettings, publicUrl, refreshCommunity } from './cloud.js';
+
+// ───────── Apa yang percuma ─────────
+export const FREE = {
+  puz: 20, // puzzle sehari (semua mod dikira)
+  cats: [...FOCUS_PICK.putih, ...FOCUS_PICK.hitam, 'base', 'white', 'black', 'safe'], // 4 opening disyorkan, asas, trap, elak trap
+  bot: 4, // bot level 1 hingga 4 (sampai 1100)
+  eg: 1, // endgame level 1 (Mate asas)
+  stage: 3, // stage puzzle level 1 hingga 3 setiap tema
+  kira: 1, // Kira dalam kepala level 1
+  juara: CHAMPS[0].id, // satu game juara dunia
+  strategy: 2, // dua pelajaran strategi pertama
+};
+const STRATEGY = (TAHAP.find((t) => t.id === 'strategi') || { steps: [] }).steps.map((s) => s.id.replace(/^b-/, ''));
+
+// ───────── Status ─────────
+const KEY = 'masta.pro';
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
+const write = (v) => { try { if (v) localStorage.setItem(KEY, JSON.stringify(v)); else localStorage.removeItem(KEY); } catch (e) { /* tak apa */ } };
+const tell = () => window.dispatchEvent(new Event('masta:pro'));
+
+// Status akaun yang tengah login (dari cache). null kalau belum login atau belum pernah semak.
+export function proState() {
+  const s = session(), c = read();
+  return s && c && c.uid === s.uid ? c : null;
+}
+// Versi debug (dist/debug.html) je: window.__proTest = true/false untuk test rupa Pro tanpa akaun. Dibuang dalam build biasa.
+export const isPro = () => (__DEBUG__ && window.__proTest != null ? !!window.__proTest : !!(proState() || {}).pro);
+export const PRICE = () => publicSettings().price || '10';
+
+// Semak status Pro dengan Supabase. Akaun belum Pro: setiap kali app dibuka; dah Pro: sekali sehari.
+let busy = null;
+export async function refreshPro(force) {
+  const s = session();
+  if (!s) return null;
+  const c = proState();
+  if (!force && c && c.pro && Date.now() - (c.at || 0) < 24 * 3600 * 1000) return c;
+  if (busy) return busy;
+  busy = (async () => {
+    try {
+      const j = await rpc('my_pro');
+      const was = isPro();
+      const next = { uid: s.uid, pro: !!j.pro, since: j.since || null, request: j.request || null, at: Date.now() };
+      write(next);
+      if (was !== next.pro || JSON.stringify((c || {}).request || null) !== JSON.stringify(next.request)) tell();
+      return next;
+    } finally { busy = null; }
+  })();
+  return busy;
+}
+
+// Hantar resit: upload fail ke receipts/<uid>/, lepas tu daftar permintaan.
+export async function sendReceipt(file, note) {
+  const s = session();
+  if (!s) throw new Error('Log masuk dulu.');
+  const ext = (/\.(jpe?g|png|webp|heic|heif|pdf)$/i.exec(file.name || '') || [, ''])[1].toLowerCase() || (file.type === 'application/pdf' ? 'pdf' : 'jpg');
+  const path = `${s.uid}/${Date.now().toString(36)}.${ext}`;
+  await uploadFile('receipts', path, file);
+  const j = await rpc('pro_request', { receipt: path, note: String(note || '').slice(0, 200) });
+  write({ uid: s.uid, pro: !!j.pro, since: j.since || null, request: j.request || null, at: Date.now() });
+  tell();
+  return j;
+}
+export const qrUrl = () => publicUrl('masta-public', publicSettings().qr);
+
+// Mula: semak status bila app dibuka dan bila kembali ke app.
+export function proStart() {
+  refreshPro().catch(() => {});
+  refreshCommunity().catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshPro().catch(() => {}); });
+  window.addEventListener('masta:cloud', () => { const c = read(), s = session(); if (s && (!c || c.uid !== s.uid)) refreshPro().catch(() => {}); });
+}
+
+// ───────── Kunci ─────────
+export const freeCat = (cat) => FREE.cats.includes(cat);
+export const botLocked = (lv) => !isPro() && lv > FREE.bot;
+export const egLocked = (e) => !isPro() && e && e.lv > FREE.eg;
+export const stageLocked = (lv) => !isPro() && lv > FREE.stage;
+export const kiraLocked = (n) => !isPro() && n > FREE.kira;
+export const catLocked = (cat) => !isPro() && !freeCat(cat);
+export const juaraLocked = (id) => !isPro() && id !== FREE.juara;
+export const basicLocked = (id) => !isPro() && STRATEGY.indexOf(id) >= FREE.strategy;
+export const puzLeft = () => (isPro() ? Infinity : Math.max(0, FREE.puz - today().puz));
+
+// Page yang dikunci untuk hash ni: { what, why } atau null. Dipanggil oleh router sebelum page dibuka.
+export function lockFor(h) {
+  if (isPro()) return null;
+  let m;
+  if ((m = /^l-(.+)$/.exec(h)) && byId[m[1]] && !freeCat(byId[m[1]].cat)) {
+    const L = byId[m[1]], c = catById[L.cat];
+    return { what: L.cat === 'gm' ? 'Game GM' : `Opening ${(c && (c.short || c.name)) || L.opening}`, why: 'Semua 45 opening dengan course 5 level, trap dan game GM.' };
+  }
+  if ((m = /^(?:op|opz)-(.+)$/.exec(h)) && catById[m[1]] && !freeCat(m[1])) {
+    const c = catById[m[1]];
+    return { what: `Opening ${c.short || c.name}`, why: 'Semua 45 opening dengan course 5 level dan puzzle dari game sebenar.' };
+  }
+  if ((m = /^e-(.+)$/.exec(h)) && egLocked(EG[m[1]])) return { what: `Endgame: ${EG[m[1]].name}`, why: 'Semua 28 endgame dalam 5 level, dari pawn sampai Lucena dan Philidor.' };
+  if ((m = /^juara-([a-z]+)/.exec(h)) && juaraLocked(m[1])) {
+    const c = CHAMPS.find((x) => x.id === m[1]);
+    return { what: `Game juara: ${c ? c.who : 'juara dunia'}`, why: 'Semua 7 game juara dunia, dengan mod Teka move.' };
+  }
+  if (h === 'rush') return { what: 'Puzzle Rush', why: '3 minit, makin lama makin susah. Latihan laju untuk naik rating.' };
+  if (h === 'puzzle-silap') return { what: 'Silap aku', why: 'Setiap blunder dalam game kau jadi puzzle, ulang sampai tak silap lagi.' };
+  if ((m = /^pz-.+-(\d+)$/.exec(h)) && stageLocked(+m[1])) return { what: `Stage puzzle level ${m[1]}`, why: `Level ${FREE.stage + 1} hingga 10 untuk setiap tema puzzle.` };
+  if ((m = /^kira-(\d+)$/.exec(h)) && kiraLocked(+m[1])) return { what: `Kira dalam kepala level ${m[1]}`, why: 'Semua 4 level latihan kira dan bayang tanpa papan bergerak.' };
+  if (/^g-/.test(h)) return { what: 'Review game penuh', why: 'Masta analisis setiap move kau, ketepatan, silap besar dan kenapa.' };
+  if ((m = /^b-(.+)$/.exec(h)) && basicLocked(m[1])) return { what: 'Pelajaran middlegame dan strategi', why: 'Semua 14 pelajaran strategi: outpost, fail terbuka, passed pawn, plan London dan Caro-Kann.' };
+  if (h === 'main' && botLocked(store.level)) { const b = botByLv(store.level); return { what: `Bot ${b.name} (${b.rating})`, why: 'Lawan semua 8 bot sampai Masta Bot 2400.', bot: true }; }
+  return null;
+}
+
+// ───────── UI kecil ─────────
+export const proTag = (cls = '') => `<span class="tag pro ${cls}" title="Masta Pro">PRO</span>`;
+export const lockTag = (locked) => (locked ? proTag() : '');
+// Senarai kelebihan Pro (page Pro, kad Utama, page kunci).
+export const PERKS = [
+  ['f-book', 'Semua 45 opening', 'Course 5 level, 297 line, trap dan game GM.'],
+  ['f-play', 'Semua 8 bot', 'Dari 1300 sampai Masta Bot 2400, dengan Hint dan sebab.'],
+  ['f-puzzle', 'Puzzle tanpa had', 'Rush, semua 10 level Stage, dan Silap aku dari game kau.'],
+  ['f-chart', 'Review game penuh', 'Masta gred setiap move dan terangkan kenapa.'],
+  ['f-trophy', 'Semua 28 endgame', 'Pawn, rook, piece kecil dan teknik lanjut.'],
+  ['f-crown', 'Strategi dan juara dunia', '14 pelajaran middlegame dan 7 game juara dunia.'],
+  ['f-family', 'Satu bayaran, satu keluarga', 'Semua pemain dalam akaun dapat Pro (sampai 10).'],
+];

@@ -10,6 +10,7 @@ import { sfx } from '../core/sfx.js';
 import { S, T, newTick, render, navigate } from '../core/app.js';
 import { icon, say, movesGrid, starRow } from '../core/ui.js';
 import { explainMove } from '../core/explain.js';
+import { juaraLocked, lockTag } from '../core/pro.js';
 
 const V = { c: null, sans: [], fens: [], ucis: [], k: 0, mode: 'lihat', score: 0, total: 0, wrong: null, done: null, auto: null, why: new Map() };
 const jr = () => store.juara || (store.juara = {});
@@ -100,7 +101,7 @@ export const champList = {
   render() {
     const r = jr();
     const cards = CHAMPS.map((c) => `<article class="jr-card">
-      <div class="jr-top"><span class="jr-crown">${icon('f-crown')}</span><div><h2>${esc(c.who)}</h2><p>${esc(c.years)}. ${esc(c.country)}.</p></div></div>
+      <div class="jr-top"><span class="jr-crown">${icon('f-crown')}</span><div><h2>${esc(c.who)}${lockTag(juaraLocked(c.id))}</h2><p>${esc(c.years)}. ${esc(c.country)}.</p></div></div>
       <p class="jr-game"><b>${esc(c.title)}</b><span>${esc(c.white)} lawan ${esc(c.black)}, ${esc(c.event)}, ${c.result}</span></p>
       <p class="jr-lesson">${esc(c.lesson)}</p>
       <div class="row"><a class="btn primary" href="#juara-${c.id}">${icon('eye')}Tengok game</a><a class="btn" href="#juara-${c.id}-teka">${icon('f-play')}Teka move</a>${r[c.id] != null ? `<span class="jr-best">Teka terbaik ${r[c.id]}%</span>` : ''}</div>

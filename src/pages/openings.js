@@ -1,5 +1,6 @@
 // Page Opening: semua line ikut kumpulan (Repertoire, Trap, Elak trap, Asas, Game GM) dengan carian.
 import { esc, sideName } from '../core/util.js';
+import { catLocked, lockTag } from '../core/pro.js';
 import { LESSONS, GROUPS, WIN, catById, lessonsIn, catFen, isRep } from '../core/data.js';
 import { statusOf, doneIn, STATUS_NAME, store, save } from '../core/store.js';
 import { PICKS, SECTIONS } from '../repertoire/index.js';
@@ -86,7 +87,7 @@ function catBlock(cat) {
     const now = courseLevel(cat), st = courseStars(cat);
     const pips = LV.map((l) => `<i class="${lvStars(cat, l.n) >= 3 ? 'full' : lvStars(cat, l.n) ? 'half' : ''} ${l.n === now ? 'now' : ''}"></i>`).join('');
     return `<a class="course-row" href="#op-${cat}">${mini(fen, hero, 'big')}
-      <span class="cr-txt"><b>${esc(c.short || c.name)}${c.info && c.info.pick ? ' <span class="tag pick-tag">Disyorkan</span>' : ''}</b>
+      <span class="cr-txt"><b>${esc(c.short || c.name)}${c.info && c.info.pick ? ' <span class="tag pick-tag">Disyorkan</span>' : ''}${lockTag(catLocked(cat))}</b>
         <small>Kau ${sideName(hero)}${c.info ? `, ${esc(firstMove(c.info))}` : ''}, ${ls.length} line</small>
         <span class="lv-pips" aria-label="Level ${now} dari 5">${pips}</span><small class="cr-lv">Level ${now}: ${LV[now - 1].name}</small></span>
       <span class="cr-st">${icon('f-star')}<b>${st}</b><small>/15</small></span>${icon('next')}</a>`;
@@ -94,12 +95,12 @@ function catBlock(cat) {
   if (isRep(ls[0])) {
     return `<details class="grp rep" data-cat="${cat}" ${openSet.has(cat) ? 'open' : ''}>
       <summary class="grp-head">${mini(fen, hero, 'big')}
-        <span class="grp-txt"><span class="grp-name">${esc(c.short || c.name)}${c.info && c.info.pick ? ' <span class="tag pick-tag">Disyorkan</span>' : ''}</span><span class="grp-sub"><span class="tag side-${hero}">Kau ${sideName(hero)}</span> ${c.info ? esc(firstMove(c.info)) + ', ' : ''}${ls.length} line</span>
+        <span class="grp-txt"><span class="grp-name">${esc(c.short || c.name)}${c.info && c.info.pick ? ' <span class="tag pick-tag">Disyorkan</span>' : ''}${lockTag(catLocked(cat))}</span><span class="grp-sub"><span class="tag side-${hero}">Kau ${sideName(hero)}</span> ${c.info ? esc(firstMove(c.info)) + ', ' : ''}${ls.length} line</span>
         <span class="grp-prog">${meter(done, ls.length)}<span>${done}/${ls.length} hafal</span></span></span>
         <span class="grp-act"><button class="btn primary" data-act="practice" data-cat="${cat}">${icon('bolt')}Practice</button><span class="chev">${icon('next')}<span class="lbl-open">Tengok line</span><span class="lbl-close">Tutup</span></span></span></summary>
       ${infoBlock(c)}<h3 class="op-lines-h">${ls.length} line untuk dihafal</h3><ul class="lines">${ls.map(row).join('')}</ul></details>`;
   }
-  return `<section class="grp plain"><div class="grp-title"><h2>${esc(c.name)}</h2><span>${done}/${ls.length} hafal</span></div><ul class="lines">${ls.map(row).join('')}</ul></section>`;
+  return `<section class="grp plain"><div class="grp-title"><h2>${esc(c.name)}${lockTag(catLocked(cat))}</h2><span>${done}/${ls.length} hafal</span></div><ul class="lines">${ls.map(row).join('')}</ul></section>`;
 }
 
 // Senarai opening, dipecah ikut bahagian (SECTIONS) kalau kumpulan ni ada bahagian.

@@ -6,7 +6,7 @@
 import { esc } from '../core/util.js';
 import { render } from '../core/app.js';
 import { icon, communityCard } from '../core/ui.js';
-import { SB_URL, SB_KEY, refreshCommunity, showPhone } from '../core/cloud.js';
+import { SB_URL, SB_KEY, refreshCommunity, showPhone, normPhone, publicUrl } from '../core/cloud.js';
 
 const AKEY = 'masta.admin';
 const CF_WA = 'https://dash.cloudflare.com/57edb650002bd5a49d67d5d9e5980d70/web-analytics';
@@ -14,6 +14,8 @@ const read = () => { try { return JSON.parse(localStorage.getItem(AKEY)); } catc
 const write = (v) => { try { if (v) localStorage.setItem(AKEY, JSON.stringify(v)); else localStorage.removeItem(AKEY); } catch (e) { /* tak apa */ } };
 
 const A = { tab: 'sum', email: '', busy: false, err: '', data: null, users: null, q: '', at: 0, link: null, linkMsg: '', linkErr: '' };
+// Tab Pro: senarai resit dan akaun Pro (admin_pro_list), URL resit (signed, 1 jam), borang QR dan bagi Pro.
+const R = { list: null, err: '', msg: '', busy: '', rc: {}, why: {}, ask: '', qr: '', note: null, qrFile: null, qrPrev: '', phone: '', showOld: false };
 let SES = read();
 
 const MSG = {
@@ -21,6 +23,8 @@ const MSG = {
   over_request_rate_limit: 'Terlalu banyak cubaan. Tunggu sekejap.',
   '42501': 'Akaun ni bukan admin.',
   '22023': 'Link mesti mula dengan https:// dan tiada ruang.',
+  PGRST202: 'Fungsi Pro belum ada. Run supabase/pro.sql dalam Supabase SQL Editor dulu.',
+  P0004: 'Tiada akaun dengan no ni.',
 };
 async function call(path, body, token) {
   const headers = { apikey: SB_KEY, 'Content-Type': 'application/json' };
@@ -44,7 +48,7 @@ async function token() {
   return SES.at;
 }
 const rpc = async (fn, body) => call('/rest/v1/rpc/' + fn, body, await token());
-function logout() { SES = null; write(null); A.data = null; A.users = null; A.link = null; }
+function logout() { SES = null; write(null); A.data = null; A.users = null; A.link = null; R.list = null; R.rc = {}; }
 
 async function load() {
   A.busy = true; A.err = ''; render();
@@ -53,11 +57,61 @@ async function load() {
     A.data = d; A.users = u || [];
     A.at = Date.now();
     if (A.link === null) A.link = A.data.link || '';
+    loadPro();
   } catch (e) {
     if (e.code === '42501' || e.code === 'auth') logout();
     A.err = e.message;
   }
   A.busy = false; render();
+}
+
+// ───────── Pro ─────────
+async function loadPro() {
+  R.err = '';
+  try {
+    const [l, ps] = await Promise.all([rpc('admin_pro_list'), call('/rest/v1/rpc/public_settings', {})]);
+    R.list = l; R.qr = (ps && ps.pro_qr) || '';
+    if (R.note === null) R.note = (ps && ps.pro_note) || '';
+    signAll();
+  } catch (e) { R.err = e.message; }
+  render();
+}
+// URL resit (bucket private): signed URL 1 jam, dibuat sekali untuk setiap resit.
+async function signAll() {
+  const todo = ((R.list && R.list.requests) || []).filter((r) => r.receipt && !R.rc[r.receipt] && (r.status === 'pending' || R.showOld));
+  await Promise.all(todo.map(async (r) => {
+    try {
+      const j = await call('/storage/v1/object/sign/receipts/' + r.receipt.split('/').map(encodeURIComponent).join('/'), { expiresIn: 3600 }, await token());
+      const u = j && (j.signedURL || j.signedUrl);
+      if (u) R.rc[r.receipt] = SB_URL + '/storage/v1' + (u.startsWith('/') ? u : '/' + u);
+    } catch (e) { R.rc[r.receipt] = 'x'; }
+  }));
+  if (todo.length) render();
+}
+async function proDo(fn, body, msg) {
+  R.busy = fn; R.err = ''; R.msg = ''; render();
+  try { R.list = await rpc(fn, body); R.msg = msg; signAll(); } catch (e) { R.err = e.message; }
+  R.busy = ''; render();
+}
+async function saveQr() {
+  R.busy = 'qr'; R.err = ''; R.msg = ''; render();
+  try {
+    let path = R.qr;
+    if (R.qrFile) {
+      const f = R.qrFile, ext = f.type === 'image/png' ? 'png' : f.type === 'image/webp' ? 'webp' : 'jpg';
+      path = `qr-${Date.now().toString(36)}.${ext}`;
+      let r;
+      try { r = await fetch(`${SB_URL}/storage/v1/object/masta-public/${path}`, { method: 'POST', body: f, headers: { apikey: SB_KEY, Authorization: 'Bearer ' + (await token()), 'Content-Type': f.type || 'image/jpeg' } }); } catch (e) { throw new Error('Tak dapat sambung ke internet.'); }
+      if (!r.ok) { const j = await r.json().catch(() => null); throw new Error((j && j.message) || 'QR tak dapat diupload.'); }
+    }
+    const ps = await rpc('admin_set_pro', { qr: path, note: R.note || '' });
+    R.qr = (ps && ps.pro_qr) || ''; R.note = (ps && ps.pro_note) || '';
+    if (R.qrPrev) URL.revokeObjectURL(R.qrPrev);
+    R.qrFile = null; R.qrPrev = '';
+    R.msg = 'QR dan nota bayaran disimpan. Pengguna nampak dalam page Pro.';
+    refreshCommunity(true).catch(() => {});
+  } catch (e) { R.err = e.message; }
+  R.busy = ''; render();
 }
 
 // ───────── Paparan ─────────
@@ -103,6 +157,7 @@ function match(p, q) {
   const hay = [p.phone, showPhone(p.phone), p.name || '', ...p.kids.flatMap((k) => [k.user, k.name])].join(' ').toLowerCase().replace(/[\s-]/g, '');
   return hay.includes(q.toLowerCase().replace(/[\s-]/g, ''));
 }
+const proPhones = () => new Set(((R.list && R.list.pro) || []).map((u) => u.phone));
 function usersView() {
   const all = A.users || [], list = all.filter((p) => match(p, A.q.trim()));
   const kids = all.reduce((a, p) => a + p.kids.length, 0);
@@ -111,7 +166,7 @@ function usersView() {
     const kl = p.kids.length ? p.kids.map((k) => `<li><b>${esc(k.name || k.user)}</b>${k.name && k.name !== k.user ? ` <small>@${esc(k.user)}</small>` : ''} <em class="ad-who">${k.self ? 'Sendiri' : 'Anak'}</em>
         <span>Rating ${n(k.rating)} · ${n(k.solved)} puzzle · ${n(k.lines)} line · aktif ${esc(lastDay(k.last))}</span></li>`).join('') : '<li class="muted">Belum ada pemain</li>';
     return `<article class="ad-user">
-      <div class="ad-u-top"><div><b class="ad-phone">${esc(showPhone(p.phone))}</b>${p.name ? `<small class="ad-pname">${esc(p.name)}</small>` : ''}<small>Daftar ${esc(when(p.created))} · log masuk ${esc(when(p.seen))}</small></div>
+      <div class="ad-u-top"><div><b class="ad-phone">${esc(showPhone(p.phone))}${proPhones().has(p.phone) ? ' <span class="tag pro">PRO</span>' : ''}</b>${p.name ? `<small class="ad-pname">${esc(p.name)}</small>` : ''}<small>Daftar ${esc(when(p.created))} · log masuk ${esc(when(p.seen))}</small></div>
         <a class="btn small" href="https://wa.me/${esc(p.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
       <ul class="ad-kids">${kl}</ul></article>`;
   }).join('');
@@ -122,9 +177,10 @@ function usersView() {
 }
 function csv() {
   const q = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-  const out = [['No phone', 'Nama akaun', 'Daftar', 'Log masuk terakhir', 'Username pemain', 'Nama pemain', 'Jenis', 'Rating', 'Puzzle selesai', 'Line hafal', 'Aktif terakhir'].map(q).join(',')];
+  const pp = proPhones();
+  const out = [['No phone', 'Nama akaun', 'Pro', 'Daftar', 'Log masuk terakhir', 'Username pemain', 'Nama pemain', 'Jenis', 'Rating', 'Puzzle selesai', 'Line hafal', 'Aktif terakhir'].map(q).join(',')];
   for (const p of A.users || []) {
-    const base = [showPhone(p.phone), p.name || '', when(p.created), when(p.seen)];
+    const base = [showPhone(p.phone), p.name || '', pp.has(p.phone) ? 'Pro' : '', when(p.created), when(p.seen)];
     if (!p.kids.length) out.push([...base, '', '', '', '', '', '', ''].map(q).join(','));
     for (const k of p.kids) out.push([...base, k.user, k.name, k.self ? 'Sendiri' : 'Anak', k.rating, k.solved, k.lines, k.last || ''].map(q).join(','));
   }
@@ -133,6 +189,61 @@ function csv() {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// Tab Pro: resit menunggu, QR bayaran, bagi Pro terus, senarai akaun Pro.
+const rm = (v) => `RM${Number(v || 0).toLocaleString('ms-MY', { maximumFractionDigits: 2 })}`;
+const ago = (t) => { const m = (Date.now() - Date.parse(t)) / 60000; return m < 60 ? `${Math.max(1, Math.round(m))} minit lepas` : m < 1440 ? `${Math.round(m / 60)} jam lepas` : when(t); };
+function receipt(r) {
+  const u = R.rc[r.receipt];
+  if (!u) return '<span class="ad-rc wait">Tengah ambil resit…</span>';
+  if (u === 'x') return '<span class="ad-rc wait">Resit tak dapat dibuka</span>';
+  return /\.pdf$/i.test(r.receipt) ? `<a class="btn small" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${icon('eye')}Buka resit (PDF)</a>`
+    : `<a class="ad-rc" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="Buka saiz penuh"><img src="${esc(u)}" alt="Resit dari ${esc(showPhone(r.phone))}" loading="lazy"></a>`;
+}
+function reqCard(r) {
+  const pend = r.status === 'pending';
+  const who = (r.players || []).filter(Boolean);
+  return `<article class="ad-req ${r.status}">
+    ${receipt(r)}
+    <div class="ad-req-b">
+      <div class="ad-u-top"><div><b class="ad-phone">${esc(showPhone(r.phone))}</b>${r.name ? `<small class="ad-pname">${esc(r.name)}</small>` : ''}<small>${esc(ago(r.at))} · ${rm(r.amount)}${who.length ? ` · pemain: ${esc(who.join(', '))}` : ''}</small></div>
+        <a class="btn small" href="https://wa.me/${esc(r.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
+      ${r.note ? `<p class="ad-req-note">Nota: ${esc(r.note)}</p>` : ''}
+      ${pend ? (R.ask === r.id
+        ? `<div class="ad-rej"><label class="field"><span>Sebab tolak (pengguna nampak)</span><input id="ad-why" type="text" maxlength="200" value="${esc(R.why[r.id] || '')}" placeholder="Contoh: bayaran RM10 tak jumpa dalam akaun bank"></label>
+            <div class="row"><button class="btn small danger" data-act="adrejok" data-id="${r.id}" ${R.busy ? 'disabled' : ''}>Tolak resit</button><button class="btn small" data-act="adrejno">Batal</button></div></div>`
+        : `<div class="row"><button class="btn primary" data-act="adok" data-id="${r.id}" ${R.busy ? 'disabled' : ''}>${icon('tick')}${R.busy === 'admin_pro_decide' ? 'Sekejap…' : 'Approve, bagi Pro'}</button><button class="btn outline" data-act="adrej" data-id="${r.id}">Tolak</button></div>`)
+        : `<p class="ad-req-st">${r.status === 'approved' ? `${icon('tick')}Diluluskan` : `${icon('cross')}Ditolak${r.reason ? `: ${esc(r.reason)}` : ''}`}${r.decided ? `, ${esc(when(r.decided))}` : ''}</p>`}
+    </div></article>`;
+}
+function proView() {
+  if (!R.list) return R.err ? `<p class="auth-alert bad" role="alert">${esc(R.err)}</p><div class="row"><button class="btn" data-act="adproload">Cuba lagi</button></div>` : '<p class="muted">Tengah ambil data Pro…</p>';
+  const L = R.list, reqs = L.requests || [], pend = reqs.filter((r) => r.status === 'pending'), old = reqs.filter((r) => r.status !== 'pending');
+  const qr = R.qrPrev || publicUrl('masta-public', R.qr);
+  return `${R.err ? `<p class="auth-alert bad" role="alert">${esc(R.err)}</p>` : ''}${R.msg ? `<p class="ak-ok">${esc(R.msg)}</p>` : ''}
+    <div class="ad-tiles">
+      ${tile('Akaun Pro', L.pro_count, `+${n(L.pro_7d)} dalam 7 hari`)}
+      ${tile('Resit menunggu', L.pending, L.pending ? 'semak di bawah' : 'semua dah disemak')}
+      <div class="ad-tile"><span>Kutipan (resit diluluskan)</span><b>${rm(L.revenue)}</b><small>tak termasuk Pro manual</small></div>
+    </div>
+    <div class="ad-grid ad-pro">
+      <section class="panel ad-wide"><div class="panel-h"><h2>Resit menunggu</h2><small>${n(pend.length)}</small></div>
+        ${pend.length ? `<div class="ad-reqs">${pend.map(reqCard).join('')}</div>` : '<p class="muted">Takde resit baru. Bila pengguna hantar resit, ia keluar kat sini.</p>'}
+        <p class="ad-note">Semak dalam akaun bank: jumlah dan masa padan dengan resit. Approve terus buka Pro untuk semua pemain dalam akaun tu.</p></section>
+      <section class="panel"><div class="panel-h"><h2>QR bayaran</h2></div>
+        <div class="ad-qr">${qr ? `<img src="${esc(qr)}" alt="QR bayaran sekarang">` : `<span class="muted">${icon('lock')}Belum ada QR</span>`}</div>
+        <label class="btn small ad-file">${icon('download')}${R.qrFile ? 'Tukar gambar' : qr ? 'Upload QR baru' : 'Upload gambar QR'}<input type="file" id="ad-qrfile" accept="image/png,image/jpeg,image/webp" hidden></label>
+        <label class="field"><span>Nota bayaran (pengguna nampak bawah QR)</span><input id="ad-qrnote" type="text" maxlength="300" value="${esc(R.note || '')}" placeholder="Contoh: DuitNow QR, nama penerima Asyraf bin ..."></label>
+        <div class="row"><button class="btn primary" data-act="adqr" ${R.busy ? 'disabled' : ''}>${R.busy === 'qr' ? 'Tengah simpan…' : 'Simpan QR dan nota'}</button></div></section>
+      <section class="panel"><div class="panel-h"><h2>Bagi Pro terus</h2></div>
+        <p class="ad-note">Untuk yang bayar cara lain, hadiah, atau tukar no phone. Guna no phone akaun dia.</p>
+        <label class="field"><span>No phone akaun</span><input id="ad-prophone" type="tel" inputmode="tel" value="${esc(R.phone)}" placeholder="012-345 6789"></label>
+        <div class="row"><button class="btn primary" data-act="adgrant" ${R.busy ? 'disabled' : ''}>Bagi Pro</button><button class="btn outline" data-act="adrevoke" ${R.busy ? 'disabled' : ''}>Tarik balik Pro</button></div></section>
+      <section class="panel ad-wide"><div class="panel-h"><h2>Akaun Pro</h2><small>${n((L.pro || []).length)}</small></div>
+        ${(L.pro || []).length ? `<ul class="ad-prolist">${L.pro.map((u) => `<li><span><b>${esc(showPhone(u.phone))}</b>${u.name ? ` <small>${esc(u.name)}</small>` : ''}</span><small>Pro sejak ${esc(when(u.since))}${u.manual ? ' · manual' : ''}</small><a class="btn small" href="https://wa.me/${esc(u.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>`).join('')}</ul>` : '<p class="muted">Belum ada akaun Pro.</p>'}</section>
+      <section class="panel ad-wide"><details class="ad-old" ${R.showOld ? 'open' : ''}><summary data-act="adold">Resit yang dah disemak (${n(old.length)})</summary>
+        ${R.showOld ? `<div class="ad-reqs">${old.map(reqCard).join('') || '<p class="muted">Takde lagi.</p>'}</div>` : ''}</details></section>
+    </div>`;
+}
 function dashView() {
   const d = A.data;
   if (!d) return `<section class="page admin"><header class="page-head"><h1>Admin</h1></header>${A.err ? `<p class="auth-alert bad">${esc(A.err)}</p>` : '<p class="muted">Tengah ambil data…</p>'}</section>`;
@@ -143,14 +254,15 @@ function dashView() {
     <header class="ad-head"><div><h1>Admin Masta Chess</h1><p>Data sehingga ${esc(time)}, ${esc(day(d.today))}.</p></div>
       <div class="row"><button class="btn small" data-act="adload" ${A.busy ? 'disabled' : ''}>${icon('redo')}Muat semula</button><button class="btn small" data-act="adout">Log keluar admin</button></div></header>
     ${A.err ? `<p class="auth-alert bad" role="alert">${esc(A.err)}</p>` : ''}
-    <div class="ad-tabs" role="tablist"><button role="tab" aria-selected="${A.tab === 'sum'}" class="${A.tab === 'sum' ? 'on' : ''}" data-act="adtab" data-t="sum">Ringkasan</button><button role="tab" aria-selected="${A.tab === 'users'}" class="${A.tab === 'users' ? 'on' : ''}" data-act="adtab" data-t="users">Pengguna (${n(d.parents)})</button></div>
-    ${A.tab === 'users' ? usersView() : `<div class="ad-tiles">
+    <div class="ad-tabs" role="tablist"><button role="tab" aria-selected="${A.tab === 'sum'}" class="${A.tab === 'sum' ? 'on' : ''}" data-act="adtab" data-t="sum">Ringkasan</button><button role="tab" aria-selected="${A.tab === 'users'}" class="${A.tab === 'users' ? 'on' : ''}" data-act="adtab" data-t="users">Pengguna (${n(d.parents)})</button><button role="tab" aria-selected="${A.tab === 'pro'}" class="${A.tab === 'pro' ? 'on' : ''}" data-act="adtab" data-t="pro">Pro${R.list && R.list.pending ? ` <em class="ad-badge">${n(R.list.pending)}</em>` : ''}</button></div>
+    ${A.tab === 'pro' ? proView() : A.tab === 'users' ? usersView() : `<div class="ad-tiles">
       ${tile('Akaun berdaftar', d.parents, `+${n(d.parents_7d)} dalam 7 hari`)}
       ${tile('Pemain', d.kids, `+${n(d.kids_7d)} dalam 7 hari`)}
       ${tile('Aktif hari ni', ac.d1, 'pemain yang berlatih')}
       ${tile('Aktif 7 hari', ac.d7, 'pemain yang berlatih')}
       ${tile('Aktif 30 hari', ac.d30, 'pemain yang berlatih')}
       ${tile('Belum ada pemain', d.parents_nokid, 'akaun daftar, tiada pemain')}
+      ${R.list ? tile('Akaun Pro', R.list.pro_count, R.list.pending ? `${n(R.list.pending)} resit menunggu` : `kutipan ${rm(R.list.revenue)}`) : ''}
     </div>
     <div class="ad-grid">
       <section class="panel"><div class="panel-h"><h2>Pemain aktif setiap hari</h2><small>30 hari</small></div>${bars(rows, 'a', 'pemain aktif')}</section>
@@ -188,10 +300,23 @@ export default {
   onInput(el) {
     if (el.id === 'ad-email') A.email = el.value;
     if (el.id === 'ad-link') { A.link = el.value; A.linkMsg = ''; A.linkErr = ''; }
+    if (el.id === 'ad-why') R.why[R.ask] = el.value;
+    if (el.id === 'ad-qrnote') R.note = el.value;
+    if (el.id === 'ad-prophone') R.phone = el.value;
+    if (el.id === 'ad-qrfile' && el.files && el.files[0]) { if (R.qrPrev) URL.revokeObjectURL(R.qrPrev); R.qrFile = el.files[0]; R.qrPrev = URL.createObjectURL(R.qrFile); R.msg = 'QR baru dipilih. Tekan Simpan.'; render(); }
     if (el.id === 'ad-q') { A.q = el.value; const pos = el.selectionStart; render(); const i = document.getElementById('ad-q'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (e) { /* tak apa */ } } }
   },
   actions: {
-    adtab: (el) => { A.tab = el.dataset.t; render(); },
+    adtab: (el) => { A.tab = el.dataset.t; if (A.tab === 'pro' && !R.list) loadPro(); render(); },
+    adproload: () => loadPro(),
+    adok: (el) => proDo('admin_pro_decide', { req: el.dataset.id, ok: true, why: '' }, 'Diluluskan. Akaun tu dah Pro.'),
+    adrej: (el) => { R.ask = el.dataset.id; render(); },
+    adrejno: () => { R.ask = ''; render(); },
+    adrejok: (el) => { const why = (R.why[el.dataset.id] || '').trim(); R.ask = ''; proDo('admin_pro_decide', { req: el.dataset.id, ok: false, why }, 'Resit ditolak. Pengguna nampak sebab dia.'); },
+    adqr: () => saveQr(),
+    adgrant: () => { const ph = normPhone(R.phone); if (!ph) { R.err = 'No phone tak betul.'; render(); return; } proDo('admin_pro_set', { phone: ph, on_: true }, `Pro dibagi kepada ${showPhone(ph)}.`); },
+    adrevoke: () => { const ph = normPhone(R.phone); if (!ph) { R.err = 'No phone tak betul.'; render(); return; } proDo('admin_pro_set', { phone: ph, on_: false }, `Pro ditarik balik dari ${showPhone(ph)}.`); },
+    adold: () => { R.showOld = !R.showOld; if (R.showOld) signAll(); render(); },
     adcsv: () => csv(),
     adlogin: async () => {
       const em = (document.getElementById('ad-email') || {}).value || '', pw = (document.getElementById('ad-pass') || {}).value || '';

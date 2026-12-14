@@ -11,6 +11,7 @@ import { sfx } from '../core/sfx.js';
 import { S, T, newTick, render } from '../core/app.js';
 import { icon, say, starRow } from '../core/ui.js';
 import { ptabs } from './puzzle.js';
+import { kiraLocked, lockTag } from '../core/pro.js';
 
 // hide: move lawan yang pertama tak ditunjuk di papan. plies: panjang line puzzle (move lawan + move kau + ...).
 export const KLV = [
@@ -149,7 +150,7 @@ export default {
   leave() { B.onSelect = null; },
   render() {
     const L = KLV[C.lv - 1];
-    const lvSeg = `<div class="seg seg4 calc-lv" aria-label="Level">${KLV.map((l) => (calcOpen(l.n) ? `<a href="#kira-${l.n}" aria-pressed="${l.n === C.lv}">Level ${l.n}</a>` : `<span class="locked" title="Dapat 6 dari 10 di level ${l.n - 1} untuk buka">${icon('lock')}${l.n}</span>`)).join('')}</div>`;
+    const lvSeg = `<div class="seg seg4 calc-lv" aria-label="Level">${KLV.map((l) => (calcOpen(l.n) ? `<a href="#kira-${l.n}" aria-pressed="${l.n === C.lv}">Level ${l.n}${lockTag(kiraLocked(l.n))}</a>` : `<span class="locked" title="Dapat 6 dari 10 di level ${l.n - 1} untuk buka">${icon('lock')}${l.n}</span>`)).join('')}</div>`;
     const head = `${ptabs('calc')}<div class="t-title"><h1>Kira dalam kepala</h1><p class="meta"><span>Level ${C.lv}: ${L.name}</span><span>Soalan ${Math.min(C.k + 1, N)} dari ${N}</span><span>${C.ok.filter(Boolean).length} betul</span></p></div>${lvSeg}
       <span class="stage-dots">${C.list.map((_, i) => `<i class="${i < C.ok.length ? (C.ok[i] ? 'ok' : 'bad') : i === C.k ? 'now' : ''}"></i>`).join('')}</span>`;
     if (C.loading || !C.p) { showBoard(new Chess().fen(), {}); return { head, side: say('', 'Sekejap', ['Masta tengah ambil puzzle.']), bar: '' }; }

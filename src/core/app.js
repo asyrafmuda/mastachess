@@ -24,6 +24,9 @@ export const newTick = () => ++T.n;
 
 const order = [];
 export function register(...pages) { order.push(...pages); }
+// Kunci Pro: gate(hash) pulang maklumat kunci atau null. Kalau dikunci, page lockPage dibuka (param = { hash, ...kunci }).
+let gate = null, lockPage = null;
+export function setGate(fn, page) { gate = fn; lockPage = page; }
 
 function parse(hash) {
   const h = (hash || '').replace(/^#/, '');
@@ -42,7 +45,10 @@ export function navigate(hash, opts) {
 }
 
 export function route(force) {
-  const { page, param } = parse(location.hash);
+  let { page, param } = parse(location.hash);
+  const h = location.hash.replace(/^#/, '');
+  const lk = gate && lockPage && page !== lockPage ? gate(h) : null;
+  if (lk) { page = lockPage; param = h; lockPage.lock = { hash: h, ...lk }; }
   if (force || page !== S.page || param !== S.param) {
     newTick();
     if (S.page && S.page.leave) S.page.leave();
