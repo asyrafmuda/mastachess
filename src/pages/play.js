@@ -8,7 +8,7 @@ import { B, showBoard, promoFor } from '../core/board.js';
 import { sfx } from '../core/sfx.js';
 import { S, T, newTick, render, navigate } from '../core/app.js';
 import { BOTS, botByLv, botMove, thinkMs, initials } from '../core/bots.js';
-import { botLocked, lockTag, PRICE } from '../core/pro.js';
+import { botLocked, lockTag, PRICE, markFunnel } from '../core/pro.js';
 import { engineSearch, analyze, moveLoss, flagMove, pvSan, lineText, threatOf, AN, THREATS, PIECE } from '../core/engine.js';
 import { V, speak, pickVoice, sanSpeak } from '../core/voice.js';
 import { icon, glyphHtml, movesGrid, say, gtabs } from '../core/ui.js';
@@ -407,7 +407,7 @@ export default {
     pickbot: (t) => {
       const lv = +t.dataset.lv;
       // Bot Pro tanpa Pro: tunjuk kad Pro bawah senarai bot, level tak bertukar.
-      if (botLocked(lv)) { P.proBot = lv; render(); return; }
+      if (botLocked(lv)) { P.proBot = lv; markFunnel('lock'); render(); return; }
       P.proBot = 0; store.level = lv; save(); newGame([], P.user);
     },
     tc: (t) => { store.tc = t.dataset.v; save(); newGame([], P.user); },

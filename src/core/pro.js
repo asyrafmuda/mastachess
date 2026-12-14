@@ -5,7 +5,7 @@
 // app semak semula dengan Supabase (my_pro): Pro yang ditarik balik hilang, Pro baru muncul.
 //
 // Apa yang percuma dan apa yang Pro: semua dalam FREE dan lockFor() di bawah. Tukar kat sini je.
-import { store, today } from './store.js';
+import { store, today, save } from './store.js';
 import { byId, catById, EG } from './data.js';
 import { FOCUS_PICK } from './level.js';
 import { botByLv } from './bots.js';
@@ -82,6 +82,17 @@ export function proStart() {
   refreshCommunity().catch(() => {});
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshPro().catch(() => {}); });
   window.addEventListener('masta:cloud', () => { const c = read(), s = session(); if (s && (!c || c.uid !== s.uid)) refreshPro().catch(() => {}); });
+}
+
+// ───────── Corong (untuk admin) ─────────
+// Tarikh pertama pemain ni jumpa kunci Pro ('lock') dan buka page Pro ('pro'). Disimpan dalam progress,
+// jadi pemain yang log masuk ikut sync ke Supabase dan dikira dalam admin_funnel() (supabase/funnel.sql).
+export function markFunnel(k) {
+  if (isPro()) return;
+  const f = store.funnel || (store.funnel = {});
+  if (f[k]) return;
+  f[k] = new Date().toLocaleDateString('sv');
+  save();
 }
 
 // ───────── Kunci ─────────

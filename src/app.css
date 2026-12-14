@@ -1793,3 +1793,44 @@ cg-board square.scan-bad { background: rgba(140, 150, 170, .35); box-shadow: ins
 .pf-local { margin: 12px 0 4px; padding: 12px 14px; border-radius: 14px; background: var(--card); box-shadow: var(--lift); }
 .pf-local summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
 .pf-local .prof-list { margin-top: 10px; }
+
+/* Admin: corong ke Pro */
+.ad-grid > .ad-wide { grid-column: 1 / -1; }
+.ad-funnel .panel-h { align-items: center; flex-wrap: wrap; }
+.ad-fseg { min-width: 240px; }
+.af { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.af li { display: grid; grid-template-columns: 26px minmax(150px, 1.1fr) minmax(120px, 2fr) 90px minmax(140px, 1fr); align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; background: var(--row); }
+.af li.worst { box-shadow: inset 0 0 0 1px var(--red); }
+.af-n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--card2); font-size: 12px; font-weight: 700; color: var(--muted); }
+.af-t { display: grid; line-height: 1.3; }
+.af-t b { font-size: 14.5px; font-weight: 600; }
+.af-t small { color: var(--muted); font-size: 12px; }
+.af-bar { height: 14px; border-radius: 999px; background: var(--card2); overflow: hidden; }
+.af-bar i { display: block; height: 100%; border-radius: 999px; background: var(--kaya); }
+.af li:nth-last-child(-n+4) .af-bar i { background: var(--green); }
+.af-v { display: grid; text-align: right; line-height: 1.2; }
+.af-v b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.af-v small { color: var(--muted); font-size: 11.5px; }
+.af-c { color: var(--muted); font-size: 12.5px; }
+.af-c em { color: var(--red); font-style: normal; font-weight: 600; }
+@media (max-width: 760px) {
+  .af li { grid-template-columns: 26px minmax(0, 1fr) 70px; row-gap: 6px; }
+  .af-bar { grid-column: 2 / -1; grid-row: 2; }
+  .af-c { grid-column: 2 / -1; grid-row: 3; }
+}
+
+/* Siapa main? (dah log masuk, belum pilih pemain) */
+.who-page { max-width: 720px; padding-top: 48px; }
+.who-page h1 { font-size: clamp(28px, 7vw, 38px); font-weight: 600; letter-spacing: -.02em; }
+.who-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.who-card { display: grid; justify-items: center; gap: 6px; padding: 20px 12px; border: 0; border-radius: 18px; background: var(--card); color: var(--ink); text-align: center; text-decoration: none; box-shadow: var(--lift); cursor: pointer; }
+.who-card:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--kaya), var(--lift); }
+.who-card .avatar { width: 64px; height: 64px; border-radius: 20px; font-size: 26px; }
+.who-card.add .avatar { background: var(--card2); color: var(--kaya); }
+.who-card.add .avatar .ic { width: 28px; height: 28px; }
+.who-card b { font-size: 16px; font-weight: 600; }
+.who-card small { color: var(--muted); font-size: 12.5px; }
+.who-card em { color: var(--kaya); font-style: normal; font-size: 12.5px; }
+.who-local { margin-top: 16px; }
+.who-local a { color: var(--kaya); }
+.elo-card.who b { font-size: 18px; color: var(--kaya); padding-left: 25px; }

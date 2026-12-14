@@ -126,6 +126,7 @@ Progress disimpan dalam browser (localStorage). Profil pertama guna key `perangk
       pwa/               ikon app, service worker, teks lesen
     supabase/schema.sql  table anak, Row Level Security, trigger dan admin_stats untuk Supabase
     supabase/pro.sql     Masta Pro: permintaan, akaun Pro, bucket resit dan QR, fungsi approve
+    supabase/funnel.sql  corong ke Pro untuk admin (admin_funnel)
 
 ## Akaun dan cloud
 
@@ -161,6 +162,7 @@ Asas Masta Chess percuma. **Masta Pro** (RM10 sekali bayar, seumur hidup) buka s
 - **Kunci**: `lockFor(hash)` dalam `src/core/pro.js`. Router (`setGate` dalam `src/core/app.js`) tunjuk page kunci (`lockPage`, `src/pages/pro.js`) bila pemain buka benda Pro tanpa Pro. Senarai (opening, bot, endgame, stage, juara, Kira, tab puzzle) tunjuk tanda **PRO**.
 - **Bayar**: page `#pro`. Pengguna kena log masuk, scan QR, bayar, upload resit (gambar dikecilkan dulu dalam browser). Resit masuk bucket private `receipts/<uid>/`, dan `pro_request()` daftar permintaan.
 - **Approve**: `#admin`, tab **Pro**. Tengok resit, Approve atau Tolak (dengan sebab yang pengguna nampak). Upload QR bayaran dan nota bayaran (contoh nama penerima). Bagi Pro terus atau tarik balik guna no phone.
+- **Corong**: `#admin`, Ringkasan, panel *Corong ke Pro* (30 hari, 7 hari atau semua): daftar, ada pemain, berlatih, datang balik, jumpa ciri Pro, buka page Pro, hantar resit, jadi Pro. Kira ikut akaun, terkumpul, langkah paling ramai tercicir ditanda. App rekod tarikh pertama jumpa kunci dan buka page Pro dalam `store.funnel` (`markFunnel` dalam `src/core/pro.js`), ikut sync ke Supabase. Fungsi: `supabase/funnel.sql` (`admin_funnel`).
 - **Status dalam app**: `my_pro()` disemak bila app dibuka (sekali sehari kalau dah Pro) dan disimpan dalam `masta.pro`, jadi Pro jalan tanpa internet.
 - **Setup Supabase**: run `supabase/pro.sql` dalam SQL Editor (lepas `schema.sql` dan `admin.sql`). Ia buat table `pro_requests` dan `pro_users`, bucket `receipts` (private) dan `masta-public` (QR), policy storage, dan kemas kini `public_settings()`.
 - **Kunci dalam app boleh dielak oleh orang yang pandai ubah code** (app ni GPL dan jalan offline). Yang betul-betul dikawal server ialah status Pro dan resit.

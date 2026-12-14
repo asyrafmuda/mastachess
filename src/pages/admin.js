@@ -15,6 +15,8 @@ const write = (v) => { try { if (v) localStorage.setItem(AKEY, JSON.stringify(v)
 
 const A = { tab: 'sum', email: '', busy: false, err: '', data: null, users: null, q: '', at: 0, link: null, linkMsg: '', linkErr: '' };
 // Tab Pro: senarai resit dan akaun Pro (admin_pro_list), URL resit (signed, 1 jam), borang QR dan bagi Pro.
+// Corong ke Pro (admin_funnel, supabase/funnel.sql).
+const F = { days: 30, data: null, err: '', busy: false };
 const R = { list: null, err: '', msg: '', busy: '', rc: {}, why: {}, ask: '', qr: '', note: null, qrFile: null, qrPrev: '', phone: '', showOld: false };
 let SES = read();
 
@@ -58,11 +60,53 @@ async function load() {
     A.at = Date.now();
     if (A.link === null) A.link = A.data.link || '';
     loadPro();
+    loadFunnel();
   } catch (e) {
     if (e.code === '42501' || e.code === 'auth') logout();
     A.err = e.message;
   }
   A.busy = false; render();
+}
+
+// ───────── Corong ─────────
+async function loadFunnel() {
+  F.busy = true; F.err = ''; render();
+  try { F.data = await rpc('admin_funnel', { days: F.days }); } catch (e) { F.err = e.code === 'PGRST202' ? 'Fungsi corong belum ada. Run supabase/funnel.sql dalam Supabase SQL Editor dulu.' : e.message; }
+  F.busy = false; render();
+}
+const STEP = {
+  signup: ['Daftar akaun', 'Akaun baru'],
+  player: ['Ada pemain', 'Tambah diri sendiri atau anak'],
+  practice: ['Berlatih', 'Puzzle, drill, game atau endgame sekurang-kurangnya sehari'],
+  return: ['Datang balik', 'Berlatih 2 hari berbeza atau lebih'],
+  lock: ['Jumpa ciri Pro', 'Buka benda yang dikunci, atau habis 20 puzzle sehari'],
+  pro_page: ['Buka page Pro', 'Tengok harga dan QR'],
+  receipt: ['Hantar resit', 'Dah bayar dan upload resit'],
+  paid: ['Jadi Pro', 'Resit diluluskan atau Pro manual'],
+};
+const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+function funnelView() {
+  const seg = `<div class="seg ad-fseg">${[[30, '30 hari'], [7, '7 hari'], [0, 'Semua']].map(([d, l]) => `<button data-act="adfdays" data-d="${d}" aria-pressed="${F.days === d}">${l}</button>`).join('')}</div>`;
+  if (F.err) return `<section class="panel ad-wide"><div class="panel-h"><h2>Corong ke Pro</h2></div><p class="auth-alert bad">${esc(F.err)}</p></section>`;
+  const st = (F.data && F.data.steps) || [];
+  if (!st.length) return `<section class="panel ad-wide"><div class="panel-h"><h2>Corong ke Pro</h2></div><p class="muted">${F.busy ? 'Tengah kira…' : 'Takde data.'}</p></section>`;
+  const top = st[0].n || 0;
+  // Langkah dengan peratus tercicir paling besar (dari langkah sebelum), untuk ditanda.
+  let worst = -1, wv = -1;
+  st.forEach((x, i) => { if (i && st[i - 1].n) { const drop = 100 - pctOf(x.n, st[i - 1].n); if (drop > wv) { wv = drop; worst = i; } } });
+  const rows = st.map((x, i) => {
+    const [name, sub] = STEP[x.k] || [x.k, ''];
+    const prev = i ? st[i - 1].n : 0, w = top ? Math.max(x.n ? 2 : 0, (x.n / top) * 100) : 0;
+    const conv = i ? (prev ? `${pctOf(x.n, prev)}% dari langkah sebelum` : '–') : 'Mula';
+    return `<li class="${i === worst && wv > 0 ? 'worst' : ''}"><span class="af-n">${i + 1}</span>
+      <span class="af-t"><b>${name}</b><small>${sub}</small></span>
+      <div class="af-bar"><i style="width:${w}%"></i></div>
+      <span class="af-v"><b>${n(x.n)}</b><small>${i ? `${pctOf(x.n, top)}% semua` : ''}</small></span>
+      <span class="af-c">${conv}${i === worst && wv > 0 ? ' · <em>paling ramai tercicir</em>' : ''}</span></li>`;
+  }).join('');
+  return `<section class="panel ad-wide ad-funnel"><div class="panel-h"><h2>Corong ke Pro</h2>${seg}</div>
+    <ol class="af">${rows}</ol>
+    <p class="ad-note">Dikira ikut akaun ${F.days ? `yang daftar dalam ${F.days} hari lepas` : 'sejak mula'}. Pelawat tanpa akaun tak masuk (tengok Cloudflare Web Analytics). "Jumpa ciri Pro" dan "Buka page Pro" direkod sejak Dis 2026, jadi akaun lama mungkin kurang dikira.</p></section>`;
 }
 
 // ───────── Pro ─────────
@@ -265,6 +309,7 @@ function dashView() {
       ${R.list ? tile('Akaun Pro', R.list.pro_count, R.list.pending ? `${n(R.list.pending)} resit menunggu` : `kutipan ${rm(R.list.revenue)}`) : ''}
     </div>
     <div class="ad-grid">
+      ${funnelView()}
       <section class="panel"><div class="panel-h"><h2>Pemain aktif setiap hari</h2><small>30 hari</small></div>${bars(rows, 'a', 'pemain aktif')}</section>
       <section class="panel"><div class="panel-h"><h2>Akaun baru</h2><small>30 hari</small></div>${bars(rows, 'p', 'akaun baru')}</section>
       <section class="panel"><div class="panel-h"><h2>Apa yang pemain buat</h2><small>7 hari</small></div>
@@ -309,6 +354,7 @@ export default {
   actions: {
     adtab: (el) => { A.tab = el.dataset.t; if (A.tab === 'pro' && !R.list) loadPro(); render(); },
     adproload: () => loadPro(),
+    adfdays: (el) => { F.days = +el.dataset.d; loadFunnel(); },
     adok: (el) => proDo('admin_pro_decide', { req: el.dataset.id, ok: true, why: '' }, 'Diluluskan. Akaun tu dah Pro.'),
     adrej: (el) => { R.ask = el.dataset.id; render(); },
     adrejno: () => { R.ask = ''; render(); },

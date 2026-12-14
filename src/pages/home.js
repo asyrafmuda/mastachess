@@ -11,7 +11,7 @@ import { isCourse, courseLevel, courseStars } from '../core/course.js';
 import { playerName, initial } from '../core/profile.js';
 import logoKnight from '../assets/logo-knight.png';
 import { acctSlot } from '../core/acct.js';
-import { session, communityLink } from '../core/cloud.js';
+import { session, communityLink, activeLink, listKids, kidsCache, playAs, showPhone } from '../core/cloud.js';
 import { phaseFor } from './lesson.js';
 import { opMode, started, FOCUS_PICK, FOCUS_AT } from '../core/level.js';
 import { isPro, PRICE, PERKS, puzLeft, FREE, catLocked, lockTag } from '../core/pro.js';
@@ -86,6 +86,36 @@ function saveScreen() {
     <p class="onb-alt">Dah ada akaun? <a href="#masuk">Log masuk</a></p>
   </section>`;
 }
+// ───────── Siapa main? ─────────
+// Dah log masuk tapi browser ni belum tahu pemain mana (contoh lepas log masuk, akaun ada ramai pemain).
+// Macam Netflix: pilih pemain dulu, baru masuk Utama. Progress pemain diambil dari cloud.
+const WHO = { loading: false, err: '', busy: '' };
+function whoScreen() {
+  const ses = session(), kids = kidsCache();
+  if (kids == null && !WHO.loading && !WHO.err) {
+    WHO.loading = true;
+    listKids().catch((e) => { WHO.err = e.message; }).finally(() => { WHO.loading = false; render(); });
+  }
+  const local = (store.pz && store.pz.n) || Object.keys(store.prog || {}).length || (store.games || []).length;
+  const list = WHO.err
+    ? `<p class="auth-alert bad">${esc(WHO.err)} <button class="btn small" data-act="whoretry">Cuba lagi</button></p>`
+    : kids == null ? '<p class="muted">Tengah ambil senarai pemain…</p>'
+      : `<div class="who-grid">${kids.map((k) => {
+        const s = k.summary || {}, nm = s.name || k.username, z = s.pz || {};
+        return `<button class="who-card" data-act="whopick" data-id="${k.id}" ${WHO.busy ? 'disabled' : ''}>
+          <span class="avatar">${esc((nm[0] || '?').toUpperCase())}</span><b>${esc(nm)}</b><small>@${esc(k.username)}${z.r ? ` · rating ${z.r}` : ''}</small>
+          ${WHO.busy === k.id ? '<em>Tengah buka…</em>' : ''}</button>`;
+      }).join('')}
+        <a class="who-card add" href="#akaun"><span class="avatar">${icon('plus')}</span><b>Tambah pemain</b><small>Kau sendiri atau anak</small></a></div>`;
+  return `<section class="page home who-page">
+    <div class="wl-brand"><img src="${logoKnight}" alt=""><span class="brand-word"><b>Masta</b><b>Chess</b></span></div>
+    <h1>Siapa main?</h1>
+    <p class="wl-sub">Akaun ${esc(ses.name || showPhone(ses.phone))}. Pilih pemain, progress dia diambil dari cloud.</p>
+    ${list}
+    ${local && kids && kids.length ? `<p class="hint who-local">Ada progress dalam browser ni yang belum masuk akaun. Nak simpan? <a href="#akaun">Tambah dia sebagai pemain dalam Akaun</a>.</p>` : ''}
+  </section>`;
+}
+
 // Tetamu (belum log masuk) yang dah ada progress: ajak simpan dalam akaun. Boleh sorok 7 hari.
 function saveCard() {
   if (session()) return '';
@@ -176,9 +206,17 @@ export default {
     onbgo: () => { ONB = 1; render(); window.scrollTo(0, 0); setTimeout(() => { const i = document.getElementById('nm'); if (i && !i.value) i.focus(); }, 50); },
     onbback: () => { ONB = 0; render(); },
     onbskip: () => { store.onb = 'done'; save(); render(); window.scrollTo(0, 0); },
+    whoretry: () => { WHO.err = ''; render(); },
+    whopick: async (t) => {
+      const k = (kidsCache() || []).find((x) => x.id === t.dataset.id);
+      if (!k || WHO.busy) return;
+      WHO.busy = k.id; render();
+      try { await playAs(k); } catch (e) { WHO.err = e.message; WHO.busy = ''; render(); }
+    },
     savehide: () => { const d = new Date(); d.setDate(d.getDate() + 7); store.saveHide = d.toLocaleDateString('sv'); save(); render(); },
   },
   render() {
+    if (session() && !activeLink()) return whoScreen();
     if (!store.start) return welcome();
     if (store.onb === 'save' && !session()) return saveScreen();
     const nx = nextStep();

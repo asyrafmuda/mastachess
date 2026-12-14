@@ -5,7 +5,7 @@ import { store, save } from '../core/store.js';
 import { render, navigate } from '../core/app.js';
 import { icon } from '../core/ui.js';
 import { session, publicSettings, refreshCommunity } from '../core/cloud.js';
-import { isPro, proState, refreshPro, sendReceipt, qrUrl, PRICE, PERKS, FREE, proTag } from '../core/pro.js';
+import { isPro, proState, refreshPro, sendReceipt, qrUrl, PRICE, PERKS, FREE, proTag, markFunnel } from '../core/pro.js';
 import { botByLv } from '../core/bots.js';
 import { CONTACT } from './auth.js';
 
@@ -139,6 +139,7 @@ export default {
   match: (h) => (h === 'pro' ? '' : null),
   enter() {
     P.err = ''; P.msg = '';
+    markFunnel('pro');
     // QR dan nota bayaran terbaru setiap kali page ni dibuka (cache biasa 6 jam terlalu lama untuk page bayar).
     refreshCommunity(true).then(() => render()).catch(() => {});
     if (session()) refreshPro(true).then(() => render()).catch(() => {});
@@ -202,7 +203,7 @@ const TAB = [[/^(l|op|opz)-/, 'opening'], [/^e-/, 'end'], [/^juara/, 'juara'], [
 export const lockPage = {
   id: 'prolock', tab: 'pro', board: false, lock: null,
   match: () => null,
-  enter() { const h = (this.lock && this.lock.hash) || ''; this.tab = (TAB.find(([re]) => re.test(h)) || [, 'pro'])[1]; },
+  enter() { const h = (this.lock && this.lock.hash) || ''; this.tab = (TAB.find(([re]) => re.test(h)) || [, 'pro'])[1]; markFunnel('lock'); },
   render() {
     const L = this.lock || { what: 'Ciri ni', why: '' };
     const fb = botByLv(FREE.bot);

@@ -95,7 +95,9 @@ function syncBar() {
   if (!st.linked) {
     return p && p.kid
       ? '<div class="ak-sync warn">Pemain dalam device ni milik akaun lain. Pilih pemain di bawah untuk main.</div>'
-      : `<div class="ak-sync warn">${icon('cloud')}<span>Pemain yang tengah main dalam device ni (<b>${esc(store.name || 'tanpa nama')}</b>) belum disimpan ke cloud. Tambah dia sebagai pemain di bawah, atau pilih pemain yang dah ada.</span></div>`;
+      : work(store) > 0
+        ? `<div class="ak-sync warn">${icon('cloud')}<span>Ada progress dalam browser ni${store.name ? ` (<b>${esc(store.name)}</b>)` : ''} yang belum masuk akaun. Tambah sebagai pemain baru di bawah (tanda "Guna progress dalam device ni"), atau pilih pemain yang dah ada.</span></div>`
+        : `<div class="ak-sync">${icon('f-play')}<span>Pilih siapa yang main dalam device ni: tekan <b>Main sebagai</b> pada pemain di bawah.</span></div>`;
   }
   const txt = st.state === 'sending' ? 'Tengah simpan ke cloud…'
     : st.state === 'offline' ? 'Takde internet. Progress disimpan dalam device dulu, dihantar bila ada line.'

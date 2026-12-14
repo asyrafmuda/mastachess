@@ -8,7 +8,7 @@ import { B } from './core/board.js';
 import { S, register, route, render, navigate, setGate } from './core/app.js';
 import { loadVoices } from './core/voice.js';
 import { icon } from './core/ui.js';
-import { eloNow } from './core/profile.js';
+import { eloNow, playerName } from './core/profile.js';
 import logoKnight from './assets/logo-knight.png';
 import home from './pages/home.js';
 import openings, { openCat } from './pages/openings.js';
@@ -24,7 +24,7 @@ import { masuk, daftar, privasi } from './pages/auth.js';
 import admin from './pages/admin.js';
 import pro, { lockPage } from './pages/pro.js';
 import { lockFor, proStart, isPro } from './core/pro.js';
-import { cloudStart, syncState, flush, checkRemote, session } from './core/cloud.js';
+import { cloudStart, syncState, flush, checkRemote, session, activeLink } from './core/cloud.js';
 import { acctSlot, refreshSlots, ACCT_ACTIONS } from './core/acct.js';
 import analysis from './pages/analysis.js';
 import games from './pages/games.js';
@@ -69,11 +69,19 @@ $('#nav').innerHTML = `<a class="brand" href="#utama" aria-label="Masta Chess, k
   <div class="nav-links">${NAV.map((n) => `<a href="#${n.href}" data-tab="${n.tab}" class="${n.mobile === false ? 'desk-only' : ''}${n.pro ? ' nav-pro' : ''}">${icon(n.ic)}<span>${n.name}</span></a>`).join('')}</div>
   <div class="nav-foot" id="nav-foot"></div>`;
 // Bahagian bawah sidebar: Elo (atau rating puzzle) dan kata semangat.
+// Kad kecil kat sidebar: pemain yang tengah main dan rating dia. Dah log masuk tapi belum pilih pemain: "Siapa main?".
+// Rating puzzle = rating dari puzzle dalam Masta (mula 1000), bukan Elo chess.com. Kalau pemain catat Elo sendiri, Elo yang keluar.
 function navFoot() {
-  const e = eloNow();
+  const deco = '<span class="nav-deco cg-wrap" aria-hidden="true"><piece class="king white"></piece><piece class="pawn white"></piece></span>';
+  if (session() && !activeLink()) {
+    $('#nav-foot').innerHTML = `${deco}<a class="elo-card who" href="#utama"><span>${icon('f-family')}Belum pilih pemain</span><b>Siapa main?</b></a>${acctSlot('side')}`;
+    return;
+  }
+  const e = eloNow(), nm = playerName();
   const tr = e.trend > 0 ? icon('up', 'up') : e.trend < 0 ? icon('down', 'down') : '';
-  $('#nav-foot').innerHTML = `<span class="nav-deco cg-wrap" aria-hidden="true"><piece class="king white"></piece><piece class="pawn white"></piece></span>
-    <a class="elo-card" href="#profil" title="Catat Elo kau dalam Tetapan"><span>${icon('f-chart')}${e.label}</span><b>${e.v}${tr}</b></a>
+  const tip = e.label === 'Elo kau' ? 'Elo yang kau catat dalam Tetapan' : 'Rating dari puzzle dalam Masta Chess (mula 1000), bukan Elo chess.com. Catat Elo sebenar kau dalam Tetapan.';
+  $('#nav-foot').innerHTML = `${deco}
+    <a class="elo-card" href="#profil" title="${tip}"><span>${icon('f-chart')}${nm ? `${esc(nm)} · ${e.label.toLowerCase()}` : e.label}</span><b>${e.v}${tr}</b></a>
     ${acctSlot('side')}`;
 }
 window.addEventListener('masta:profile', navFoot);
@@ -87,7 +95,7 @@ window.addEventListener('masta:pro', () => {
   if (S.page === lockPage ? !lockFor(h) : !!lockFor(h)) route(true); else render();
 });
 // Status akaun atau cloud berubah: kemas kini butang akaun, dan page Akaun kalau tengah buka.
-window.addEventListener('masta:cloud', () => { refreshSlots(); if (S.page && (S.page.id === 'akaun' || S.page.id === 'utama')) render(); });
+window.addEventListener('masta:cloud', () => { refreshSlots(); navFoot(); if (S.page && (S.page.id === 'akaun' || S.page.id === 'utama')) render(); });
 
 // Butang harian: Utama → latihan yang sesuai.
 function go(k) {

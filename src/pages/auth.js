@@ -179,7 +179,7 @@ export const privasi = {
           <li>No phone pemilik akaun, untuk log masuk.</li>
           <li>Nama pemilik akaun, kalau diisi.</li>
           <li>Nama dan username setiap pemain. Nama samaran pun boleh.</li>
-          <li>Progress latihan: rating dan rekod puzzle, line opening, endgame, game lawan bot, dan hari aktif.</li>
+          <li>Progress latihan: rating dan rekod puzzle, line opening, endgame, game lawan bot, dan hari aktif. Juga tarikh pertama kali kau jumpa ciri Pro atau buka page Pro, supaya kami tahu bahagian mana yang perlu dibaiki.</li>
           <li>Kalau kau beli Masta Pro: gambar resit atau screenshot bayaran yang kau upload, nota yang kau tulis (contoh nama pembayar), dan status Pro akaun.</li>
         </ul>
         <p>Kami tak simpan lokasi, kenalan, no kad atau maklumat log masuk bank. Resit cuma dilihat oleh pemilik Masta Chess untuk sahkan bayaran. Kami tak hantar SMS dan tak call.</p>

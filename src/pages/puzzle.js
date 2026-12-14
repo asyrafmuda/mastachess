@@ -17,7 +17,7 @@ import { sfx } from '../core/sfx.js';
 import { S, T, newTick, render, navigate } from '../core/app.js';
 import { icon, movesGrid, say, starRow } from '../core/ui.js';
 import { judgeMove, gradeHtml, whyText, engineOn } from '../core/coach.js';
-import { isPro, puzLeft, FREE, lockTag, PRICE } from '../core/pro.js';
+import { isPro, puzLeft, FREE, lockTag, PRICE, markFunnel } from '../core/pro.js';
 
 let Z = null;
 let theme = '';
@@ -37,7 +37,7 @@ function pickPuzzle() {
 }
 // Mod Rating: puzzle seterusnya, kecuali had puzzle percuma hari ni dah habis (Pro takde had).
 function nextRating() {
-  if (puzLeft() <= 0) { Z = null; M.limit = true; return; }
+  if (puzLeft() <= 0) { Z = null; M.limit = true; markFunnel('lock'); return; }
   M.limit = false;
   startPuzzle(pickPuzzle());
 }
