@@ -3,7 +3,7 @@ export default {
   cat: { id: 'rep-caro', name: 'Repertoire: Caro-Kann (Hitam)', short: 'Caro-Kann', hero: 'b', show: 2,
     // Level 1 Kenal, 2 Line utama, 3 Lawan buat lain. Level 4 (plan + puzzle) dan 5 (ujian) dibina dari data ni.
     levels: [["ck-kenal"], ["ck-adv-swap", "ck-classical-faceoff", "ck-exch1"], ["ck-exch2", "ck-adv-pca1", "ck-adv-pca2", "ck-classical-grab", "ck-classical-h4", "ck-twoknights", "ck-panov", "ck-fantasy", "ck-kia"]],
-    plan: ["Struktur pawn kau kukuh. Jangan buka posisi awal. Develop semua piece dan castle dulu.", "Dalam Advance, serang d4 dengan ...c5, ...Nc6, ...Qb6 dan ...Nf5. Pawn d4 ialah pangkal rantai lawan.", "Tukar piece membantu kau. Endgame Caro-Kann selalunya lebih baik untuk Hitam sebab struktur pawn sihat."],
+    plan: ["Struktur pawn kau kukuh. Jangan buka posisi awal. Develop semua piece dan castle dulu.", "Dalam Advance, serang d4 dengan ...c5, ...Nc6, ...Qb6 dan ...Nf5. Pawn d4 ialah pangkal pawn chain lawan.", "Tukar piece membantu kau. Endgame Caro-Kann selalunya lebih baik untuk Hitam sebab struktur pawn sihat."],
     info: {
       moves: "1.e4 c6 2.d4 d5",
       vs: "1.e4",
@@ -27,7 +27,7 @@ export default {
   {
     id: 'ck-exch1', cat: 'rep-caro', hero: 'b', name: 'Exchange #1: Nc3', opening: 'Caro-Kann, Exchange', win: 'setup',
     idea: 'Bila lawan tukar pawn d5, keluarkan bishop c8 dulu (...Bg4), baru ...e6 dan castle.',
-    pgn: `1. e4 c6 2. d4 d5 3. exd5 {Exchange Variation. Lawan tukar terus.} cxd5 {Makan balik dengan pawn c. Pawn d5 kau duduk kat tengah dan c-file terbuka untuk rook kau nanti.} 4. Nc3 {Tekan d5.} Nf6 {Jaga d5 sambil develop.} 5. Nf3 Bg4 {Pin knight f3 ke queen. Bishop c8 keluar sebelum ...e6 kurung dia. Ini idea utama Caro-Kann.} 6. Be2 e6 {Baru ...e6, lepas bishop dah keluar. Jalan untuk bishop f8 terbuka.} 7. O-O Be7 {Lepas ni castle. Setup siap: d5 kukuh, semua piece ada tempat.}`,
+    pgn: `1. e4 c6 2. d4 d5 3. exd5 {Exchange Variation. Lawan tukar terus.} cxd5 {Makan balik dengan pawn c. Pawn d5 kau duduk kat tengah dan c-open file untuk rook kau nanti.} 4. Nc3 {Tekan d5.} Nf6 {Jaga d5 sambil develop.} 5. Nf3 Bg4 {Pin knight f3 ke queen. Bishop c8 keluar sebelum ...e6 kurung dia. Ini idea utama Caro-Kann.} 6. Be2 e6 {Baru ...e6, lepas bishop dah keluar. Jalan untuk bishop f8 terbuka.} 7. O-O Be7 {Lepas ni castle. Setup siap: d5 kukuh, semua piece ada tempat.}`,
     note: 'Lepas ...Be7, castle, ...Nc6 dan ...Rc8. C-file yang terbuka tu milik kau.',
   },
   {
@@ -38,18 +38,18 @@ export default {
   },
   {
     id: 'ck-adv-swap', cat: 'rep-caro', hero: 'b', name: 'Advance: tukar bishop', opening: 'Caro-Kann, Advance', win: 'setup',
-    idea: 'Lawan main e5, bishop keluar ke f5. Kalau dia offer tukar dengan Bd3, tukar. Lepas tu serang rantai pawn dengan ...c5.',
-    pgn: `1. e4 c6 2. d4 d5 3. e5 {Advance. Lawan tolak pawn dan ambil ruang.} Bf5 {Bishop keluar dulu, sebelum ...e6 kurung dia.} 4. Bd3 {Offer tukar bishop.} Bxd3 {Tukar. Lepas ...e6 semua pawn kau atas petak putih, jadi bishop putih kau yang paling susah nak main. Tukar dia = untung.} 5. Qxd3 e6 6. Nf3 Nd7 {Knight d7 sokong ...c5 dan tekan e5.} 7. O-O c5 {Pukul rantai pawn dari bawah. Plan utama dalam Advance: serang d4.} 8. c3 Ne7 {Petak f6 ditutup pawn e5, jadi knight pusing ke c6 ikut e7.} 9. Be3 Nc6 {d4 sekarang diserang knight c6 dan pawn c5.}`,
+    idea: 'Lawan main e5, bishop keluar ke f5. Kalau dia offer tukar dengan Bd3, tukar. Lepas tu serang pawn chain dengan ...c5.',
+    pgn: `1. e4 c6 2. d4 d5 3. e5 {Advance. Lawan tolak pawn dan ambil ruang.} Bf5 {Bishop keluar dulu, sebelum ...e6 kurung dia.} 4. Bd3 {Offer tukar bishop.} Bxd3 {Tukar. Lepas ...e6 semua pawn kau atas petak putih, jadi bishop putih kau yang paling susah nak main. Tukar dia = untung.} 5. Qxd3 e6 6. Nf3 Nd7 {Knight d7 sokong ...c5 dan tekan e5.} 7. O-O c5 {Pukul pawn chain dari bawah. Plan utama dalam Advance: serang d4.} 8. c3 Ne7 {Petak f6 ditutup pawn e5, jadi knight pusing ke c6 ikut e7.} 9. Be3 Nc6 {d4 sekarang diserang knight c6 dan pawn c5.}`,
     note: 'Seterusnya ...Qb6 tambah tekanan kat d4 dan b2, lepas tu ...Be7 dan castle.',
   },
   {
-    id: 'ck-adv-pca1', cat: 'rep-caro', hero: 'b', name: 'Advance: pukul rantai #1 (dxc5)', opening: 'Caro-Kann, Advance', win: 'setup',
+    id: 'ck-adv-pca1', cat: 'rep-caro', hero: 'b', name: 'Advance: pukul pawn chain #1 (dxc5)', opening: 'Caro-Kann, Advance', win: 'setup',
     idea: 'Lepas ...e6, serang d4 dengan ...c5. Kalau dia makan dxc5, jangan panik. Pawn tu kau ambil balik nanti dengan ...Bxc5.',
-    pgn: `1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 {Setup tenang: Nf3, Be2, castle.} e6 {Bishop dah keluar, baru ...e6.} 5. Be2 c5 {Serang pangkal rantai pawn, d4.} 6. O-O Ne7 {Knight ke c6 ikut e7, sebab f6 ditutup pawn e5.} 7. dxc5 {Lawan makan c5.} Nec6 {Serang e5 dulu. Tak perlu rush makan balik c5.} 8. Be3 {Jaga pawn c5.} Nd7 {Tekan e5 dan c5 sekali gus. Lepas ni ...Bxc5.}`,
+    pgn: `1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 {Setup tenang: Nf3, Be2, castle.} e6 {Bishop dah keluar, baru ...e6.} 5. Be2 c5 {Serang pangkal pawn chain, d4.} 6. O-O Ne7 {Knight ke c6 ikut e7, sebab f6 ditutup pawn e5.} 7. dxc5 {Lawan makan c5.} Nec6 {Serang e5 dulu. Tak perlu rush makan balik c5.} 8. Be3 {Jaga pawn c5.} Nd7 {Tekan e5 dan c5 sekali gus. Lepas ni ...Bxc5.}`,
     note: 'Pawn c5 tu susah dia nak jaga lama. Ambil balik dengan ...Bxc5, lepas tu castle. Posisi seimbang dan piece kau aktif.',
   },
   {
-    id: 'ck-adv-pca2', cat: 'rep-caro', hero: 'b', name: 'Advance: pukul rantai #2 (c3)', opening: 'Caro-Kann, Advance', win: 'setup',
+    id: 'ck-adv-pca2', cat: 'rep-caro', hero: 'b', name: 'Advance: pukul pawn chain #2 (c3)', opening: 'Caro-Kann, Advance', win: 'setup',
     idea: 'Sama macam #1, tapi kali ni dia kukuhkan d4 dengan c3. Tekan d4 dengan knight, pawn c5 dan nanti queen.',
     pgn: `1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. O-O Ne7 7. c3 {Kali ni dia jaga d4 dengan pawn.} Nec6 {Tambah tekanan pada d4.} 8. Be3 {Jaga d4 lagi.} Nd7 {Knight d7 tekan e5. Lepas ni ...Be7 dan castle.}`,
     note: 'Move biasa seterusnya: ...Be7 dan castle, atau ...Qb6 serang b2 dan d4. Kalau dia makan dxc5, ambil balik dengan ...Bxc5.',
@@ -63,7 +63,7 @@ export default {
   {
     id: 'ck-classical-faceoff', cat: 'rep-caro', hero: 'b', name: 'Classical: bishop berdepan', opening: 'Caro-Kann, Classical', win: 'setup',
     idea: 'Bishop f5 kena kejar, undur ke g6. Kalau dia tukar dengan Bd3, makan balik dengan pawn h. H-file jadi laluan rook kau.',
-    pgn: `1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 {Main line Classical. Bishop keluar serang knight e4.} 5. Ng3 {Knight undur sambil serang bishop.} Bg6 {Undur ke g6. Masih atas diagonal yang sama.} 6. Nf3 Nd7 {Kawal e5. Halang Ne5 kacau bishop g6.} 7. Bd3 {Dia nak tukar bishop.} e6 {Biar dia tukar.} 8. Bxg6 hxg6 {Makan dengan pawn h. Struktur okay, dan h-file separuh terbuka untuk rook h8.}`,
+    pgn: `1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 {Main line Classical. Bishop keluar serang knight e4.} 5. Ng3 {Knight undur sambil serang bishop.} Bg6 {Undur ke g6. Masih atas diagonal yang sama.} 6. Nf3 Nd7 {Kawal e5. Halang Ne5 kacau bishop g6.} 7. Bd3 {Dia nak tukar bishop.} e6 {Biar dia tukar.} 8. Bxg6 hxg6 {Makan dengan pawn h. Struktur okay, dan h-file semi-open untuk rook h8.}`,
     note: 'Lepas ni ...Ngf6, ...Be7 atau ...Bd6, ...Qc7, lepas tu castle.',
   },
   {
@@ -82,7 +82,7 @@ export default {
     id: 'ck-panov', cat: 'rep-caro', hero: 'b', name: "Panov Attack (4.c4)", opening: "Caro-Kann, Panov", win: 'setup',
     idea: "Lawan serang d5 dengan c4. Jaga dengan ...Nf6 dan ...e6. Lepas tukar, pawn d4 lawan jadi terpencil, dan itu sasaran kau.",
     pgn: `1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 {Panov Attack: lawan serang pawn d5 dengan pawn c4.} Nf6 {Jaga d5 sambil develop.} 5. Nc3 {Tambah tekanan pada d5.} e6 {Sokong d5 lagi. Simple dan selamat.} 6. Nf3 Be7 7. cxd5 {Lawan tukar.} Nxd5 {Knight duduk kuat di d5. Pawn d4 lawan sekarang terpencil: takde pawn kawan di c atau e.} 8. Bd3 {Lawan tuju kingside kau.} Nc6 {Tekan pawn d4.} 9. O-O O-O {Castle. Plan: ...Bf6, ...Nb4 atau ...Qd6, semua tekan pawn d4.}`,
-    note: "Pawn terpencil lawan kuat dalam middlegame tapi lemah dalam endgame. Tukar piece, tekan d4, dan masuk endgame dengan tenang.",
+    note: "Isolated pawn lawan kuat dalam middlegame tapi lemah dalam endgame. Tukar piece, tekan d4, dan masuk endgame dengan tenang.",
   },
   {
     id: 'ck-fantasy', cat: 'rep-caro', hero: 'b', name: "Fantasy (3.f3)", opening: "Caro-Kann, Fantasy", win: 'setup',

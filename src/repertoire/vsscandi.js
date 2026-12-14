@@ -21,7 +21,7 @@ export default {
   {
     id: 'xs-kenal', cat: 'rep-xscan', hero: 'w', name: 'Kenal: lawan 3...Qa5', opening: 'Scandinavian, Qa5', win: 'setup',
     idea: 'Kejar queen dengan Nc3. Lepas ...Qa5, main d4, Nf3, Bc4 dan Bd2 (ancam Nd5), Qe2 dan castle queenside.',
-    pgn: `1. e4 d5 {Scandinavian.} 2. exd5 Qxd5 3. Nc3 {Kejar queen dengan tempo.} Qa5 {Tempat paling biasa: queen jauh dari tengah.} 4. d4 Nf6 5. Nf3 c6 {Bagi queen jalan undur ke c7 atau d8.} 6. Bc4 Bf5 7. Bd2 {Sedia Nd5: bila knight bergerak, bishop d2 serang queen a5.} e6 8. Qe2 {Sedia castle queenside dan d5.} Bb4 9. O-O-O {Raja selamat. Rook terus di fail d.}`,
+    pgn: `1. e4 d5 {Scandinavian.} 2. exd5 Qxd5 3. Nc3 {Kejar queen dengan tempo.} Qa5 {Tempat paling biasa: queen jauh dari tengah.} 4. d4 Nf6 5. Nf3 c6 {Bagi queen jalan undur ke c7 atau d8.} 6. Bc4 Bf5 7. Bd2 {Sedia Nd5: bila knight bergerak, bishop d2 serang queen a5.} e6 8. Qe2 {Sedia castle queenside dan d5.} Bb4 9. O-O-O {King selamat. Rook terus di file d.}`,
     note: 'Engine bagi Putih sedikit kelebihan. Plan: a3 halau bishop b4, Ne5, dan g4 kejar bishop f5.',
   },
   {
@@ -33,13 +33,13 @@ export default {
   {
     id: 'xs-qd6', cat: 'rep-xscan', hero: 'w', name: 'Dia main 3...Qd6', opening: 'Scandinavian, Qd6', win: 'setup',
     idea: 'Lawan ...Qd6, main d4, Nf3, g3 dan Bg2. Bishop g2 tekan diagonal panjang ke b7.',
-    pgn: `1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd6 {Queen ke d6: popular sekarang.} 4. d4 Nf6 5. Nf3 a6 {Halang Nb5 dan Bb5.} 6. g3 {Bishop ke g2 tekan diagonal panjang.} Bg4 7. Bg2 Nc6 8. O-O O-O-O {Dia castle queenside.} 9. Be3 {Develop. Raja dia di queenside jadi sasaran nanti.}`,
-    note: 'Engine kata seimbang. Plan: Qd2 atau Qe2, Rad1, lepas tu tolak pawn b ke b4-b5 untuk serang raja c8.',
+    pgn: `1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd6 {Queen ke d6: popular sekarang.} 4. d4 Nf6 5. Nf3 a6 {Halang Nb5 dan Bb5.} 6. g3 {Bishop ke g2 tekan diagonal panjang.} Bg4 7. Bg2 Nc6 8. O-O O-O-O {Dia castle queenside.} 9. Be3 {Develop. King dia di queenside jadi sasaran nanti.}`,
+    note: 'Engine kata seimbang. Plan: Qd2 atau Qe2, Rad1, lepas tu tolak pawn b ke b4-b5 untuk serang king c8.',
   },
   {
     id: 'xs-qd8', cat: 'rep-xscan', hero: 'w', name: 'Dia undur 3...Qd8', opening: 'Scandinavian, Qd8', win: 'setup',
-    idea: 'Lawan ...Qd8, ambil tengah dengan d4 dan Nf3. Lawan ...Bg4, main h3 dan ambil pasangan bishop.',
-    pgn: `1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd8 {Undur penuh. Selamat tapi lambat.} 4. d4 Nf6 5. Nf3 Bg4 6. h3 Bxf3 7. Qxf3 {Kau dapat pasangan bishop.} c6 8. Be3 e6 9. Bd3 {Semua piece keluar. Castle seterusnya.}`,
+    idea: 'Lawan ...Qd8, ambil tengah dengan d4 dan Nf3. Lawan ...Bg4, main h3 dan ambil bishop pair.',
+    pgn: `1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd8 {Undur penuh. Selamat tapi lambat.} 4. d4 Nf6 5. Nf3 Bg4 6. h3 Bxf3 7. Qxf3 {Kau dapat bishop pair.} c6 8. Be3 e6 9. Bd3 {Semua piece keluar. Castle seterusnya.}`,
     note: 'Engine bagi Putih sedikit kelebihan. Plan: castle queenside, lepas tu g4-g5 serang kingside.',
   },
   {

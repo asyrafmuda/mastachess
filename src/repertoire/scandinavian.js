@@ -46,7 +46,7 @@ export default {
     id: 'scan-nf3', cat: 'rep-scan', hero: 'b', name: 'Dia main Nf3 dulu', opening: 'Scandinavian', win: 'setup',
     idea: 'Kalau dia tak kejar queen terus, pin knight dengan ...Bg4, ...Nc6 dan castle queenside.',
     pgn: `1. e4 d5 2. exd5 Qxd5 3. Nf3 {Tak kejar queen dengan Nc3 dulu.} Bg4 {Pin knight.} 4. Be2 Nc6 5. O-O O-O-O {Castle queenside! Rook terus atas d-file.} 6. Nc3 Qd7 {Undur. Queen dan rook sama-sama atas d-file.} 7. h3 Bxf3 8. Bxf3 e5 {Centre kau kuat. Engine kata seimbang, tapi posisi tajam.}`,
-    note: 'Plan: ...f5 atau ...h5 untuk serang kingside dia. Castle bertentangan = game tajam, siapa laju dia menang.',
+    note: 'Plan: ...f5 atau ...h5 untuk serang kingside dia. Opposite castling = game tajam, siapa laju dia menang.',
   },
   {
     id: 'scan-nc3', cat: 'rep-scan', hero: 'b', name: 'Dia elak dengan 2.Nc3', opening: 'Scandinavian', win: 'setup',

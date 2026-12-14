@@ -37,7 +37,7 @@ export const TAHAP = [
   { id: 'taktik', name: 'Mata taktik', desc: 'Puzzle pendek dari game sebenar. Latih mata nampak peluang.',
     steps: [
       pz('mateIn1', 10, 'Mate dalam 1', 'Cari checkmate terus.'),
-      pz('hangingPiece', 5, 'Piece percuma', 'Makan piece lawan yang takde penjaga.'),
+      pz('hangingPiece', 5, 'Hanging piece', 'Makan piece lawan yang takde penjaga.'),
       pz('fork', 10, 'Fork', 'Satu piece serang dua sasaran sekali gus.'),
       pz('mateIn2', 10, 'Mate dalam 2', 'Dua move ke checkmate.'),
       { id: 'scan', name: 'Semak bahaya', desc: 'Cari piece yang tergantung sebelum jalan. Dapat 8 dari 10, tiga kali.', total: 3, count: () => Math.min(3, (store.scan && store.scan.good) || 0), go: () => navigate('semak') },
@@ -54,7 +54,7 @@ export const TAHAP = [
   { id: 'strategi', name: 'Middlegame dan strategi', desc: 'Lepas opening: kawal tengah, letak piece kat petak terbaik, buat plan.',
     steps: ['ugutan', 'tengah', 'castleplan', 'teruk', 'outpost', 'failterbuka', 'rank7', 'backrank', 'bishop', 'terpencil', 'passed', 'tukar', 'planlondon', 'plancaro'].map(lesson) },
   { id: 'endgame', name: 'Endgame wajib', desc: 'Bila dah menang material, kena tahu cara checkmate dan menang dengan pawn.',
-    steps: [eg('krrk', 'Checkmate dengan dua rook.'), eg('kqk', 'Checkmate dengan queen.'), eg('stalemate-q', 'Menang, bukan stalemate.'), eg('krk', 'Checkmate dengan satu rook.'), eg('square', 'Kira petak: sempat tangkap pawn ke tak.'), eg('keysq', 'King di petak kunci, pawn jadi queen.'), eg('breakthrough', 'Korban pawn untuk dapat queen.')] },
+    steps: [eg('krrk', 'Checkmate dengan dua rook.'), eg('kqk', 'Checkmate dengan queen.'), eg('stalemate-q', 'Menang, bukan stalemate.'), eg('krk', 'Checkmate dengan satu rook.'), eg('square', 'Kira petak: sempat tangkap pawn ke tak.'), eg('keysq', 'King di key square, pawn jadi queen.'), eg('breakthrough', 'Sacrifice pawn untuk dapat queen.')] },
   { id: 'repertoire', name: 'Repertoire sendiri', desc: 'Pilih opening kau dan hafal line dia.',
     steps: [
       rep('rep-putih', WHITE, 4, 'Satu opening Putih', 'Hafal 4 line dari satu opening Putih.', 'opening'),
@@ -70,9 +70,9 @@ export const TAHAP = [
       eg('kpk-draw', 'Tahan seri bila kurang satu pawn.'),
       { id: 'juara', name: 'Belajar dari juara', desc: 'Tengok dan teka move dalam 3 game juara dunia.', total: 3, count: () => Math.min(3, Object.keys(store.juara || {}).length), go: () => navigate('juara') },
       { id: 'kira', name: 'Kira dalam kepala', desc: 'Dapat 6 dari 10 di Level 2: kira 2 move tanpa papan bergerak.', total: 1, count: () => (((store.calc && store.calc.best[2]) || 0) >= 6 ? 1 : 0), go: () => navigate('kira') },
-      eg('outside', 'Guna pawn luar sebagai umpan.'),
-      eg('rookpawn', 'Pawn tepi: lari ke bucu, seri.'),
-      eg('lucena', 'Rook endgame paling penting: bina jambatan.'),
+      eg('outside', 'Guna outside passed pawn sebagai umpan.'),
+      eg('rookpawn', 'Rook pawn: lari ke bucu, seri.'),
+      eg('lucena', 'Rook endgame paling penting: bina bridge.'),
       eg('philidor', 'Tahan seri bila kurang satu pawn dalam rook endgame.'),
     ] },
 ];

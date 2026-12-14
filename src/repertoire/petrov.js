@@ -28,7 +28,7 @@ export default {
   {
     id: 'pet-nc3', cat: 'rep-pet', hero: 'b', name: 'Dia main 5.Nc3', opening: 'Petrov, Nimzowitsch', win: 'setup',
     idea: 'Lawan 5.Nc3, tukar knight. Putih selalu castle queenside, jadi develop cepat: ...Be7, ...Nc6, ...Be6 dan ...Qd7.',
-    pgn: `1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. Nc3 {Paksa tukar knight.} Nxc3 6. dxc3 {Pawn berganda, tapi bishop c1 dan queen dia terbuka.} Be7 7. Be3 Nc6 8. Qd2 Be6 9. O-O-O Qd7 {Develop semua. Castle ke sisi yang selamat lepas ni.}`,
+    pgn: `1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. Nc3 {Paksa tukar knight.} Nxc3 6. dxc3 {Doubled pawn, tapi bishop c1 dan queen dia terbuka.} Be7 7. Be3 Nc6 8. Qd2 Be6 9. O-O-O Qd7 {Develop semua. Castle ke sisi yang selamat lepas ni.}`,
     note: 'Engine bagi Putih sedikit kelebihan. Plan: castle, biasanya queenside juga. Jaga f7 dan h7 dari Ng5.',
   },
   {
@@ -40,20 +40,20 @@ export default {
   {
     id: 'pet-qe2', cat: 'rep-pet', hero: 'b', name: 'Dia main 5.Qe2', opening: 'Petrov, Classical', win: 'setup',
     idea: 'Lawan 5.Qe2 (pin knight e4), block dengan ...Qe7. Lepas ...Nf6, tukar queen. Posisi tanpa queen selamat untuk kau.',
-    pgn: `1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. Qe2 {Pin knight e4 ke raja.} Qe7 {Block fail e dengan queen.} 6. d3 Nf6 7. Bg5 Qxe2+ {Tukar queen.} 8. Bxe2 Be7 {Tanpa queen, posisi kau selamat.}`,
+    pgn: `1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. Qe2 {Pin knight e4 ke king.} Qe7 {Block file e dengan queen.} 6. d3 Nf6 7. Bg5 Qxe2+ {Tukar queen.} 8. Bxe2 Be7 {Tanpa queen, posisi kau selamat.}`,
     note: 'Engine kata seimbang. Plan: ...Nbd7 atau ...c6, castle, dan ...h6 tanya bishop g5.',
   },
   {
     id: 'pet-nc3b', cat: 'rep-pet', hero: 'b', name: 'Dia main 3.Nc3', opening: 'Petrov, Three Knights', win: 'setup',
     idea: 'Lawan 3.Nc3, pin dengan ...Bb4. Kalau dia makan e5, castle dan ...Re8, lepas tu tukar bishop dan ambil e4.',
-    pgn: `1. e4 e5 2. Nf3 Nf6 3. Nc3 {Jemput Four Knights.} Bb4 {Serang knight c3 yang jaga e4. Tak peduli pawn e5.} 4. Nxe5 O-O 5. Be2 Re8 {Tekan fail e.} 6. Nd3 Bxc3 7. dxc3 Nxe4 {Pawn balik.}`,
-    note: 'Engine bagi Putih sedikit kelebihan sebab pasangan bishop. Plan: ...d5 dan ...Nc6, jaga knight e4.',
+    pgn: `1. e4 e5 2. Nf3 Nf6 3. Nc3 {Jemput Four Knights.} Bb4 {Serang knight c3 yang jaga e4. Tak peduli pawn e5.} 4. Nxe5 O-O 5. Be2 Re8 {Tekan file e.} 6. Nd3 Bxc3 7. dxc3 Nxe4 {Pawn balik.}`,
+    note: 'Engine bagi Putih sedikit kelebihan sebab bishop pair. Plan: ...d5 dan ...Nc6, jaga knight e4.',
   },
   {
     id: 'pet-bc4', cat: 'rep-pet', hero: 'b', name: 'Dia main 3.Bc4', opening: 'Petrov, Italian', win: 'setup',
     idea: 'Lawan 3.Bc4, ambil e4 terus. Lepas tukar knight, ...f6 jaga e5 dan ...Qe7 untuk develop.',
     pgn: `1. e4 e5 2. Nf3 Nf6 3. Bc4 {Tak tekan e5, tuju f7.} Nxe4 {Ambil e4 terus.} 4. Nc3 Nxc3 5. dxc3 f6 {Jaga e5 dan tutup petak g5 dari knight.} 6. O-O Qe7 {Queen keluar: jaga e5 dan sedia ...d6 dan ...Be6.}`,
-    note: 'Engine bagi Hitam sedikit kelebihan: kau pawn lebih. Plan: ...d6, ...Be6 tukar bishop c4, lepas tu ...Nc6 dan castle. Jaga raja dulu sebelum fikir menang.',
+    note: 'Engine bagi Hitam sedikit kelebihan: kau pawn lebih. Plan: ...d6, ...Be6 tukar bishop c4, lepas tu ...Nc6 dan castle. Jaga king dulu sebelum fikir menang.',
   },
   ],
 };

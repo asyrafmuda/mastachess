@@ -62,7 +62,7 @@ export async function refreshPro(force) {
   return busy;
 }
 
-// Hantar resit: upload fail ke receipts/<uid>/, lepas tu daftar permintaan.
+// Hantar resit: upload file ke receipts/<uid>/, lepas tu daftar permintaan.
 export async function sendReceipt(file, note) {
   const s = session();
   if (!s) throw new Error('Log masuk dulu.');
@@ -117,7 +117,7 @@ export function lockFor(h) {
   if ((m = /^pz-.+-(\d+)$/.exec(h)) && stageLocked(+m[1])) return { what: `Stage puzzle level ${m[1]}`, why: `Level ${FREE.stage + 1} hingga 10 untuk setiap tema puzzle.` };
   if ((m = /^kira-(\d+)$/.exec(h)) && kiraLocked(+m[1])) return { what: `Kira dalam kepala level ${m[1]}`, why: 'Semua 4 level latihan kira dan bayang tanpa papan bergerak.' };
   if (/^g-/.test(h)) return { what: 'Review game penuh', why: 'Masta analisis setiap move kau, ketepatan, silap besar dan kenapa.' };
-  if ((m = /^b-(.+)$/.exec(h)) && basicLocked(m[1])) return { what: 'Pelajaran middlegame dan strategi', why: 'Semua 14 pelajaran strategi: outpost, fail terbuka, passed pawn, plan London dan Caro-Kann.' };
+  if ((m = /^b-(.+)$/.exec(h)) && basicLocked(m[1])) return { what: 'Pelajaran middlegame dan strategi', why: 'Semua 14 pelajaran strategi: outpost, open file, passed pawn, plan London dan Caro-Kann.' };
   if (h === 'main' && botLocked(store.level)) { const b = botByLv(store.level); return { what: `Bot ${b.name} (${b.rating})`, why: 'Lawan semua 8 bot sampai Masta Bot 2400.', bot: true }; }
   return null;
 }

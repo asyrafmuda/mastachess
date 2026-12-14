@@ -23,7 +23,7 @@ export default {
   {
     id: 'qps-london', cat: 'rep-qps', hero: 'b', name: 'Lawan London: ...c5 dan ...Qb6', opening: 'London System', win: 'setup',
     idea: 'Lawan London, pukul dengan ...c5, ...Nc6 dan ...Qb6 tekan b2. Lepas ...c4, ...g6, ...Bg7 dan castle.',
-    pgn: `1. d4 d5 2. Bf4 {London System.} Nf6 3. e3 c5 {Pukul d4.} 4. c3 Nc6 5. Nd2 Qb6 {Tekan b2: bishop f4 dah tinggalkan dia.} 6. Qb3 c4 {Kejar queen.} 7. Qc2 g6 {Jangan ...Bf5? sebab queen c2 makan. Bishop ke g7.} 8. h3 Bg7 9. Ngf3 O-O {Raja selamat. Ruang di queenside milik kau.}`,
+    pgn: `1. d4 d5 2. Bf4 {London System.} Nf6 3. e3 c5 {Pukul d4.} 4. c3 Nc6 5. Nd2 Qb6 {Tekan b2: bishop f4 dah tinggalkan dia.} 6. Qb3 c4 {Kejar queen.} 7. Qc2 g6 {Jangan ...Bf5? sebab queen c2 makan. Bishop ke g7.} 8. h3 Bg7 9. Ngf3 O-O {King selamat. Ruang di queenside milik kau.}`,
     note: 'Engine kata seimbang. Plan: ...Bf5 bila boleh tukar bishop, ...b5 dan ...b4.',
   },
   {
@@ -41,8 +41,8 @@ export default {
   {
     id: 'qps-bdg', cat: 'rep-qps', hero: 'b', name: 'Lawan Blackmar-Diemer: ambil pawn', opening: 'Blackmar-Diemer Gambit', win: 'setup',
     idea: 'Lawan 2.e4, ambil dxe4. Lepas f3, ambil exf3 juga. Lepas tu ...Bf5 tukar bishop, ...c6, ...g6 dan ...Bg7.',
-    pgn: `1. d4 d5 2. e4 {Blackmar-Diemer: dia bagi pawn.} dxe4 3. Nc3 Nf6 4. f3 exf3 {Ambil. Kau pawn lebih.} 5. Nxf3 Bf5 {Bishop aktif, sedia tukar bishop d3.} 6. Bd3 Bxd3 7. Qxd3 c6 8. Bd2 g6 9. O-O-O Bg7 {Raja kau akan castle kingside. Kau pawn lebih.}`,
-    note: 'Engine bagi Hitam sedikit kelebihan. Plan: castle, ...Nbd7 dan ...e6. Jaga raja dulu, pawn lebih akan menang nanti. Tengok juga Halosar Trap dalam bahagian Trap.',
+    pgn: `1. d4 d5 2. e4 {Blackmar-Diemer: dia bagi pawn.} dxe4 3. Nc3 Nf6 4. f3 exf3 {Ambil. Kau pawn lebih.} 5. Nxf3 Bf5 {Bishop aktif, sedia tukar bishop d3.} 6. Bd3 Bxd3 7. Qxd3 c6 8. Bd2 g6 9. O-O-O Bg7 {King kau akan castle kingside. Kau pawn lebih.}`,
+    note: 'Engine bagi Hitam sedikit kelebihan. Plan: castle, ...Nbd7 dan ...e6. Jaga king dulu, pawn lebih akan menang nanti. Tengok juga Halosar Trap dalam bahagian Trap.',
   },
   {
     id: 'qps-veresov', cat: 'rep-qps', hero: 'b', name: 'Lawan Veresov: 3.Bg5', opening: 'Richter-Veresov Attack', win: 'setup',

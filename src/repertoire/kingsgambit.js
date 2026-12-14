@@ -10,8 +10,8 @@ export default {
       level: 2,
       theory: 2,
       pick: false,
-      idea: "Bagi pawn f untuk buka tengah dan fail f. Kalau Hitam ambil, kau dapat centre dan develop dengan laju.",
-      pros: ["Game tajam dari move kedua, banyak peluang taktik", "Ramai pemain Hitam tak biasa menghadapinya", "Fail f terbuka untuk rook bila kau castle"],
+      idea: "Bagi pawn f untuk buka tengah dan file f. Kalau Hitam ambil, kau dapat centre dan develop dengan laju.",
+      pros: ["Game tajam dari move kedua, banyak peluang taktik", "Ramai pemain Hitam tak biasa menghadapinya", "File f terbuka untuk rook bila kau castle"],
       cons: ["Engine kata 2.f4 bagi Hitam sedikit kelebihan", "King kau lebih terdedah", "Hitam yang tahu teori boleh pulangkan pawn dan sama rata"],
       fit: "Pemain 1.e4 yang suka serang dan sanggup ambil risiko.",
     },
@@ -20,7 +20,7 @@ export default {
   {
     id: 'kg-kenal', cat: 'rep-kg', hero: 'w', name: "Kenal King's Gambit: bagi pawn f", opening: "King's Gambit, Asas", win: 'setup',
     idea: 'Bagi pawn f4. Lepas ...exf4, main Nf3 dulu untuk halang ...Qh4+, lepas tu develop laju dan castle.',
-    pgn: `1. e4 e5 2. f4 {King's Gambit: bagi pawn f untuk buka tengah dan fail f.} exf4 {Dia ambil.} 3. Nf3 {Halang ...Qh4+ dan sedia d4.} d5 {Jawapan moden: pulangkan pawn untuk develop.} 4. exd5 Nf6 5. Bb5+ {Check dulu sebelum dia sempat ...Nxd5.} c6 6. dxc6 bxc6 7. Bc4 {Bishop tuju f7.} Nd5 8. O-O {Castle. Fail f dah separuh terbuka untuk rook.} Bd6 9. Nc3 {Cabar knight d5 yang kuat.}`,
+    pgn: `1. e4 e5 2. f4 {King's Gambit: bagi pawn f untuk buka tengah dan file f.} exf4 {Dia ambil.} 3. Nf3 {Halang ...Qh4+ dan sedia d4.} d5 {Jawapan moden: pulangkan pawn untuk develop.} 4. exd5 Nf6 5. Bb5+ {Check dulu sebelum dia sempat ...Nxd5.} c6 6. dxc6 bxc6 7. Bc4 {Bishop tuju f7.} Nd5 8. O-O {Castle. File f dah semi-open untuk rook.} Bd6 9. Nc3 {Cabar knight d5 yang kuat.}`,
     note: 'Engine bagi Putih sedikit kelebihan dalam line ni. Plan: Nxd5 atau d4, lepas tu rook f1 tekan pawn f4.',
   },
   {

@@ -27,7 +27,7 @@ export default {
     id: 'kia-bf5', cat: 'rep-kia', hero: 'w', name: 'Dia keluarkan bishop ke f5', opening: "King's Indian Attack", win: 'setup',
     idea: 'Lawan ...Bf5, sedia e4 dengan Nbd2 dan Qe1. Lepas e4, knight lompat ke e5.',
     pgn: `1. Nf3 d5 2. g3 Nf6 3. Bg2 Bf5 {Bishop keluar dulu.} 4. O-O e6 5. d3 h6 {Simpan petak h7 untuk bishop.} 6. Nbd2 Be7 7. Qe1 {Queen sokong e4 dari e1.} O-O 8. e4 Bh7 9. Qe2 c5 10. Ne5 {Knight kuat di e5. Bishop g2 tekan tengah.}`,
-    note: 'Engine kata seimbang. Plan: f4 untuk sokong knight e5, atau exd5 dan buka fail e.',
+    note: 'Engine kata seimbang. Plan: f4 untuk sokong knight e5, atau exd5 dan buka file e.',
   },
   {
     id: 'kia-g6', cat: 'rep-kia', hero: 'w', name: 'Dia tiru dengan ...g6', opening: "King's Indian Attack", win: 'setup',

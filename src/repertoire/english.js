@@ -3,7 +3,7 @@ export default {
   cat: { id: 'rep-eng', name: 'Repertoire: English Opening (Putih)', short: 'English Opening', hero: 'w', show: 3,
     // Level 1 Kenal, 2 Line utama, 3 Lawan buat lain. Level 4 (plan + puzzle) dan 5 (ujian) dibina dari data ni.
     levels: [["eng-kenal"], ["eng-bb4", "eng-closed"], ["eng-sym", "eng-kid", "eng-d5"]],
-    plan: ["Bishop g2 tekan diagonal panjang ke d5 dan b7. Jangan tukar dia dengan mudah.", "Serang queenside: Rb1, a3, b4 dan b5. Pawn b halau knight c6 dan buka fail b untuk rook.", "Kalau Hitam ambil ruang dengan ...e5 dan ...f5, kawal petak d5 dulu. Jangan buka tengah terlalu awal."],
+    plan: ["Bishop g2 tekan diagonal panjang ke d5 dan b7. Jangan tukar dia dengan mudah.", "Serang queenside: Rb1, a3, b4 dan b5. Pawn b halau knight c6 dan buka file b untuk rook.", "Kalau Hitam ambil ruang dengan ...e5 dan ...f5, kawal petak d5 dulu. Jangan buka tengah terlalu awal."],
     info: {
       moves: "1.c4",
       style: "Positional",
@@ -51,7 +51,7 @@ export default {
     id: 'eng-d5', cat: 'rep-eng', hero: 'w', name: 'Lawan ...e6 dan ...d5: setup Réti', opening: 'English, Réti', win: 'setup',
     idea: 'Kalau dia main ...e6 dan ...d5, guna Nf3, g3, Bg2 dan b3. Dua bishop tekan diagonal panjang.',
     pgn: `1. c4 e6 2. Nf3 d5 3. g3 Nf6 4. Bg2 Be7 5. O-O O-O 6. b3 {Bishop c1 akan ke b2. Dua bishop atas dua diagonal panjang.} c5 7. Bb2 Nc6 8. cxd5 {Tukar di tengah.} Nxd5 9. Nc3 {Cabar knight d5. Bishop g2 dan b2 sama-sama tekan diagonal panjang.}`,
-    note: 'Engine kata seimbang. Plan: Rc1, d4 atau d3, dan guna c-file yang separuh terbuka.',
+    note: 'Engine kata seimbang. Plan: Rc1, d4 atau d3, dan guna c-file yang semi-open.',
   },
   ],
 };

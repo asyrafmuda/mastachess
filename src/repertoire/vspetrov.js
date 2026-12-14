@@ -21,7 +21,7 @@ export default {
   {
     id: 'xp-kenal', cat: 'rep-xpet', hero: 'w', name: 'Kenal: 5.Nc3 dan castle queenside', opening: 'Petrov, Nimzowitsch Attack', win: 'setup',
     idea: 'Ambil e5, undur Nf3 bila ...d6. Lepas ...Nxe4, Nc3 paksa tukar. Be3, Qd2, O-O-O dan Kb1.',
-    pgn: `1. e4 e5 2. Nf3 Nf6 {Petrov.} 3. Nxe5 {Ambil pawn dulu.} d6 {Halau knight.} 4. Nf3 Nxe4 5. Nc3 {Paksa tukar knight.} Nxc3 6. dxc3 {Pawn berganda, tapi bishop c1 dan queen terbuka.} Be7 7. Be3 Nc6 8. Qd2 Be6 9. O-O-O {Raja ke queenside. Rook terus di fail d.} Qd7 10. Kb1 {Raja lebih selamat di b1.}`,
+    pgn: `1. e4 e5 2. Nf3 Nf6 {Petrov.} 3. Nxe5 {Ambil pawn dulu.} d6 {Halau knight.} 4. Nf3 Nxe4 5. Nc3 {Paksa tukar knight.} Nxc3 6. dxc3 {Doubled pawn, tapi bishop c1 dan queen terbuka.} Be7 7. Be3 Nc6 8. Qd2 Be6 9. O-O-O {King ke queenside. Rook terus di file d.} Qd7 10. Kb1 {King lebih selamat di b1.}`,
     note: 'Engine bagi Putih sedikit kelebihan. Plan: h4, Ng5 atau g4-g5 kalau dia castle kingside.',
   },
   {
@@ -33,7 +33,7 @@ export default {
   {
     id: 'xp-trap', cat: 'rep-xpet', hero: 'w', name: 'Dia tiru: 3...Nxe4?', opening: 'Petrov, trap', win: 'setup',
     idea: 'Kalau dia tiru dengan 3...Nxe4, 4.Qe2 pin knight. Selepas ...Qe7 Qxe4 d6 d4, kau pawn lebih.',
-    pgn: `1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4? {Silap: dia tiru.} 4. Qe2 {Pin knight e4 ke raja.} Qe7 5. Qxe4 {Ambil knight. Knight e5 kau dijaga queen.} d6 6. d4 {Jaga knight e5.} dxe5 7. dxe5 {Kau pawn lebih.}`,
+    pgn: `1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4? {Silap: dia tiru.} 4. Qe2 {Pin knight e4 ke king.} Qe7 5. Qxe4 {Ambil knight. Knight e5 kau dijaga queen.} d6 6. d4 {Jaga knight e5.} dxe5 7. dxe5 {Kau pawn lebih.}`,
     note: 'Engine bagi Putih sedikit kelebihan: pawn lebih. Plan: Nc3, Bf4 dan castle queenside. Pawn lebih kau di e5.',
   },
   {

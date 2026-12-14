@@ -3,7 +3,7 @@ export default {
   cat: { id: 'rep-xpirc', name: 'Repertoire: Lawan Pirc dan Modern (Putih)', short: 'Lawan Pirc', hero: 'w', show: 5,
     // Level 1 Kenal, 2 Line utama, 3 Lawan buat lain. Level 4 (plan + puzzle) dan 5 (ujian) dibina dari data ni.
     levels: [["xpi-kenal"], ["xpi-oo", "xpi-e5"], ["xpi-ng4", "xpi-c6", "xpi-modern"]],
-    plan: ["150 Attack: Be3, Qd2, lepas tu Bh6 untuk tukar bishop g7 yang jaga raja dia.", "Castle queenside dan tolak pawn h dan g ke depan.", "Pawn f3 jaga e4 dan halang ...Ng4 kacau bishop e3."],
+    plan: ["150 Attack: Be3, Qd2, lepas tu Bh6 untuk tukar bishop g7 yang jaga king dia.", "Castle queenside dan tolak pawn h dan g ke depan.", "Pawn f3 jaga e4 dan halang ...Ng4 kacau bishop e3."],
     info: {
       moves: "1.e4 d6 2.d4 Nf6 3.Nc3 g6 4.Be3",
       vs: "1...d6 atau 1...g6",
@@ -11,7 +11,7 @@ export default {
       level: 2,
       theory: 1,
       pick: false,
-      idea: "Lawan Pirc dan Modern, main setup 150 Attack: Be3, Qd2, f3 dan Bh6. Tukar bishop g7 dia, lepas tu serang raja.",
+      idea: "Lawan Pirc dan Modern, main setup 150 Attack: Be3, Qd2, f3 dan Bh6. Tukar bishop g7 dia, lepas tu serang king.",
       pros: ["Setup sama lawan hampir semua move Hitam", "Plan serang yang jelas", "Hafal sikit"],
       cons: ["Hitam boleh serang balik di queenside dengan ...b5", "Kalau tergesa, tengah kau jadi sasaran ...c5 atau ...e5"],
       fit: "Pemain 1.e4 yang suka serang.",
@@ -21,20 +21,20 @@ export default {
   {
     id: 'xpi-kenal', cat: 'rep-xpirc', hero: 'w', name: 'Kenal 150 Attack: lawan ...c6 dan ...b5', opening: 'Pirc, 150 Attack', win: 'setup',
     idea: 'Be3, Qd2 dan f3. Lawan ...c6 dan ...b5, Nge2 lepas tu Bh6 tukar bishop g7.',
-    pgn: `1. e4 d6 {Pirc.} 2. d4 Nf6 3. Nc3 g6 4. Be3 {150 Attack: bishop sedia ke h6.} Bg7 5. Qd2 c6 6. f3 {Jaga e4 dan halang ...Ng4.} b5 7. Nge2 Nbd7 8. Bh6 {Tukar bishop g7, pelindung raja dia.} Bxh6 9. Qxh6 Bb7 10. a3 {Halang ...b4 halau knight c3.}`,
-    note: 'Engine kata seimbang. Plan: Ng3, h4-h5 dan castle queenside atau Be2. Serang raja kalau dia castle kingside.',
+    pgn: `1. e4 d6 {Pirc.} 2. d4 Nf6 3. Nc3 g6 4. Be3 {150 Attack: bishop sedia ke h6.} Bg7 5. Qd2 c6 6. f3 {Jaga e4 dan halang ...Ng4.} b5 7. Nge2 Nbd7 8. Bh6 {Tukar bishop g7, pelindung king dia.} Bxh6 9. Qxh6 Bb7 10. a3 {Halang ...b4 halau knight c3.}`,
+    note: 'Engine kata seimbang. Plan: Ng3, h4-h5 dan castle queenside atau Be2. Serang king kalau dia castle kingside.',
   },
   {
     id: 'xpi-oo', cat: 'rep-xpirc', hero: 'w', name: 'Dia castle awal', opening: 'Pirc, 150 Attack', win: 'setup',
-    idea: 'Kalau dia castle kingside, castle queenside dan Bh6. Lepas tu h4-h5 buka fail h.',
-    pgn: `1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 O-O {Raja dah di kingside.} 6. O-O-O {Castle berlawanan.} c6 7. f3 b5 8. Bh6 {Tukar bishop g7. Lepas ni h4-h5.}`,
-    note: 'Engine bagi Putih kelebihan. Plan: h4, h5 dan g4. Buka fail h ke raja dia.',
+    idea: 'Kalau dia castle kingside, castle queenside dan Bh6. Lepas tu h4-h5 buka file h.',
+    pgn: `1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 O-O {King dah di kingside.} 6. O-O-O {Castle berlawanan.} c6 7. f3 b5 8. Bh6 {Tukar bishop g7. Lepas ni h4-h5.}`,
+    note: 'Engine bagi Putih kelebihan. Plan: h4, h5 dan g4. Buka file h ke king dia.',
   },
   {
     id: 'xpi-e5', cat: 'rep-xpirc', hero: 'w', name: 'Dia pukul dengan 5...e5', opening: 'Pirc, 150 Attack', win: 'setup',
-    idea: 'Lawan ...e5, tukar pawn dan queen. Castle queenside dengan check. Raja dia tak boleh castle.',
-    pgn: `1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 e5 {Pukul tengah.} 6. dxe5 dxe5 7. Qxd8+ {Tukar queen.} Kxd8 8. O-O-O+ {Castle dengan check. Raja dia di tengah.}`,
-    note: 'Engine bagi Putih sedikit kelebihan. Plan: f3, Bc4 dan Nge2. Tekan f7 dan buka fail d.',
+    idea: 'Lawan ...e5, tukar pawn dan queen. Castle queenside dengan check. King dia tak boleh castle.',
+    pgn: `1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 e5 {Pukul tengah.} 6. dxe5 dxe5 7. Qxd8+ {Tukar queen.} Kxd8 8. O-O-O+ {Castle dengan check. King dia di tengah.}`,
+    note: 'Engine bagi Putih sedikit kelebihan. Plan: f3, Bc4 dan Nge2. Tekan f7 dan buka file d.',
   },
   {
     id: 'xpi-ng4', cat: 'rep-xpirc', hero: 'w', name: 'Dia kejar bishop: 4...Ng4', opening: 'Pirc, 150 Attack', win: 'setup',

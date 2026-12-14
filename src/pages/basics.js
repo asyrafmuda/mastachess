@@ -76,7 +76,7 @@ function starMove(orig, dest) {
 function onSelect(key) {
   if (!X || X.stage.kind !== 'tap' || X.done) return;
   if (key === X.stage.sq) { X.last = [key]; stageDone(); return; }
-  X.msg = X.stage.fen ? { kind: 'no', head: 'Belum betul', text: X.stage.text } : { kind: 'no', head: `Itu petak ${key}.`, text: `Cari ${X.stage.sq}: lajur ${X.stage.sq[0]}, baris ${X.stage.sq[1]}.` };
+  X.msg = X.stage.fen ? { kind: 'no', head: 'Belum betul', text: X.stage.text } : { kind: 'no', head: `Itu petak ${key}.`, text: `Cari ${X.stage.sq}: file ${X.stage.sq[0]}, rank ${X.stage.sq[1]}.` };
   X.shapes = [];
   shake(); render();
 }

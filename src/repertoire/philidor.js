@@ -22,7 +22,7 @@ export default {
   {
     id: 'ph-kenal', cat: 'rep-phil', hero: 'b', name: 'Kenal Philidor: 3...exd4', opening: 'Philidor, Exchange', win: 'setup',
     idea: 'Jaga e5 dengan ...d6. Lawan 3.d4, ambil exd4. Lepas tu ...Nf6, ...Be7, castle, ...Re8 dan ...Bf8.',
-    pgn: `1. e4 e5 2. Nf3 d6 {Philidor: jaga e5 dengan pawn.} 3. d4 exd4 {Tukar. Line paling senang.} 4. Nxd4 Nf6 {Serang e4.} 5. Nc3 Be7 6. Be2 O-O 7. O-O Re8 {Tekan e4.} 8. f4 Bf8 {Bishop jaga raja dan sokong rook e8.}`,
+    pgn: `1. e4 e5 2. Nf3 d6 {Philidor: jaga e5 dengan pawn.} 3. d4 exd4 {Tukar. Line paling senang.} 4. Nxd4 Nf6 {Serang e4.} 5. Nc3 Be7 6. Be2 O-O 7. O-O Re8 {Tekan e4.} 8. f4 Bf8 {Bishop jaga king dan sokong rook e8.}`,
     note: 'Engine bagi Putih sedikit kelebihan. Plan: ...c6, ...Nbd7 dan ...Qb6 atau ...d5.',
   },
   {

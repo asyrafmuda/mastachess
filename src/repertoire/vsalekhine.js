@@ -38,8 +38,8 @@ export default {
   },
   {
     id: 'xa-nc6', cat: 'rep-xale', hero: 'w', name: 'Dia main 4...Nc6', opening: 'Alekhine, Modern', win: 'setup',
-    idea: 'Lawan ...Nc6, kejar dengan c4. Lepas ...Nb6, korban pawn e6 untuk rosakkan pawn dia, lepas tu h4.',
-    pgn: `1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 Nc6 5. c4 {Kejar knight.} Nb6 6. e6 {Korban pawn: pawn e dia rosak dan bishop c8 tersekat.} fxe6 7. Nc3 g6 8. h4 {Serang kingside.}`,
+    idea: 'Lawan ...Nc6, kejar dengan c4. Lepas ...Nb6, sacrifice pawn e6 untuk rosakkan pawn dia, lepas tu h4.',
+    pgn: `1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 Nc6 5. c4 {Kejar knight.} Nb6 6. e6 {Sacrifice pawn: pawn e dia rosak dan bishop c8 tersekat.} fxe6 7. Nc3 g6 8. h4 {Serang kingside.}`,
     note: 'Engine bagi Putih sedikit kelebihan. Plan: h5, Be3 dan Bd3. Pawn e6 dia lemah.',
   },
   {

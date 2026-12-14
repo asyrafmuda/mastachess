@@ -52,7 +52,7 @@ export default {
     id: 'pirc-bd3', cat: 'rep-pirc', hero: 'b', name: 'Dia jaga e4 dengan 3.Bd3', opening: 'Pirc Defense', win: 'setup',
     idea: 'Lawan Bd3, tetap setup ...g6 dan ...Bg7. Lepas castle, ...Nc6 dan ...e5.',
     pgn: `1. e4 d6 2. d4 Nf6 3. Bd3 {Dia jaga e4 dengan bishop.} g6 4. Nf3 Bg7 5. O-O O-O 6. c3 Nc6 {Tekan d4.} 7. Re1 e5 {Pukul tengah.}`,
-    note: 'Engine bagi Putih sedikit kelebihan. Plan: ...Nh5 dan ...f5, atau ...exd4 dan tekan fail e.',
+    note: 'Engine bagi Putih sedikit kelebihan. Plan: ...Nh5 dan ...f5, atau ...exd4 dan tekan file e.',
   },
   ],
 };

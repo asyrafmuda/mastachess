@@ -13,10 +13,10 @@ if m:
         a = l.split('|'); a[4] = ' '.join(T0[int(x, 36)] for x in a[4].split('.') if x); return '|'.join(a)
     old_lines = [dec(l) for l in old_lines]
 STAGES = [
-  ('Checkmate', [('mateIn1', 'Mate dalam 1'), ('mateIn2', 'Mate dalam 2'), ('mateIn3', 'Mate dalam 3'), ('backRankMate', 'Mate baris belakang'), ('smotheredMate', 'Smothered mate'), ('doubleCheck', 'Double check')]),
-  ('Taktik asas', [('hangingPiece', 'Piece percuma'), ('fork', 'Fork'), ('pin', 'Pin'), ('skewer', 'Skewer'), ('discoveredAttack', 'Serangan tersembunyi'), ('trappedPiece', 'Piece terperangkap')]),
-  ('Taktik lanjut', [('sacrifice', 'Korban'), ('deflection', 'Tarik penjaga'), ('attraction', 'Umpan'), ('capturingDefender', 'Buang penjaga'), ('intermezzo', 'Move celah'), ('xRayAttack', 'X-ray'), ('quietMove', 'Move senyap')]),
-  ('Endgame dan bertahan', [('promotion', 'Promote'), ('pawnEndgame', 'Pawn endgame'), ('rookEndgame', 'Rook endgame'), ('endgame', 'Endgame'), ('defensiveMove', 'Bertahan')]),
+  ('Checkmate', [('mateIn1', 'Mate dalam 1'), ('mateIn2', 'Mate dalam 2'), ('mateIn3', 'Mate dalam 3'), ('backRankMate', 'Back rank mate'), ('smotheredMate', 'Smothered mate'), ('doubleCheck', 'Double check')]),
+  ('Taktik asas', [('hangingPiece', 'Hanging piece'), ('fork', 'Fork'), ('pin', 'Pin'), ('skewer', 'Skewer'), ('discoveredAttack', 'Discovered attack'), ('trappedPiece', 'Trapped piece')]),
+  ('Taktik lanjut', [('sacrifice', 'Sacrifice'), ('deflection', 'Deflection'), ('attraction', 'Attraction'), ('capturingDefender', 'Capture the defender'), ('intermezzo', 'Intermezzo'), ('xRayAttack', 'X-ray'), ('quietMove', 'Quiet move')]),
+  ('Endgame dan bertahan', [('promotion', 'Promote'), ('pawnEndgame', 'Pawn endgame'), ('rookEndgame', 'Rook endgame'), ('endgame', 'Endgame'), ('defensiveMove', 'Defensive move')]),
 ]
 chosen = {}
 def add(rec): chosen[rec[0]] = rec

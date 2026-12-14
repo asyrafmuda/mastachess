@@ -22,20 +22,20 @@ export default {
   {
     id: 'qa-kenal', cat: 'rep-qga', hero: 'b', name: 'Kenal QGA: line klasik', opening: "QGA, Classical", win: 'setup',
     idea: 'Ambil c4, biar dia ambil balik. Main ...Nf6, ...e6, ...c5 dan ...a6. Bila pawn d4 dia terpencil, castle dan kawal d5.',
-    pgn: `1. d4 d5 2. c4 {Queen's Gambit.} dxc4 {Ambil pawn.} 3. Nf3 Nf6 4. e3 {Sedia ambil balik dengan bishop.} e6 5. Bxc4 c5 {Pukul d4 terus.} 6. O-O a6 {Sedia ...b5 dengan tempo pada bishop.} 7. a4 {Halang ...b5.} Nc6 8. Qe2 cxd4 9. Rd1 {Rook ke fail d, sedia ambil balik d4.} Be7 10. exd4 O-O {Pawn d4 dia terpencil. Kawal petak d5 dan tukar piece.}`,
+    pgn: `1. d4 d5 2. c4 {Queen's Gambit.} dxc4 {Ambil pawn.} 3. Nf3 Nf6 4. e3 {Sedia ambil balik dengan bishop.} e6 5. Bxc4 c5 {Pukul d4 terus.} 6. O-O a6 {Sedia ...b5 dengan tempo pada bishop.} 7. a4 {Halang ...b5.} Nc6 8. Qe2 cxd4 9. Rd1 {Rook ke file d, sedia ambil balik d4.} Be7 10. exd4 O-O {Pawn d4 dia terpencil. Kawal petak d5 dan tukar piece.}`,
     note: 'Engine kata seimbang. Plan: bawa knight ke d5 (depan pawn d4), lepas tu ...b6 dan ...Bb7.',
   },
   {
     id: 'qa-dxc5', cat: 'rep-qga', hero: 'b', name: 'Dia tukar queen: 7.dxc5', opening: "QGA, Classical", win: 'setup',
-    idea: 'Lawan 7.dxc5, tukar queen dan ambil balik dengan bishop. Tanpa queen, raja di e7 selamat.',
-    pgn: `1. d4 d5 2. c4 dxc4 3. Nf3 Nf6 4. e3 e6 5. Bxc4 c5 6. O-O a6 7. dxc5 {Tukar pawn dan tawar tukar queen.} Qxd1 8. Rxd1 Bxc5 {Tanpa queen. Raja kau boleh duduk di e7.}`,
+    idea: 'Lawan 7.dxc5, tukar queen dan ambil balik dengan bishop. Tanpa queen, king di e7 selamat.',
+    pgn: `1. d4 d5 2. c4 dxc4 3. Nf3 Nf6 4. e3 e6 5. Bxc4 c5 6. O-O a6 7. dxc5 {Tukar pawn dan tawar tukar queen.} Qxd1 8. Rxd1 Bxc5 {Tanpa queen. King kau boleh duduk di e7.}`,
     note: 'Engine bagi Putih sedikit kelebihan sebab develop lebih laju. Plan: ...Ke7, ...b5, ...Bb7 dan ...Nbd7.',
   },
   {
     id: 'qa-e4', cat: 'rep-qga', hero: 'b', name: 'Dia ambil tengah: 3.e4', opening: "QGA, Central", win: 'setup',
     idea: 'Lawan 3.e4, pukul balik dengan ...e5. Lepas ...exd4, tawar tukar bishop dengan ...Be6. Jaga b7 dan e6 dengan ...Qd7.',
     pgn: `1. d4 d5 2. c4 dxc4 3. e4 {Ambil tengah terus.} e5 {Pukul balik d4.} 4. Nf3 exd4 5. Bxc4 Nc6 6. O-O Be6 {Tawar tukar bishop.} 7. Bxe6 fxe6 8. Qb3 {Serang b7 dan e6.} Qd7 {Jaga dua-dua.}`,
-    note: 'Engine bagi Putih sedikit kelebihan. Kalau dia makan 9.Qxb7 Rb8 10.Qa6, rook kau aktif di fail b dan pawn d4 masih milik kau.',
+    note: 'Engine bagi Putih sedikit kelebihan. Kalau dia makan 9.Qxb7 Rb8 10.Qa6, rook kau aktif di file b dan pawn d4 masih milik kau.',
   },
   {
     id: 'qa-e3', cat: 'rep-qga', hero: 'b', name: 'Dia main 3.e3', opening: "QGA, Old Variation", win: 'setup',

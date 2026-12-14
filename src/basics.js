@@ -17,7 +17,7 @@ const NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen' };
 export const BASICS = [
   {
     id: 'papan', name: 'Papan chess', sub: 'Nama petak', piece: 'pawn',
-    intro: ['Papan chess ada 64 petak. Setiap petak ada nama.', 'Huruf a sampai h dari kiri ke kanan. Nombor 1 sampai 8 dari bawah ke atas. Petak e4 = lajur e, baris 4.'],
+    intro: ['Papan chess ada 64 petak. Setiap petak ada nama.', 'Huruf a sampai h dari kiri ke kanan. Nombor 1 sampai 8 dari bawah ke atas. Petak e4 = file e (lajur e), rank 4 (baris 4).'],
     stages: [
       { kind: 'tap', sq: 'e4', text: 'Tekan petak e4.' },
       { kind: 'tap', sq: 'a1', text: 'Tekan petak a1. Ni petak bucu kiri bawah.' },

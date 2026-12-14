@@ -27,8 +27,8 @@ export default {
   },
   {
     id: 'ni-qc2', cat: 'rep-nimzo', hero: 'b', name: 'Dia main 4.Qc2', opening: 'Nimzo-Indian, Classical', win: 'setup',
-    idea: 'Lawan 4.Qc2 (elak pawn berganda), castle, tukar bila dia main a3, lepas tu ...b6, ...Bb7 dan ...d6.',
-    pgn: `1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 {Classical: queen jaga c3 supaya pawn tak berganda.} O-O 5. a3 Bxc3+ 6. Qxc3 {Dia dapat pasangan bishop.} b6 {Bishop ke b7 kawal e4.} 7. Bg5 Bb7 8. e3 d6 9. f3 Nbd7 {Setup siap. Piece kau sedia untuk ...c5 atau ...e5.}`,
+    idea: 'Lawan 4.Qc2 (elak doubled pawn), castle, tukar bila dia main a3, lepas tu ...b6, ...Bb7 dan ...d6.',
+    pgn: `1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 {Classical: queen jaga c3 supaya pawn tak berganda.} O-O 5. a3 Bxc3+ 6. Qxc3 {Dia dapat bishop pair.} b6 {Bishop ke b7 kawal e4.} 7. Bg5 Bb7 8. e3 d6 9. f3 Nbd7 {Setup siap. Piece kau sedia untuk ...c5 atau ...e5.}`,
     note: 'Engine kata seimbang. Plan: ...h6 tanya bishop, lepas tu ...c5 atau ...e5 untuk buka posisi untuk knight kau.',
   },
   {

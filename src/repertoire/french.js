@@ -3,7 +3,7 @@ export default {
   cat: { id: 'rep-fr', name: 'Repertoire: French Defense (Hitam)', short: 'French Defense', hero: 'b', show: 4,
     // Level 1 Kenal, 2 Line utama, 3 Lawan buat lain. Level 4 (plan + puzzle) dan 5 (ujian) dibina dari data ni.
     levels: [["fr-kenal"], ["fr-exch1", "fr-adv-chain", "fr-fortknox"], ["fr-exch2", "fr-adv-grab", "fr-adv-delayed", "fr-adv-mb"]],
-    plan: ["Sasaran kau: pawn d4 lawan, pangkal rantai pawn. Tekan dengan ...c5, ...Nc6, ...Qb6 dan ...Nf5.", "Bila pawn d4 jatuh, pawn e5 lawan pun lemah. Lepas tu main ...f6 untuk pukul e5.", "Bishop c8 lemah. Tukar dia dengan ...Bd7 dan ...Bb5, atau guna dia untuk jaga king."],
+    plan: ["Sasaran kau: pawn d4 lawan, pangkal pawn chain. Tekan dengan ...c5, ...Nc6, ...Qb6 dan ...Nf5.", "Bila pawn d4 jatuh, pawn e5 lawan pun lemah. Lepas tu main ...f6 untuk pukul e5.", "Bishop c8 lemah. Tukar dia dengan ...Bd7 dan ...Bb5, atau guna dia untuk jaga king."],
     info: {
       nick: "French",
       moves: "1.e4 e6 2.d4 d5",
@@ -12,17 +12,17 @@ export default {
       level: 2,
       theory: 2,
       pick: false,
-      idea: "Bina dinding dengan ...e6 dan ...d5. Bila Putih tolak e5, pukul rantai pawn dia dengan ...c5 dan ...f6.",
-      pros: ["Plan jelas: serang rantai pawn Putih", "Struktur kukuh, susah kena trap awal", "Ramai lawan level club main Advance tanpa plan"],
+      idea: "Bina dinding dengan ...e6 dan ...d5. Bila Putih tolak e5, pukul pawn chain dia dengan ...c5 dan ...f6.",
+      pros: ["Plan jelas: serang pawn chain Putih", "Struktur kukuh, susah kena trap awal", "Ramai lawan level club main Advance tanpa plan"],
       cons: ["Bishop c8 terkurung belakang pawn e6", "Ruang sempit, boleh kena serang kingside kalau lambat"],
       fit: "Pemain yang suka bertahan dulu, lepas tu serang balik.",
     },
   },
   lessons: [
   {
-    id: 'fr-kenal', cat: 'rep-fr', hero: 'b', name: "Kenal French: pukul rantai pawn", opening: "French Defense, Asas", win: 'setup',
-    idea: "Dalam French, lawan selalu tolak e5 dan buat rantai pawn. Kau pukul rantai tu dari pangkal dengan ...c5.",
-    pgn: `1. e4 e6 {French: sedia ...d5 dengan sokongan e6.} 2. d4 d5 {Cabar e4.} 3. e5 {Advance: lawan tolak dan tutup tengah.} c5 {Serang rantai pawn lawan dari pangkal, d4. Plan utama French.} 4. c3 {Lawan sokong d4.} Nc6 {Tambah tekanan pada d4.} 5. Nf3 Qb6 {Queen tekan d4 dan b2 sekali gus.} 6. Be2 cxd4 7. cxd4 Nge7 {Knight ke f5 lepas ni, tekan d4 lagi.}`,
+    id: 'fr-kenal', cat: 'rep-fr', hero: 'b', name: "Kenal French: pukul pawn chain", opening: "French Defense, Asas", win: 'setup',
+    idea: "Dalam French, lawan selalu tolak e5 dan buat pawn chain. Kau pukul pawn chain tu dari pangkal dengan ...c5.",
+    pgn: `1. e4 e6 {French: sedia ...d5 dengan sokongan e6.} 2. d4 d5 {Cabar e4.} 3. e5 {Advance: lawan tolak dan tutup tengah.} c5 {Serang pawn chain lawan dari pangkal, d4. Plan utama French.} 4. c3 {Lawan sokong d4.} Nc6 {Tambah tekanan pada d4.} 5. Nf3 Qb6 {Queen tekan d4 dan b2 sekali gus.} 6. Be2 cxd4 7. cxd4 Nge7 {Knight ke f5 lepas ni, tekan d4 lagi.}`,
     note: "Sasaran kau: pawn d4. Knight f5, knight c6, queen b6 semua tekan dia. Bishop c8 lemah dalam French, jadi tukar dia bila boleh.",
   },
   {
@@ -38,9 +38,9 @@ export default {
     note: 'Plan: castle, ...c6 dan ...Nbd7. Kadang ...Bxf3 untuk rosakkan struktur dia.',
   },
   {
-    id: 'fr-adv-chain', cat: 'rep-fr', hero: 'b', name: 'Advance: pukul rantai, Bb5', opening: 'French, Advance', win: 'setup',
-    idea: 'Lawan Advance, pukul pangkal rantai pawn (d4) terus dengan ...c5.',
-    pgn: `1. e4 e6 2. d4 d5 3. e5 {Advance. Dia ambil ruang.} c5 {Pukul pangkal rantai pawn dia (d4) terus.} 4. Nf3 cxd4 5. Nxd4 Nc6 6. Bb5 {Pin knight c6.} Bd7 7. Bxc6 bxc6 8. O-O c5 {Halau knight dari d4.} 9. Nf3 Ne7 {Knight ke f5 atau c6. Struktur kukuh dan dua bishop.}`,
+    id: 'fr-adv-chain', cat: 'rep-fr', hero: 'b', name: 'Advance: pukul pawn chain, Bb5', opening: 'French, Advance', win: 'setup',
+    idea: 'Lawan Advance, pukul pangkal pawn chain (d4) terus dengan ...c5.',
+    pgn: `1. e4 e6 2. d4 d5 3. e5 {Advance. Dia ambil ruang.} c5 {Pukul pangkal pawn chain dia (d4) terus.} 4. Nf3 cxd4 5. Nxd4 Nc6 6. Bb5 {Pin knight c6.} Bd7 7. Bxc6 bxc6 8. O-O c5 {Halau knight dari d4.} 9. Nf3 Ne7 {Knight ke f5 atau c6. Struktur kukuh dan dua bishop.}`,
     note: 'Engine bagi Hitam sedikit kelebihan. Pawn e5 dia jadi sasaran: ...Ng6 atau ...Nc6, ...Qc7.',
   },
   {
@@ -58,7 +58,7 @@ export default {
   {
     id: 'fr-adv-mb', cat: 'rep-fr', hero: 'b', name: 'Advance: Milner-Barry', opening: 'French, Advance', win: 'setup',
     idea: 'Lawan Bd3, tukar cxd4, main ...Bd7 dulu, lepas tu ...Nb4 kacau bishop.',
-    pgn: `1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Qb6 5. Nf3 Nc6 6. Bd3 {Setup Milner-Barry. Dia sedia gambit pawn d4.} cxd4 7. cxd4 Bd7 {Jangan makan d4 lagi. Sedia ...Nb4 untuk tukar bishop dia.} 8. Bc2 {Elak tukar.} Nb4 {Serang bishop c2. Plan: ...Nxc2 dapat pasangan bishop, atau ...Bb5.}`,
+    pgn: `1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Qb6 5. Nf3 Nc6 6. Bd3 {Setup Milner-Barry. Dia sedia gambit pawn d4.} cxd4 7. cxd4 Bd7 {Jangan makan d4 lagi. Sedia ...Nb4 untuk tukar bishop dia.} 8. Bc2 {Elak tukar.} Nb4 {Serang bishop c2. Plan: ...Nxc2 dapat bishop pair, atau ...Bb5.}`,
     note: 'Jangan sesekali 7...Nxd4?? 8.Nxd4 Qxd4 9.Bb5+, queen kau hilang (discovered attack dari queen d1). Main ...Bd7 dulu.',
   },
   {

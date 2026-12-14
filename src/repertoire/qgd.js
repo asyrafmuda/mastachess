@@ -35,7 +35,7 @@ export default {
     id: 'qgd-bxf6', cat: 'rep-qgd', hero: 'b', name: 'Orthodox: dia tukar Bxf6', opening: "QGD, Orthodox", win: 'setup',
     idea: 'Kalau dia tukar Bxf6, makan dengan knight dan teruskan plan ...b6, ...Bb7, ...c5.',
     pgn: `1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Be7 5. Bg5 Nbd7 6. e3 O-O 7. Bd3 h6 8. Bxf6 {Dia tukar.} Nxf6 {Makan dengan knight. Struktur kekal kukuh.} 9. O-O b6 {Sedia ...Bb7 dan ...c5.}`,
-    note: 'Kau dapat pasangan bishop. Kalau dia tolak Ne5 dan f4, pukul centre dia dengan ...c5.',
+    note: 'Kau dapat bishop pair. Kalau dia tolak Ne5 dan f4, pukul centre dia dengan ...c5.',
   },
   {
     id: 'qgd-delayed', cat: 'rep-qgd', hero: 'b', name: 'Orthodox: dia tukar cxd5', opening: "QGD, Orthodox", win: 'setup',
@@ -58,14 +58,14 @@ export default {
   {
     id: 'qgd-blocked', cat: 'rep-qgd', hero: 'b', name: 'Dia kurung bishop (e3)', opening: "QGD", win: 'setup',
     idea: 'Kalau dia kurung bishop c1 sendiri dengan e3, terus fianchetto bishop c8.',
-    pgn: `1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Be7 5. e3 {Bishop c1 dia terkurung dalam rantai pawn.} O-O 6. Bd3 b6 {Bishop c8 kau keluar ikut b7.} 7. O-O Bb7 {Bishop kau lebih aktif dari bishop c1 dia.}`,
+    pgn: `1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Be7 5. e3 {Bishop c1 dia terkurung dalam pawn chain.} O-O 6. Bd3 b6 {Bishop c8 kau keluar ikut b7.} 7. O-O Bb7 {Bishop kau lebih aktif dari bishop c1 dia.}`,
     note: 'Plan: ...c5, atau ...dxc4 lepas tu ...c5. Posisi selesa untuk Hitam.',
   },
   {
     id: 'qgd-elephant', cat: 'rep-qgd', hero: 'b', name: 'Trap: Elephant', opening: "QGD", win: 'piece',
     idea: 'Pin kat f6 palsu. Kalau dia makan d5, ...Nxd5! dan ...Bb4+ dapat balik queen dengan untung.',
     pgn: `1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 {Umpan. Nampak macam knight f6 kena pin ke queen.} 5. cxd5 exd5 6. Nxd5?? {Dia ingat d5 free.} Nxd5! {Pin tu palsu.} 7. Bxd8 Bb4+ {Satu-satunya block ialah queen.} 8. Qd2 Bxd2+ 9. Kxd2 Kxd8 {Kau lebih satu piece.}`,
-    note: 'Setup ni memang main line QGD, jadi kau tak korbankan apa-apa untuk pasang trap.',
+    note: 'Setup ni memang main line QGD, jadi kau tak sacrifice apa-apa untuk pasang trap.',
   },
   {
     id: 'qgd-elephant-no', cat: 'rep-qgd', hero: 'b', name: 'Trap tak jadi: Carlsbad', opening: "QGD, Exchange", win: 'setup',

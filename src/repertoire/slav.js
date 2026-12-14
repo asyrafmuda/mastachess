@@ -21,7 +21,7 @@ export default {
   {
     id: 'slav-kenal', cat: 'rep-slav', hero: 'b', name: 'Kenal Slav: bishop keluar dulu', opening: 'Slav Defense, Asas', win: 'setup',
     idea: 'Jaga d5 dengan ...c6. Keluarkan bishop ke f5 sebelum ...e6. Kalau dia kejar bishop dengan Nh4, undur ke g6.',
-    pgn: `1. d4 d5 2. c4 c6 {Slav Defense: sokong d5 dengan pawn c. Bishop c8 masih bebas.} 3. Nf3 Nf6 4. e3 Bf5 {Bishop keluar sebelum ...e6. Itu kelebihan Slav berbanding QGD.} 5. Nc3 e6 6. Nh4 {Dia kejar bishop.} Bg6 7. Nxg6 hxg6 {Fail h terbuka untuk rook h8 kau.} 8. Bd3 Nbd7 9. O-O Bd6 {Struktur kukuh. Semua piece kau ada tempat.}`,
+    pgn: `1. d4 d5 2. c4 c6 {Slav Defense: sokong d5 dengan pawn c. Bishop c8 masih bebas.} 3. Nf3 Nf6 4. e3 Bf5 {Bishop keluar sebelum ...e6. Itu kelebihan Slav berbanding QGD.} 5. Nc3 e6 6. Nh4 {Dia kejar bishop.} Bg6 7. Nxg6 hxg6 {File h terbuka untuk rook h8 kau.} 8. Bd3 Nbd7 9. O-O Bd6 {Struktur kukuh. Semua piece kau ada tempat.}`,
     note: 'Engine kata seimbang. Plan: ...Qe7 atau ...Qc7, lepas tu ...dxc4 dan ...e5 untuk buka tengah.',
   },
   {
@@ -34,13 +34,13 @@ export default {
     id: 'slav-exch', cat: 'rep-slav', hero: 'b', name: 'Exchange Slav: 3.cxd5', opening: 'Slav, Exchange', win: 'setup',
     idea: 'Lawan 3.cxd5, makan balik dengan pawn c. Tiru setup dia: ...Nc6, ...Bf5, ...e6, lepas tu castle.',
     pgn: `1. d4 d5 2. c4 c6 3. cxd5 {Exchange Slav. Struktur simetri.} cxd5 4. Nc3 Nf6 5. Bf4 Nc6 6. e3 Bf5 {Tiru setup dia.} 7. Nf3 e6 8. Bb5 Nd7 {Tutup pin ke king dengan knight d7.} 9. O-O Be7 10. Rc1 O-O {Castle.}`,
-    note: 'Engine bagi Putih sedikit kelebihan. Plan: ...Rc8 dan ...Nb6 atau ...a6. Fail c milik siapa yang sampai dulu.',
+    note: 'Engine bagi Putih sedikit kelebihan. Plan: ...Rc8 dan ...Nb6 atau ...a6. File c milik siapa yang sampai dulu.',
   },
   {
     id: 'slav-qb3', cat: 'rep-slav', hero: 'b', name: 'Dia serang b7: 5.Qb3', opening: 'Slav Defense', win: 'setup',
     idea: 'Bila bishop c8 dah keluar, b7 jadi lemah. Lawan Qb3, tawar tukar queen dengan ...Qb6.',
     pgn: `1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 Bf5 5. Qb3 {Serang b7, sebab bishop c8 dah keluar.} Qb6 {Tawar tukar queen. Jaga b7.} 6. Nc3 e6 7. Bd2 Nbd7 8. Be2 Be7 9. O-O O-O {Semua piece dah keluar.}`,
-    note: 'Engine kata seimbang. Kalau dia tukar Qxb6, makan dengan ...axb6: fail a terbuka untuk rook a8.',
+    note: 'Engine kata seimbang. Kalau dia tukar Qxb6, makan dengan ...axb6: file a terbuka untuk rook a8.',
   },
   {
     id: 'slav-bc8', cat: 'rep-slav', hero: 'b', name: 'Trick: bishop balik ke c8', opening: 'Slav Defense', win: 'setup',

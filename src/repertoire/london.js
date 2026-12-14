@@ -3,7 +3,7 @@ export default {
   cat: { id: 'rep-london', name: 'Repertoire: London (Putih)', short: 'London System', hero: 'w', show: 3,
     // Level 1 Kenal, 2 Line utama, 3 Lawan buat lain. Level 4 (plan + puzzle) dan 5 (ujian) dibina dari data ni.
     levels: [["lo-kenal"], ["lo-main", "lo-center"], ["lo-qb6", "lo-symm", "lo-nc6", "lo-kid", "lo-poison", "lo-dutch", "lo-qid"]],
-    plan: ["Knight lompat ke e5, disokong pawn d4 dan f4 nanti. Dari e5 dia tekan f7 dan c6.", "Kalau lawan castle kingside, serang dengan h4 dan h5, terutama bila h-file terbuka lepas Bxg3 hxg3.", "Kalau lawan main ...c5 dan tukar cxd4, makan dengan exd4. Petak e5 kekal milik kau."],
+    plan: ["Knight lompat ke e5, disokong pawn d4 dan f4 nanti. Dari e5 dia tekan f7 dan c6.", "Kalau lawan castle kingside, serang dengan h4 dan h5, terutama bila h-open file lepas Bxg3 hxg3.", "Kalau lawan main ...c5 dan tukar cxd4, makan dengan exd4. Petak e5 kekal milik kau."],
     info: {
       moves: "1.d4 d5 2.Bf4",
       style: "Solid",
@@ -20,7 +20,7 @@ export default {
   {
     id: 'lo-kenal', cat: 'rep-london', hero: 'w', name: "Kenal London: rumah setiap piece", opening: "London System, Asas", win: 'setup',
     idea: "London ialah setup: piece kau pergi ke petak yang sama hampir setiap game. Hafal rumah dia, bukan line panjang.",
-    pgn: `1. d4 {Pawn tengah dulu. Pawn d4 kawal e5 dan c5.} d5 {Lawan pun ambil tengah.} 2. Bf4 {Ciri utama London: bishop keluar SEBELUM e3. Kalau e3 dulu, bishop ni terkurung.} Nf6 {Lawan develop knight dan kawal e4.} 3. e3 {Sokong d4 dan buka jalan untuk bishop f1.} e6 {Lawan buka jalan untuk bishop f8.} 4. Nf3 {Knight ke petak terbaik dia. Kawal e5.} c5 {Lawan serang d4 dari tepi. Ini plan biasa Hitam lawan London.} 5. c3 {Jawapan standard: sokong d4 dengan pawn. Segitiga pawn c3, d4, e3 susah dipecahkan.} Nc6 {Lawan tambah tekanan pada d4.} 6. Nbd2 {Knight ke d2, bukan c3, sebab petak c3 dah ada pawn. Dari d2 dia boleh ke e5 atau f3.} Bd6 {Lawan nak tukar bishop dia dengan bishop f4 kau.} 7. Bg3 {Undur ke g3. Kalau dia tukar ...Bxg3, kau makan dengan hxg3 dan h-file terbuka untuk rook kau.} O-O {Lawan castle.} 8. Bd3 {Setup siap: d4, Bf4/g3, e3, Nf3, c3, Nbd2, Bd3. Lepas ni castle.}`,
+    pgn: `1. d4 {Pawn tengah dulu. Pawn d4 kawal e5 dan c5.} d5 {Lawan pun ambil tengah.} 2. Bf4 {Ciri utama London: bishop keluar SEBELUM e3. Kalau e3 dulu, bishop ni terkurung.} Nf6 {Lawan develop knight dan kawal e4.} 3. e3 {Sokong d4 dan buka jalan untuk bishop f1.} e6 {Lawan buka jalan untuk bishop f8.} 4. Nf3 {Knight ke petak terbaik dia. Kawal e5.} c5 {Lawan serang d4 dari tepi. Ini plan biasa Hitam lawan London.} 5. c3 {Jawapan standard: sokong d4 dengan pawn. Segitiga pawn c3, d4, e3 susah dipecahkan.} Nc6 {Lawan tambah tekanan pada d4.} 6. Nbd2 {Knight ke d2, bukan c3, sebab petak c3 dah ada pawn. Dari d2 dia boleh ke e5 atau f3.} Bd6 {Lawan nak tukar bishop dia dengan bishop f4 kau.} 7. Bg3 {Undur ke g3. Kalau dia tukar ...Bxg3, kau makan dengan hxg3 dan h-open file untuk rook kau.} O-O {Lawan castle.} 8. Bd3 {Setup siap: d4, Bf4/g3, e3, Nf3, c3, Nbd2, Bd3. Lepas ni castle.}`,
     note: "Rumah piece London: pawn d4, e3, c3. Bishop f4 dan d3. Knight f3 dan d2. Lepas tu castle. Ulang setup ni sampai jadi automatik.",
   },
   {
@@ -39,7 +39,7 @@ export default {
     id: 'lo-qb6', cat: 'rep-london', hero: 'w', name: 'Queen lawan queen (...Qb6)', opening: 'London System', win: 'setup',
     idea: 'Bila ...Qb6 serang b2, jawab Qb3. Kalau dia tolak ...c4, undur ke c2.',
     pgn: `1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Nf6 5. Nd2 Qb6 {Serang b2. Trick biasa kat level 1200.} 6. Qb3 {Queen lawan queen. b2 dijaga.} c4 {Halau queen kau.} 7. Qc2 {Undur ke c2. Queen sokong e4 nanti.} Bg4 8. Ngf3 {Develop. Lepas ni Be2 dan castle.}`,
-    note: 'Pawn c4 dia kunci queenside. Lepas Be2 dan castle, cari e4 atau b3 untuk pecahkan rantai pawn dia.',
+    note: 'Pawn c4 dia kunci queenside. Lepas Be2 dan castle, cari e4 atau b3 untuk pecahkan pawn chain dia.',
   },
   {
     id: 'lo-symm', cat: 'rep-london', hero: 'w', name: 'Dia tiru (...Bf5)', opening: 'London System', win: 'setup',

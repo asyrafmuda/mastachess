@@ -10,7 +10,7 @@ export default {
       level: 3,
       theory: 2,
       pick: false,
-      idea: "Bishop b5 tekan knight c6 yang jaga e5. App ni guna Exchange Variation: Bxc6 terus, rosakkan pawn Hitam, lepas tu main untuk endgame dengan majoriti pawn kingside.",
+      idea: "Bishop b5 tekan knight c6 yang jaga e5. App ni guna Exchange Variation: Bxc6 terus, rosakkan pawn Hitam, lepas tu main untuk endgame dengan pawn majority kingside.",
       pros: ["Antara opening paling kuat untuk Putih, juara dunia pun main", "Exchange Variation kurang teori dan plan dia jelas", "Struktur pawn Putih lebih baik untuk endgame"],
       cons: ["Main line penuh (tanpa Bxc6) antara paling banyak teori dalam chess", "Hitam dapat dua bishop, kau kena pandai main posisi perlahan", "Hanya jadi kalau Hitam balas 1...e5"],
       fit: "Pemain 1400 ke atas yang suka game strategik dan endgame.",
@@ -27,7 +27,7 @@ export default {
     id: 'rl-exch', cat: 'rep-ruy', hero: 'w', name: 'Exchange Variation', opening: 'Ruy Lopez, Exchange', win: 'setup',
     idea: 'Tukar bishop dengan knight c6 untuk rosakkan pawn dia. Endgame biasanya sedap untuk kau.',
     pgn: `1. e4 e5 2. Nf3 Nc6 3. Bb5 {Serang knight yang jaga e5.} a6 4. Bxc6 {Exchange Variation: tukar terus.} dxc6 {Pawn c dia berganda.} 5. O-O {Kenapa tak Nxe5 terus? Sebab ...Qd4 atau ...Qe7 dapat balik pawn. Castle dulu.} Bg4 {Pin knight f3 ke queen.} 6. h3 Bxf3 7. Qxf3 Nf6 8. d3 {Jaga e4. Lepas ni Nd2 ke c4, dan Be3.}`,
-    note: 'Bila tukar queen, majoriti pawn kingside kau (4 lawan 3) boleh buat passed pawn. Pawn berganda dia susah nak buat benda yang sama.',
+    note: 'Bila tukar queen, pawn majority kingside kau (4 lawan 3) boleh buat passed pawn. Doubled pawn dia susah nak buat benda yang sama.',
   },
   {
     id: 'rl-defend', cat: 'rep-ruy', hero: 'w', name: 'Dia jaga e5 dengan ...Bd6', opening: 'Ruy Lopez, Exchange', win: 'setup',

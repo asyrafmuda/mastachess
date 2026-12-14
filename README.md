@@ -70,7 +70,7 @@ Butang **Practice** drill line dalam opening yang sama ikut giliran rawak sampai
 
 **Kira dalam kepala** (`#kira`, `#kira-<level>`, tab Kira dalam Puzzle): selesaikan puzzle tanpa papan bergerak. Papan kekal pada posisi awal; tekan petak asal lalu petak tuju untuk setiap move, move lawan ditulis je. 4 level: Bayang 1 move (move lawan pertama tak ditunjuk), Kira 2 move, Bayang + kira 2, Kira 3 move. 10 puzzle satu pusingan; dapat 6 untuk buka level seterusnya. Intip tunjuk posisi sebenar sekejap (soalan tu tak dikira betul). Lepas setiap soalan papan main semula seluruh line.
 
-**Laluan belajar** (9 tahap): Kenal papan dan piece, Peraturan main, Mata taktik (puzzle ikut tema), Buka game dengan betul, Main lawan bot, Middlegame dan strategi (semak ugutan lawan, kawal tengah, castle, baiki piece paling teruk, outpost, fail terbuka, rook di rank 7, awas back rank, bishop baik dan jahat, pawn terpencil, passed pawn, tukar piece bila menang material, plan London, plan Caro-Kann), Endgame wajib, Repertoire sendiri, Ke 1500.
+**Laluan belajar** (9 tahap): Kenal papan dan piece, Peraturan main, Mata taktik (puzzle ikut tema), Buka game dengan betul, Main lawan bot, Middlegame dan strategi (semak threat lawan, kawal tengah, castle, baiki piece paling teruk, outpost, open file, rook di rank 7, awas back rank, good bishop dan bad bishop, isolated pawn, passed pawn, tukar piece bila menang material, plan London, plan Caro-Kann), Endgame wajib, Repertoire sendiri, Ke 1500.
 
 **Ulangan berjadual**: Practice bersih = line keluar balik lepas 1, 3, 7, 14, 30, 60 hari. Silap = ulang esok. Puzzle yang salah pun keluar balik ikut jadual. Utama tunjuk kad **Ulang hari ni**.
 
@@ -171,6 +171,10 @@ Project Supabase percuma pause kalau seminggu takde aktiviti. Dua benda jaga dia
 
 - App panggil `public_settings()` setiap kali dibuka (paling kerap sekali setiap 6 jam), dan semua progress pemain yang log masuk (rating puzzle, game, line, endgame) dihantar ke table `kids` beberapa saat lepas setiap latihan.
 - `keepalive/`: Cloudflare Worker yang panggil Supabase sekali sehari (cron). Deploy: `cd keepalive && npx wrangler deploy`. Buka URL worker tu untuk semak: `ok 200` bermaksud Supabase jalan.
+
+## Istilah catur
+
+Istilah catur yang pemain Malaysia biasa guna dalam English kekal English: good bishop, bad bishop, isolated pawn, doubled pawn, open file, semi-open, rank 7, back rank, bishop pair, pawn chain, pawn majority, sacrifice, fork, pin, skewer, discovered attack, hanging piece, trapped piece, deflection, attraction, intermezzo, quiet move, key square, opposition, square of the pawn, rook pawn, outside passed pawn, Lucena bridge, opposite-colour bishop. Ayat dan penerangan dalam BM. Nama piece dalam English (king, queen, rook, bishop, knight, pawn); nama BM (Raja, Menteri, Tir, Gajah, Kuda, Bidak) cuma sebagai subtajuk dalam pelajaran asas untuk budak. Jangan terjemah literal (contoh "bishop jahat", "fail terbuka", "korban").
 
 ## Cara tambah benda
 

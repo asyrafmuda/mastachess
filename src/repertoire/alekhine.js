@@ -28,7 +28,7 @@ export default {
   {
     id: 'ak-exch', cat: 'rep-ale', hero: 'b', name: 'Dia tukar: Exchange 5.exd6', opening: 'Alekhine, Exchange', win: 'setup',
     idea: 'Lawan 4.c4 Nb6 5.exd6, ambil dengan pawn c. Bishop ke g7, castle.',
-    pgn: `1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. c4 Nb6 5. exd6 {Exchange.} cxd6 {Ambil dengan pawn c: struktur kukuh.} 6. Nc3 g6 7. Be3 Bg7 8. Rc1 O-O {Raja selamat. Bishop g7 tekan d4.}`,
+    pgn: `1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. c4 Nb6 5. exd6 {Exchange.} cxd6 {Ambil dengan pawn c: struktur kukuh.} 6. Nc3 g6 7. Be3 Bg7 8. Rc1 O-O {King selamat. Bishop g7 tekan d4.}`,
     note: 'Engine bagi Putih sedikit kelebihan. Plan: ...Nc6, ...e5 atau ...Bf5, tekan d4.',
   },
   {

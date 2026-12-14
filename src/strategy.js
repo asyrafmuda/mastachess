@@ -24,8 +24,8 @@ export const STRATEGY = [
         text: 'Putih jalan. Knight dan bishop kingside dah keluar. Langkah seterusnya?', hint: 'King masih di e1. Laluan ke g1 dah kosong.',
         why: 'Castle: king selamat di g1 dan rook h1 terus masuk main.' },
       { kind: 'goal', goal: 'move', ok: ['O-O'], fen: 'r2qk2r/pp1nbppp/2p1pn2/8/3P1B2/3Q1NN1/PPP2PPP/R3R1K1 b kq - 5 11',
-        text: 'Hitam jalan. Rook Putih dah di e1, fail e mungkin terbuka. Selamatkan king.', hint: 'King hitam masih di e8, betul-betul atas fail e.',
-        why: 'Castle sebelum fail e terbuka. King selamat dan rook f8 boleh ke d8 atau e8.' },
+        text: 'Hitam jalan. Rook Putih dah di e1, file e mungkin terbuka. Selamatkan king.', hint: 'King hitam masih di e8, betul-betul atas file e.',
+        why: 'Castle sebelum file e terbuka. King selamat dan rook f8 boleh ke d8 atau e8.' },
     ],
   },
   {
@@ -40,20 +40,20 @@ export const STRATEGY = [
     ],
   },
   {
-    id: 'failterbuka', name: 'Fail terbuka', sub: 'Rook di jalan kosong', piece: 'rook',
-    intro: ['Rook kuat bila takde pawn di depan dia. Fail yang takde pawn langsung dipanggil fail terbuka.', 'Siapa letak rook di fail terbuka dulu, dia yang kawal. Lepas tu rook boleh masuk ke baris ke-7 lawan.'],
+    id: 'failterbuka', name: 'Open file', sub: 'Rook di jalan kosong', piece: 'rook',
+    intro: ['Rook kuat bila takde pawn di depan dia. File yang takde pawn langsung dipanggil open file.', 'Siapa letak rook di open file dulu, dia yang kawal. Lepas tu rook boleh masuk ke rank 7 lawan.'],
     stages: [
       { kind: 'goal', goal: 'move', ok: ['Rad1', 'Rfd1'], fen: 'r4rk1/ppq2ppp/2p1b3/4p3/4P3/4B3/PPP1QPPP/R4RK1 w - - 0 16',
-        text: 'Putih jalan. Satu fail dah terbuka sepenuhnya. Letak rook kat situ.', hint: 'Fail mana yang takde pawn langsung?',
-        why: 'Fail d terbuka. Rook d1 kawal fail tu dan cuba masuk ke d7.' },
+        text: 'Putih jalan. Satu file dah terbuka sepenuhnya. Letak rook kat situ.', hint: 'File mana yang takde pawn langsung?',
+        why: 'File d terbuka. Rook d1 kawal file tu dan cuba masuk ke d7.' },
       { kind: 'goal', goal: 'move', ok: ['Rd7'], fen: '2r3k1/pp3ppp/8/8/8/7P/PP3PP1/3R2K1 w - - 0 25',
-        text: 'Rook kau dah kawal fail d. King kau ada lubang di h2, jadi selamat. Masuk ke baris ke-7.', hint: 'Baris ke-7 Hitam penuh dengan pawn yang belum gerak.',
-        why: 'Rook di baris ke-7 serang pawn b7 dan f7, dan kurung king hitam di baris belakang.' },
+        text: 'Rook kau dah kawal file d. King kau ada lubang di h2, jadi selamat. Masuk ke rank 7.', hint: 'Rank 7 Hitam penuh dengan pawn yang belum gerak.',
+        why: 'Rook di rank 7 serang pawn b7 dan f7, dan kurung king hitam di back rank.' },
     ],
   },
   {
-    id: 'bishop', name: 'Bishop baik dan jahat', sub: 'Tengok warna pawn', piece: 'bishop',
-    intro: ['Bishop jahat: pawn sendiri berdiri atas petak warna sama dengan bishop, jadi bishop terhalang.', 'Bishop baik: pawn sendiri atas warna lain, jadi jalan bishop terbuka. Bila boleh, tukar bishop jahat kau.'],
+    id: 'bishop', name: 'Good bishop dan bad bishop', sub: 'Tengok warna pawn', piece: 'bishop',
+    intro: ['Bad bishop: pawn sendiri berdiri atas petak warna sama dengan bishop, jadi bishop terhalang.', 'Good bishop: pawn sendiri atas warna lain, jadi jalan bishop terbuka. Bila boleh, tukar bad bishop kau.'],
     stages: [
       { kind: 'tap', sq: 'e3', fen: 'r1bq1rk1/pp2npbp/3p2p1/2pPp3/2P1P3/2N1B3/PP2BPPP/R2Q1RK1 w - - 0 10',
         text: 'Pawn Putih di c4, d5 dan e4 semua atas petak cerah. Tekan bishop Putih yang BAIK.', why: 'Bishop e3 atas petak gelap, jadi pawn cerah tak halang dia. Bishop e2 pula terhalang oleh pawn sendiri.' },
@@ -62,8 +62,8 @@ export const STRATEGY = [
     ],
   },
   {
-    id: 'terpencil', name: 'Pawn terpencil', sub: 'Sekat dan serang', piece: 'pawn',
-    intro: ['Pawn terpencil: takde pawn kawan di fail sebelah, jadi takde pawn boleh jaga dia.', 'Cara lawan: letak knight betul-betul depan pawn tu. Pawn tak boleh jalan, dan takde pawn boleh halau knight.'],
+    id: 'terpencil', name: 'Isolated pawn', sub: 'Sekat dan serang', piece: 'pawn',
+    intro: ['Isolated pawn: takde pawn kawan di file sebelah, jadi takde pawn boleh jaga dia.', 'Cara lawan: letak knight betul-betul depan pawn tu. Pawn tak boleh jalan, dan takde pawn boleh halau knight.'],
     stages: [
       { kind: 'goal', goal: 'move', ok: ['Nd4'], fen: 'r2q1rk1/pp2bppp/2n2n2/3p4/8/2N1PN2/PP2BPPP/R2Q1RK1 w - - 0 11',
         text: 'Pawn d5 Hitam terpencil. Sekat dia dengan knight.', hint: 'Petak tepat depan pawn d5 ialah d4.',
@@ -89,20 +89,20 @@ export const STRATEGY = [
     ],
   },
   {
-    id: 'plancaro', name: 'Plan Caro-Kann Advance', sub: 'Pukul rantai dengan ...c5', piece: 'pawn',
-    intro: ['Dalam Caro-Kann Advance, Putih ada rantai pawn d4 dan e5.', 'Plan Hitam: pukul pangkal rantai (d4) dengan ...c5. Kalau pangkal jatuh, rantai tu lemah.'],
+    id: 'plancaro', name: 'Plan Caro-Kann Advance', sub: 'Pukul pawn chain dengan ...c5', piece: 'pawn',
+    intro: ['Dalam Caro-Kann Advance, Putih ada pawn chain d4 dan e5.', 'Plan Hitam: pukul pangkal pawn chain (d4) dengan ...c5. Kalau pangkal jatuh, pawn chain tu lemah.'],
     stages: [
       { kind: 'goal', goal: 'move', ok: ['c5'], fen: 'rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQK2R b KQkq - 1 5',
-        text: 'Hitam jalan. Pawn d4 dan e5 Putih ialah rantai. Pukul pangkal dia.', hint: 'Pangkal rantai ialah d4. Pawn c6 boleh serang dia.',
-        why: '...c5 serang d4, pangkal rantai pawn Putih. Ni idea utama Hitam lawan Advance.' },
+        text: 'Hitam jalan. Pawn d4 dan e5 Putih ialah pawn chain. Pukul pangkal dia.', hint: 'Pangkal pawn chain ialah d4. Pawn c6 boleh serang dia.',
+        why: '...c5 serang d4, pangkal pawn chain Putih. Ni idea utama Hitam lawan Advance.' },
     ],
   },
   {
-    id: 'ugutan', name: 'Tanya: apa lawan nak buat?', sub: 'Semak ugutan dulu', piece: 'queen',
-    intro: ['Sebelum setiap move, tanya satu soalan: kalau lawan dapat jalan sekali lagi, apa dia akan buat?', 'Kalau dia ada ugutan (makan piece, mate, fork), urus ugutan tu dulu. Baru buat plan kau.'],
+    id: 'ugutan', name: 'Tanya: apa lawan nak buat?', sub: 'Semak threat dulu', piece: 'queen',
+    intro: ['Sebelum setiap move, tanya satu soalan: kalau lawan dapat jalan sekali lagi, apa dia akan buat?', 'Kalau dia ada threat (makan piece, mate, fork), urus threat tu dulu. Baru buat plan kau.'],
     stages: [
       { kind: 'goal', goal: 'move', ok: ['O-O'], fen: 'r1b1k2r/pppp1ppp/2n5/2b1p3/2B1P1q1/2NP1N2/PPP2PPP/R2QK2R w KQkq - 0 7',
-        text: 'Putih jalan. Queen Hitam di g4 ugut makan pawn g2, lepas tu rook h1. Urus ugutan tu dengan move yang juga bagus untuk kau.', hint: 'Kalau king kau ada di g1, siapa yang jaga g2?',
+        text: 'Putih jalan. Queen Hitam di g4 ugut makan pawn g2, lepas tu rook h1. Urus threat tu dengan move yang juga bagus untuk kau.', hint: 'Kalau king kau ada di g1, siapa yang jaga g2?',
         why: 'Castle: king selamat dan sekarang jaga g2. Rook h1 pun dah tak boleh dimakan.' },
       { kind: 'goal', goal: 'move', ok: ['Be2', 'Bd3', 'Bb3', 'Bb5'], fen: 'r1bq1rk1/ppp2ppp/3p1n2/4n3/2B1P3/2N5/PPP2PPP/R1BQ1RK1 w - - 0 8',
         text: 'Putih jalan. Hitam baru main ...Ne5. Apa yang knight tu serang?', hint: 'Tengok petak yang knight e5 boleh lompat. Ada bishop kau di situ.',
@@ -123,7 +123,7 @@ export const STRATEGY = [
     intro: ['Rank 7 (rank 2 untuk Hitam) penuh dengan pawn lawan yang belum jalan. Rook di sana serang semuanya dari tepi.', 'Rook di rank 7 juga kurung king lawan di rank 8.'],
     stages: [
       { kind: 'goal', goal: 'move', ok: ['Rd7'], fen: 'r5k1/1p3ppp/p7/8/8/1P6/P4PPP/3R2K1 w - - 0 1',
-        text: 'Putih jalan. Fail d terbuka. Bawa rook ke tempat paling aktif.', hint: 'Fail d kosong sampai ke rank 7 Hitam.',
+        text: 'Putih jalan. File d terbuka. Bawa rook ke tempat paling aktif.', hint: 'File d kosong sampai ke rank 7 Hitam.',
         why: 'Rd7 serang b7 dan f7 sekali gus, dan kurung king Hitam. Rook Hitam di a8 terhalang pawn a6, jadi dia tak boleh terus check di rank 1.' },
     ],
   },
@@ -141,7 +141,7 @@ export const STRATEGY = [
     intro: ['Bila kau lebih piece, setiap tukar buat kelebihan kau lebih besar. Satu knight lebih dalam endgame mudah menang.', 'Piece lawan yang tinggal ialah peluang dia untuk serang balik. Tukar piece dia, bukan pawn.'],
     stages: [
       { kind: 'goal', goal: 'move', ok: ['Rxc8+'], fen: '2r3k1/5ppp/p3b3/1p6/8/1P2B1N1/P4PPP/2R3K1 w - - 0 1',
-        text: 'Putih jalan. Putih lebih satu knight. Rook dua-dua berdepan di fail c. Apa yang paling mudah?', hint: 'Tukar rook. Hitam terpaksa balas makan.',
+        text: 'Putih jalan. Putih lebih satu knight. Rook dua-dua berdepan di file c. Apa yang paling mudah?', hint: 'Tukar rook. Hitam terpaksa balas makan.',
         why: 'Rxc8+ Bxc8: rook hilang, Putih masih lebih knight dan Hitam dah takde rook untuk ganggu. Lepas ni bawa king ke tengah dan menang.' },
     ],
   },

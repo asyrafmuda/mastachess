@@ -20,7 +20,7 @@ function ago(t) {
 }
 
 // Gambar resit dikecilkan (JPEG, sisi paling panjang 1600px) supaya laju upload dengan line perlahan.
-// Kalau browser tak dapat baca gambar (contoh HEIC dalam Chrome) atau PDF, hantar fail asal.
+// Kalau browser tak dapat baca gambar (contoh HEIC dalam Chrome) atau PDF, hantar file asal.
 async function shrink(file) {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 400 * 1024) return file;
   try {
@@ -164,13 +164,13 @@ export default {
     if (el.id !== 'pro-file') return;
     const f = el.files && el.files[0];
     if (!f) return;
-    if (f.size > 15 * 1024 * 1024) { P.err = 'Fail terlalu besar. Pilih gambar lain.'; render(); return; }
+    if (f.size > 15 * 1024 * 1024) { P.err = 'File terlalu besar. Pilih gambar lain.'; render(); return; }
     P.err = ''; P.busy = 'prep'; render();
     const out = await shrink(f);
     if (P.preview) URL.revokeObjectURL(P.preview);
     P.file = out; P.fname = f.name || 'resit';
     P.preview = /^image\/(jpeg|png|webp|gif)$/.test(out.type) ? URL.createObjectURL(out) : '';
-    if (out.size > 6 * 1024 * 1024) { P.err = 'Fail terlalu besar. Hantar gambar bawah 6 MB.'; P.file = null; }
+    if (out.size > 6 * 1024 * 1024) { P.err = 'File terlalu besar. Hantar gambar bawah 6 MB.'; P.file = null; }
     P.busy = ''; render();
   },
   actions: {

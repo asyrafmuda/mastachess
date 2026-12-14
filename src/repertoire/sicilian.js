@@ -3,7 +3,7 @@ export default {
   cat: { id: 'rep-sic', name: 'Repertoire: Sicilian Defense (Hitam)', short: 'Sicilian Defense', hero: 'b', show: 2,
     // Level 1 Kenal, 2 Line utama, 3 Lawan buat lain. Level 4 (plan + puzzle) dan 5 (ujian) dibina dari data ni.
     levels: [["sic-kenal"], ["sic-ad-d5", "sic-ital", "sic-alapin"], ["sic-ital-ng5", "sic-rossolimo", "sic-ad-swap", "sic-ad-qd4", "sic-ad-fork", "sic-qxd4"]],
-    plan: ["Bishop g7 ialah piece paling kuat. Jangan tukar dia dengan mudah.", "Cari peluang ...d5 untuk buka tengah. Itu move pembebasan dalam Accelerated Dragon.", "Rook ke c-file. Tekan pawn c2 dan c3, dan kadang-kadang korban kualiti di c3."],
+    plan: ["Bishop g7 ialah piece paling kuat. Jangan tukar dia dengan mudah.", "Cari peluang ...d5 untuk buka tengah. Itu move pembebasan dalam Accelerated Dragon.", "Rook ke c-file. Tekan pawn c2 dan c3, dan kadang-kadang sacrifice kualiti di c3."],
     info: {
       nick: "Sicilian",
       moves: "1.e4 c5",
@@ -40,13 +40,13 @@ export default {
   {
     id: 'sic-rossolimo', cat: 'rep-sic', hero: 'b', name: 'Rossolimo: Bb5', opening: 'Sicilian, Rossolimo', win: 'setup',
     idea: 'Kalau dia tukar Bxc6, makan dengan pawn d. Kau dapat dua bishop dan line terbuka.',
-    pgn: `1. e4 c5 2. Nf3 Nc6 3. Bb5 {Rossolimo. Dia nak tukar knight c6.} g6 4. Bxc6 dxc6 {Makan ke arah luar: d-file terbuka untuk queen dan rook, bishop c8 dapat jalan.} 5. O-O Bg7 6. d3 Nf6 7. Bg5 O-O {Castle. Kau ada pasangan bishop.}`,
+    pgn: `1. e4 c5 2. Nf3 Nc6 3. Bb5 {Rossolimo. Dia nak tukar knight c6.} g6 4. Bxc6 dxc6 {Makan ke arah luar: d-open file untuk queen dan rook, bishop c8 dapat jalan.} 5. O-O Bg7 6. d3 Nf6 7. Bg5 O-O {Castle. Kau ada bishop pair.}`,
     note: 'Plan: ...Qc7 atau ...Ne8 ke d6, ...e5, dan bishop c8 ke e6 atau g4.',
   },
   {
     id: 'sic-ad-swap', cat: 'rep-sic', hero: 'b', name: 'Acc. Dragon: dia tukar Nxc6', opening: 'Sicilian, Accelerated Dragon', win: 'setup',
     idea: 'Kalau dia tukar Nxc6, makan dengan pawn b. Develop ...Bg7, ...Qc7, ...Nf6.',
-    pgn: `1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 {Open Sicilian.} g6 {Accelerated Dragon. Fianchetto sebelum ...d6.} 5. Nxc6 bxc6 {Makan ke arah tengah. b-file terbuka untuk rook kau.} 6. Nc3 Bg7 7. Bc4 Qc7 {Queen kawal e5 dan sedia ...Nf6.} 8. O-O Nf6 9. Re1 d6 {Struktur kukuh. Plan: castle, ...Rb8 tekan b-file.}`,
+    pgn: `1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 {Open Sicilian.} g6 {Accelerated Dragon. Fianchetto sebelum ...d6.} 5. Nxc6 bxc6 {Makan ke arah tengah. b-open file untuk rook kau.} 6. Nc3 Bg7 7. Bc4 Qc7 {Queen kawal e5 dan sedia ...Nf6.} 8. O-O Nf6 9. Re1 d6 {Struktur kukuh. Plan: castle, ...Rb8 tekan b-file.}`,
     note: 'Posisi seimbang. Bishop g7 dan b-file yang terbuka ialah senjata kau.',
   },
   {
@@ -65,7 +65,7 @@ export default {
     id: 'sic-ad-d5', cat: 'rep-sic', hero: 'b', name: 'Acc. Dragon: ...d5 terus', opening: 'Sicilian, Accelerated Dragon', win: 'setup',
     idea: 'Lawan setup f3 + Qd2, terus ...d5 dalam satu move. Itu kelebihan Accelerated Dragon.',
     pgn: `1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. f3 {Setup Yugoslav: f3, Qd2, O-O-O.} O-O 8. Qd2 d5! {Pukul centre terus. Sebab kau belum main ...d6, ...d5 sekali jalan je.} 9. exd5 Nxd5 {Knight kau kat tengah. Engine bagi Hitam sedikit kelebihan.}`,
-    note: 'Lepas ...Nxd5, kalau dia tukar Nxc6 bxc6 dan Nxd5 cxd5, kau ada pawn centre yang kuat dan b-file terbuka.',
+    note: 'Lepas ...Nxd5, kalau dia tukar Nxc6 bxc6 dan Nxd5 cxd5, kau ada pawn centre yang kuat dan b-open file.',
   },
   {
     id: 'sic-qxd4', cat: 'rep-sic', hero: 'b', name: 'Dia makan Qxd4 awal', opening: 'Sicilian', win: 'setup',

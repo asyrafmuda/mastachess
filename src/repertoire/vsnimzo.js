@@ -3,7 +3,7 @@ export default {
   cat: { id: 'rep-xnimzo', name: 'Repertoire: Lawan Nimzo-Indian, 4.Qc2 (Putih)', short: 'Lawan Nimzo-Indian', hero: 'w', show: 6,
     // Level 1 Kenal, 2 Line utama, 3 Lawan buat lain. Level 4 (plan + puzzle) dan 5 (ujian) dibina dari data ni.
     levels: [["xn-kenal"], ["xn-d5", "xn-c5"], ["xn-nc6", "xn-d5b"]],
-    plan: ["4.Qc2 jaga knight c3, jadi pawn kau tak jadi berganda.", "Main a3 untuk tanya bishop b4. Lepas tukar, kau dapat pasangan bishop.", "Pin knight f6 dengan Bg5, dan sedia e4 dengan f3 dan e3."],
+    plan: ["4.Qc2 jaga knight c3, jadi pawn kau tak jadi berganda.", "Main a3 untuk tanya bishop b4. Lepas tukar, kau dapat bishop pair.", "Pin knight f6 dengan Bg5, dan sedia e4 dengan f3 dan e3."],
     info: {
       moves: "1.d4 Nf6 2.c4 e6 3.Nc3 Bb4 4.Qc2",
       vs: "1...Nf6 dan 3...Bb4",
@@ -11,8 +11,8 @@ export default {
       level: 3,
       theory: 2,
       pick: false,
-      idea: "Lawan Nimzo-Indian, main 4.Qc2. Queen jaga c3 supaya pawn tak berganda. Lepas a3 dan tukar, kau dapat pasangan bishop.",
-      pros: ["Pawn struktur kekal sihat", "Pasangan bishop untuk jangka panjang", "Line yang dimain juara dunia"],
+      idea: "Lawan Nimzo-Indian, main 4.Qc2. Queen jaga c3 supaya pawn tak berganda. Lepas a3 dan tukar, kau dapat bishop pair.",
+      pros: ["Pawn struktur kekal sihat", "Bishop pair untuk jangka panjang", "Line yang dimain juara dunia"],
       cons: ["Queen keluar awal, develop sikit lambat", "Hitam boleh pukul dengan ...c5 atau ...d5 dengan cepat"],
       fit: "Pemain 1.d4 dan Queen's Gambit yang sanggup belajar plan.",
     },
@@ -21,7 +21,7 @@ export default {
   {
     id: 'xn-kenal', cat: 'rep-xnimzo', hero: 'w', name: 'Kenal 4.Qc2: lawan ...b6', opening: 'Nimzo-Indian, Classical', win: 'setup',
     idea: 'Main 4.Qc2 dan a3. Lepas tukar, Qxc3, Bg5, e3 dan f3. Lepas tu Bd3.',
-    pgn: `1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 {Nimzo-Indian: pin knight c3.} 4. Qc2 {Classical: queen jaga c3.} O-O 5. a3 {Tanya bishop.} Bxc3+ 6. Qxc3 {Pasangan bishop milik kau.} b6 7. Bg5 {Pin knight f6.} Bb7 8. e3 d6 9. f3 {Halang ...Ne4 dan sedia e4.} Nbd7 10. Bd3 {Semua piece keluar.}`,
+    pgn: `1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 {Nimzo-Indian: pin knight c3.} 4. Qc2 {Classical: queen jaga c3.} O-O 5. a3 {Tanya bishop.} Bxc3+ 6. Qxc3 {Bishop pair milik kau.} b6 7. Bg5 {Pin knight f6.} Bb7 8. e3 d6 9. f3 {Halang ...Ne4 dan sedia e4.} Nbd7 10. Bd3 {Semua piece keluar.}`,
     note: 'Engine kata seimbang. Plan: Ne2, castle, lepas tu e4.',
   },
   {

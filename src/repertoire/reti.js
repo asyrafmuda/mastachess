@@ -3,7 +3,7 @@ export default {
   cat: { id: 'rep-reti', name: 'Repertoire: Réti Opening (Putih)', short: 'Réti Opening', hero: 'w', show: 3,
     // Level 1 Kenal, 2 Line utama, 3 Lawan buat lain. Level 4 (plan + puzzle) dan 5 (ujian) dibina dari data ni.
     levels: [["re-kenal"], ["re-c6", "re-d4"], ["re-dxc4", "re-nf6", "re-bg4"]],
-    plan: ["Tekan tengah dari tepi: c4, g3, Bg2, dan kadang b3 dan Bb2.", "Biarkan Hitam ambil tengah dengan pawn, lepas tu pukul dengan c4, e3 atau d4.", "Bishop g2 dan b2 tembak diagonal panjang ke raja dan tengah Hitam."],
+    plan: ["Tekan tengah dari tepi: c4, g3, Bg2, dan kadang b3 dan Bb2.", "Biarkan Hitam ambil tengah dengan pawn, lepas tu pukul dengan c4, e3 atau d4.", "Bishop g2 dan b2 tembak diagonal panjang ke king dan tengah Hitam."],
     info: {
       moves: "1.Nf3 d5 2.c4",
       style: "Positional",

@@ -11,9 +11,9 @@ export default {
       level: 2,
       theory: 2,
       pick: false,
-      idea: "Lawan King's Indian, bina tengah besar dan develop klasik. Bila Hitam tutup tengah, kau serang di queenside sebelum dia serang raja kau.",
+      idea: "Lawan King's Indian, bina tengah besar dan develop klasik. Bila Hitam tutup tengah, kau serang di queenside sebelum dia serang king kau.",
       pros: ["Develop semula jadi, mudah faham", "Ruang besar di tengah", "Engine bagi Putih sedikit kelebihan dalam semua line"],
-      cons: ["Hitam serang raja kau dengan ...f5, ...f4 dan ...g5. Kena laju di queenside", "Ada juga Grünfeld (3...d5) yang lain sikit"],
+      cons: ["Hitam serang king kau dengan ...f5, ...f4 dan ...g5. Kena laju di queenside", "Ada juga Grünfeld (3...d5) yang lain sikit"],
       fit: "Pemain Queen's Gambit atau 1.d4 yang suka tengah besar.",
     },
   },
@@ -26,8 +26,8 @@ export default {
   },
   {
     id: 'xk-exd4', cat: 'rep-xkid', hero: 'w', name: 'Dia buka tengah: 7...exd4', opening: "King's Indian, Classical", win: 'setup',
-    idea: 'Lawan ...exd4, ambil dengan knight. Jaga e4 dengan f3 dan undur raja ke h1.',
-    pgn: `1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O exd4 {Buka tengah.} 8. Nxd4 Re8 {Tekan e4.} 9. f3 {Jaga e4 dengan pawn.} c6 10. Kh1 {Raja keluar dari diagonal g1-a7.}`,
+    idea: 'Lawan ...exd4, ambil dengan knight. Jaga e4 dengan f3 dan undur king ke h1.',
+    pgn: `1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O exd4 {Buka tengah.} 8. Nxd4 Re8 {Tekan e4.} 9. f3 {Jaga e4 dengan pawn.} c6 10. Kh1 {King keluar dari diagonal g1-a7.}`,
     note: 'Engine bagi Putih sedikit kelebihan. Plan: Be3, Qd2 dan Rad1. Pawn d6 dia lemah.',
   },
   {
@@ -51,7 +51,7 @@ export default {
   {
     id: 'xk-grun', cat: 'rep-xkid', hero: 'w', name: 'Dia main Grünfeld: 3...d5', opening: 'Grünfeld, Exchange', win: 'setup',
     idea: 'Lawan 3...d5, tukar cxd5 dan e4 kejar knight. Lepas ...Nxc3 bxc3, Nf3, Rb1 dan Be2.',
-    pgn: `1. d4 Nf6 2. c4 g6 3. Nc3 d5 {Grünfeld: pukul tengah terus.} 4. cxd5 Nxd5 5. e4 {Kejar knight.} Nxc3 6. bxc3 Bg7 7. Nf3 {Tengah besar: c3, d4, e4.} c5 8. Rb1 {Rook ke fail b, tekan b7.} O-O 9. Be2 {Sedia castle.}`,
+    pgn: `1. d4 Nf6 2. c4 g6 3. Nc3 d5 {Grünfeld: pukul tengah terus.} 4. cxd5 Nxd5 5. e4 {Kejar knight.} Nxc3 6. bxc3 Bg7 7. Nf3 {Tengah besar: c3, d4, e4.} c5 8. Rb1 {Rook ke file b, tekan b7.} O-O 9. Be2 {Sedia castle.}`,
     note: 'Engine bagi Putih sedikit kelebihan. Plan: castle, Be3 dan d5. Jaga pawn d4 yang Hitam serang.',
   },
   ],

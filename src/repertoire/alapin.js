@@ -11,7 +11,7 @@ export default {
       level: 1,
       theory: 2,
       pick: false,
-      idea: "Lawan Sicilian, main 2.c3 untuk sedia d4. Kau dapat dua pawn di tengah, atau posisi dengan pawn terpencil yang senang difahami.",
+      idea: "Lawan Sicilian, main 2.c3 untuk sedia d4. Kau dapat dua pawn di tengah, atau posisi dengan isolated pawn yang senang difahami.",
       pros: ["Elak teori Open Sicilian yang sangat panjang", "Plan jelas: d4 dan centre besar", "Pasangan baik untuk Italian, Ruy Lopez, Scotch atau Vienna"],
       cons: ["Hitam yang biasa dengan 2...d5 atau 2...Nf6 boleh sama rata", "Knight b1 tak boleh ke c3 awal"],
       fit: "Pemain 1.e4 yang perlukan jawapan senang lawan Sicilian.",

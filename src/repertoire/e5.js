@@ -3,7 +3,7 @@ export default {
   cat: { id: 'rep-e5', name: 'Repertoire: 1...e5 Open Game (Hitam)', short: '1...e5 Open Game', hero: 'b', show: 6,
     // Level 1 Kenal, 2 Line utama, 3 Lawan buat lain. Level 4 (plan + puzzle) dan 5 (ujian) dibina dari data ni.
     levels: [["e5-kenal"], ["e5-pian", "e5-ruy"], ["e5-ruyex", "e5-scotch", "e5-vienna", "e5-kg", "e5-4n"]],
-    plan: ["Lawan Italian dan Ruy Lopez: jaga e5, castle, lepas tu ...d5 bila sedia.", "Jangan biar bishop c4 serang f7 percuma. Main ...Nf6, ...d6 dan castle cepat.", "Bila tengah terbuka, guna piece aktif: rook ke e8 tekan fail e."],
+    plan: ["Lawan Italian dan Ruy Lopez: jaga e5, castle, lepas tu ...d5 bila sedia.", "Jangan biar bishop c4 serang f7 percuma. Main ...Nf6, ...d6 dan castle cepat.", "Bila tengah terbuka, guna piece aktif: rook ke e8 tekan file e."],
     info: {
       moves: "1.e4 e5",
       vs: "1.e4",
@@ -34,7 +34,7 @@ export default {
     id: 'e5-ruy', cat: 'rep-e5', hero: 'b', name: 'Lawan Ruy Lopez: line tertutup', opening: 'Ruy Lopez, Chigorin', win: 'setup',
     idea: 'Lawan Bb5, tanya bishop dengan ...a6, lepas tu ...Nf6, ...Be7, ...b5, ...d6, castle, ...Na5 dan ...c5.',
     pgn: `1. e4 e5 2. Nf3 Nc6 3. Bb5 {Ruy Lopez.} a6 {Tanya bishop terus.} 4. Ba4 Nf6 5. O-O Be7 {Tenang. Jangan risau pawn e4 buat masa ni.} 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 {Halau bishop b3.} 10. Bc2 c5 11. d4 Qc7 {Chigorin: sokong e5, dan ruang di queenside.}`,
-    note: 'Engine bagi Putih sedikit kelebihan, biasa dalam Ruy Lopez. Plan: ...Nc6 tekan d4, atau ...cxd4 buka fail c.',
+    note: 'Engine bagi Putih sedikit kelebihan, biasa dalam Ruy Lopez. Plan: ...Nc6 tekan d4, atau ...cxd4 buka file c.',
   },
   {
     id: 'e5-ruyex', cat: 'rep-e5', hero: 'b', name: 'Ruy Lopez Exchange: 4.Bxc6', opening: 'Ruy Lopez, Exchange', win: 'setup',

@@ -44,9 +44,9 @@ export default {
   },
   {
     id: 'xph-hanham', cat: 'rep-xphil', hero: 'w', name: 'Dia main 3...Nd7: Hanham', opening: 'Philidor, Hanham', win: 'setup',
-    idea: 'Lawan 3...Nd7, Bc4 dan castle. Lepas tukar pawn, Ng5 serang f7. Kau dapat pasangan bishop.',
-    pgn: `1. e4 e5 2. Nf3 d6 3. d4 Nd7 {Hanham: jaga e5 dengan knight.} 4. Bc4 c6 5. O-O Be7 6. dxe5 dxe5 7. Ng5 {Bishop dan knight serang f7.} Bxg5 8. Qh5 {Serang f7 dan bishop g5.} Qe7 9. Qxg5 {Kau dapat pasangan bishop.}`,
-    note: 'Engine bagi Putih kelebihan. Plan: Nc3, Be3 dan Rad1. Pasangan bishop kuat bila posisi terbuka.',
+    idea: 'Lawan 3...Nd7, Bc4 dan castle. Lepas tukar pawn, Ng5 serang f7. Kau dapat bishop pair.',
+    pgn: `1. e4 e5 2. Nf3 d6 3. d4 Nd7 {Hanham: jaga e5 dengan knight.} 4. Bc4 c6 5. O-O Be7 6. dxe5 dxe5 7. Ng5 {Bishop dan knight serang f7.} Bxg5 8. Qh5 {Serang f7 dan bishop g5.} Qe7 9. Qxg5 {Kau dapat bishop pair.}`,
+    note: 'Engine bagi Putih kelebihan. Plan: Nc3, Be3 dan Rad1. Bishop pair kuat bila posisi terbuka.',
   },
   ],
 };

@@ -11,7 +11,7 @@ export default {
       theory: 2,
       pick: false,
       idea: "Knight ke c3 dulu, lepas tu f4 (Vienna Gambit) untuk buka f-file dan serang kingside.",
-      pros: ["Ramai lawan level club tak biasa dengan Vienna", "Serangan cepat kat kingside bila f-file terbuka", "Fleksibel: boleh main gambit f4 atau setup tenang"],
+      pros: ["Ramai lawan level club tak biasa dengan Vienna", "Serangan cepat kat kingside bila f-open file", "Fleksibel: boleh main gambit f4 atau setup tenang"],
       cons: ["f4 lemahkan king kau sendiri", "Kalau Hitam tahu balas ...d5, posisi jadi sama rata", "Hanya jadi kalau Hitam balas 1...e5"],
       fit: "Pemain agresif yang suka serang, terutama dalam blitz.",
     },
@@ -51,7 +51,7 @@ export default {
     id: 'vi-symm', cat: 'rep-vienna', hero: 'w', name: 'Simetri (...Nc6, ...Bc5)', opening: 'Vienna Game', win: 'setup',
     idea: 'Lawan tiru setup kau. Develop Bc4 dan d3, lepas tu f4 untuk buka f-file.',
     pgn: `1. e4 e5 2. Nc3 Nc6 3. Bc4 {Bishop aim f7.} Bc5 4. d3 {Jaga e4.} Nf6 5. f4 {Pukul e5. Macam King's Gambit, tapi lebih selamat sebab piece dah keluar.}`,
-    note: 'Lepas ...exf4, ambil balik dengan Bxf4 dan castle. f-file terbuka jadi laluan rook kau ke f7.',
+    note: 'Lepas ...exf4, ambil balik dengan Bxf4 dan castle. f-open file jadi laluan rook kau ke f7.',
   },
   {
     id: 'vi-central', cat: 'rep-vienna', hero: 'w', name: 'Dia main ...d6', opening: 'Vienna Game', win: 'setup',

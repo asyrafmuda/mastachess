@@ -39,7 +39,7 @@ export default {
     id: 'it-copycat', cat: 'rep-italian', hero: 'w', name: 'Dia tiru pin (...Bg4)', opening: 'Italian, Giuoco Pianissimo', win: 'setup',
     idea: 'Bila dia tiru pin kau dengan ...Bg4, lompat Nd5 dulu. Kalau dia lompat ...Nd4, c3 halau, dan gxf3 serang bishop dia.',
     pgn: `1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 Nf6 5. Nc3 d6 6. Bg5 Bg4 {Dia tiru: pin knight kau juga.} 7. Nd5 {Tambah tekanan pada f6.} Nd4 {Dia pun lompat, tekan f3.} 8. c3 {Halau knight d4.} Nxf3+ 9. gxf3 {Paksa: queen tak boleh makan sebab bishop g4. Tapi sekarang pawn f3 serang bishop g4, dan f6 masih kena pin.}`,
-    note: 'Bishop g4 dia kena lari, dan kau ada tekanan kuat pada f6. G-file separuh terbuka untuk rook kau. Engine bagi kau kelebihan.',
+    note: 'Bishop g4 dia kena lari, dan kau ada tekanan kuat pada f6. G-file semi-open untuk rook kau. Engine bagi kau kelebihan.',
   },
   {
     id: 'it-sac', cat: 'rep-italian', hero: 'w', name: 'Sac knight kat g5', opening: 'Italian, Giuoco Pianissimo', win: 'setup',

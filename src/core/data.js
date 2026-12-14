@@ -12,11 +12,11 @@ export const TNAME = { puz: 'Puzzle', drill: 'Drill line', game: 'Game', end: 'E
 export const THEME = {
   mateIn1: 'Mate dalam 1', mateIn2: 'Mate dalam 2', mateIn3: 'Mate dalam 3', mateIn4: 'Mate dalam 4', backRankMate: 'Back rank mate',
   smotheredMate: 'Smothered mate', fork: 'Fork', pin: 'Pin', skewer: 'Skewer', discoveredAttack: 'Discovered attack', doubleCheck: 'Double check',
-  hangingPiece: 'Piece tergantung', trappedPiece: 'Piece terperangkap', deflection: 'Deflection', attraction: 'Attraction', sacrifice: 'Sacrifice',
-  capturingDefender: 'Buang penjaga', intermezzo: 'Zwischenzug', quietMove: 'Quiet move', xRayAttack: 'X-ray', promotion: 'Promotion',
-  advancedPawn: 'Pawn laju', exposedKing: 'King terdedah', kingsideAttack: 'Attack kingside', queensideAttack: 'Attack queenside',
+  hangingPiece: 'Hanging piece', trappedPiece: 'Trapped piece', deflection: 'Deflection', attraction: 'Attraction', sacrifice: 'Sacrifice',
+  capturingDefender: 'Capture the defender', intermezzo: 'Intermezzo', quietMove: 'Quiet move', xRayAttack: 'X-ray', promotion: 'Promotion',
+  advancedPawn: 'Advanced pawn', exposedKing: 'Exposed king', kingsideAttack: 'Attack kingside', queensideAttack: 'Attack queenside',
   endgame: 'Endgame', rookEndgame: 'Rook endgame', pawnEndgame: 'Pawn endgame', bishopEndgame: 'Bishop endgame', knightEndgame: 'Knight endgame',
-  queenEndgame: 'Queen endgame', zugzwang: 'Zugzwang', defensiveMove: 'Move bertahan', clearance: 'Clearance', interference: 'Interference', attackingF2F7: 'Serang f2/f7',
+  queenEndgame: 'Queen endgame', zugzwang: 'Zugzwang', defensiveMove: 'Defensive move', clearance: 'Clearance', interference: 'Interference', attackingF2F7: 'Serang f2/f7',
 };
 export const FILTERS = ['', 'mateIn1', 'mateIn2', 'fork', 'pin', 'discoveredAttack', 'skewer', 'hangingPiece', 'sacrifice', 'endgame'];
 
