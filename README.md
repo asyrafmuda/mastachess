@@ -27,9 +27,9 @@ Kat phone ada tab bar kat bawah, kat laptop ada sidebar kat kiri dengan logo dan
 | Profil | `#profil` | Banyak profil dalam satu device (contoh ayah dan anak-anak, progress berasingan), nama, catatan Elo, bunyi on/off, backup dan pulih |
 | Juara | `#juara`, `#juara-<id>`, `#juara-<id>-teka` | 7 game juara dunia (Morphy, Steinitz, Lasker, Capablanca, Fischer, Kasparov, Carlsen). **Tengok**: move demi move, nota BM untuk move penting, Masta terangkan move lain (engine). **Teka move**: kau main sebagai juara dan teka setiap move dia, dapat peratus. Data dalam `src/champions.js` (move disemak python-chess, nota taktik disemak Stockfish) |
 | Buku | `#buku` | 5 e-book Masta Chess ikut tahap (Jom Main Catur!, Catur: Dari Kosong ke 1200, Juara Catur di Sekolah, Sistem 3×3 Catur, Think Like a Grandmaster) dan pakej 3 buku. Setiap buku ada link ke bahagian app yang sepadan. Butang Tengok buku, Log masuk dan Buku saya buka laman buku (bukucatur.asyrafdev.workers.dev). Senarai dan harga dalam `src/pages/books.js` |
-| Log masuk, Daftar | `#masuk`, `#daftar` | Parent log masuk atau daftar guna no phone. Daftar perlu tanda setuju dengan Privasi dan terma. No belum daftar: tawar daftar dengan no tu, dan sebaliknya |
+| Log masuk, Daftar | `#masuk`, `#daftar` | Log masuk atau daftar guna no phone. Masa daftar pilih siapa yang akan main: *Saya sendiri* (dewasa, remaja, budak sekolah yang ada phone sendiri), *Anak saya*, atau *Saya dan anak*. Kalau main sendiri, isi nama dan username dan profil pemain dibuat terus. Daftar perlu tanda setuju dengan Privasi dan terma. No belum daftar: tawar daftar dengan no tu, dan sebaliknya |
 | Privasi dan terma | `#privasi` | Data apa disimpan, untuk apa, di mana, keselamatan log masuk, anak-anak, padam data, terma guna, email hubungi |
-| Akaun | `#akaun` | Akaun parent dalam cloud (Supabase). Buat username unik untuk setiap anak, tengok progress setiap anak (rating puzzle, puzzle betul, line hafal, endgame, aktif bila), dan pilih siapa main dalam device ni. Progress anak disimpan sendiri ke cloud dan boleh sambung kat device lain. Lihat bahagian **Akaun dan cloud** |
+| Akaun | `#akaun` | Akaun dalam cloud (Supabase). Setiap pemain (diri sendiri atau anak) ada username unik. Tengok progress setiap pemain (rating puzzle, puzzle betul, line hafal, endgame, aktif bila), dan pilih siapa main dalam device ni. Progress setiap pemain disimpan sendiri ke cloud dan boleh sambung kat device lain. Lihat bahagian **Akaun dan cloud** |
 | Panduan | `#panduan` | Install app, plan ke 1500, checklist, corak, kredit |
 
 **Repertoire**: 297 line, 45 opening. Senarai opening ikut senarai course Openings di chess.com (Dis 2026), tapi semua line dan penerangan ditulis sendiri. Page Opening Putih dan Hitam dipecah ikut bahagian (`SECTIONS` dalam `src/repertoire/index.js`).
@@ -100,14 +100,14 @@ Progress disimpan dalam browser (localStorage). Profil pertama guna key `perangk
         board.js         satu papan chessground yang dikongsi semua page
         data.js          line, endgame, kumpulan page Opening (GROUPS)
         store.js         progress dalam localStorage, profil, target harian, streak
-        cloud.js         akaun parent (Supabase): login no phone, anak, sync progress ke cloud
+        cloud.js         akaun (Supabase): login no phone, pemain, sync progress ke cloud
         acct.js          butang Log masuk/Daftar dan menu akaun (sidebar, bar atas Utama)
         engine.js        Stockfish 19 lite (WASM dalam Web Worker) dan analisis
         coach.js         Masta: gred move (Terbaik → Blunder) dan sebab dalam BM
         voice.js         suara Masta
         ui.js            icon, papan mini, senarai move, kad Masta
         util.js          helper kecil
-      pages/             satu fail satu page: home, path, basics, openings, course, lesson, puzzle, pstages, scan (Semak bahaya), calc (Kira dalam kepala), play, duo (2 pemain), analysis, games, endgame, champs (Belajar dari juara), books (Buku Masta Chess), akaun (Akaun parent), auth (Log masuk, Daftar, Privasi), guide, profil
+      pages/             satu fail satu page: home, path, basics, openings, course, lesson, puzzle, pstages, scan (Semak bahaya), calc (Kira dalam kepala), play, duo (2 pemain), analysis, games, endgame, champs (Belajar dari juara), books (Buku Masta Chess), akaun (Akaun), auth (Log masuk, Daftar, Privasi), guide, profil
       basics.js          pelajaran asas untuk budak (kumpul bintang, peraturan)
       strategy.js        pelajaran middlegame dan strategi (posisi disemak Stockfish)
       scan.js            posisi latihan Semak bahaya (dijana oleh tools/scan.py)
@@ -126,17 +126,17 @@ Progress disimpan dalam browser (localStorage). Profil pertama guna key `perangk
 
 ## Akaun dan cloud
 
-Tanpa login, app jalan macam biasa: progress dalam browser je. Bila parent masuk kat `#akaun`, progress anak juga disimpan ke Supabase.
+Tanpa login, app jalan macam biasa: progress dalam browser je. Bila log masuk kat `#akaun`, progress setiap pemain juga disimpan ke Supabase.
 
 - **Butang akaun**: kat sidebar (desktop) dan bar atas Utama (phone dan desktop). Belum masuk: **Log masuk** dan **Daftar**. Dah masuk: butang akaun dengan menu (tukar anak, Akaun, Profil, Privasi, **Log keluar**). Kod dalam `src/core/acct.js`, page dalam `src/pages/auth.js`.
 - **Log keluar**: simpan progress dulu, lepas tu buang profil anak akaun tu dari device (progress selamat dalam cloud). Takde internet dan ada progress belum disimpan: tanya dulu.
-- **Padam akaun**: dalam `#akaun`, panggil fungsi `delete_my_account()` (padam parent dan semua anak dalam cloud). Progress dalam device kekal sebagai profil biasa.
+- **Padam akaun**: dalam `#akaun`, panggil fungsi `delete_my_account()` (padam akaun dan semua pemain dalam cloud). Progress dalam device kekal sebagai profil biasa.
 - **Login**: no phone je (tanpa PIN atau SMS). No phone ditukar jadi email dalaman `60123456789@masta-chess.pages.dev` dan password dijana dari no tu, dalam `src/core/cloud.js`. Sesiapa yang tahu no phone boleh masuk akaun tu, jadi untuk lebih selamat nanti tambah PIN atau SMS OTP.
-- **Anak**: table `kids` (lihat `supabase/schema.sql`): username unik (huruf kecil, nombor, `_`, 3 hingga 20), `summary` (ringkasan untuk parent), `data` (semua progress), `data_at` (masa server bila progress berubah). Row Level Security: parent cuma nampak anak sendiri. Had 10 anak satu akaun.
+- **Pemain**: table `kids` (lihat `supabase/schema.sql`): username unik (huruf kecil, nombor, `_`, 3 hingga 20), `summary` (ringkasan untuk pemilik akaun), `is_self` (pemain ni pemilik akaun sendiri, bukan anak; `supabase/players.sql`), `data` (semua progress), `data_at` (masa server bila progress berubah). Row Level Security: akaun cuma nampak pemain sendiri. Had 10 pemain satu akaun.
 - **Sync**: setiap `save()` dalam `store.js` tandakan ada perubahan; progress dihantar 5 saat lepas tu (paling lambat 30 saat), dan terus bila app ditutup. Bila app dibuka, kalau device lain dah hantar progress lebih baru, app ambil dan muat semula. Kalau dua-dua device ada perubahan, yang lebih banyak latihan menang.
 - **Setup project Supabase baru**: run `supabase/schema.sql` dalam SQL Editor, tutup **Confirm email** (Authentication → Sign In / Providers), lepas tu tukar `SB_URL` dan `SB_KEY` (publishable key) dalam `src/core/cloud.js`.
 - **Hubungi** (page Privasi dan Log masuk): `CONTACT` dalam `src/pages/auth.js`.
-- **Admin**: buka `#admin` (tak ada dalam menu) dan log masuk dengan akaun admin. Tab *Ringkasan*: jumlah parent, anak, anak aktif, carta 30 hari, ciri yang diguna, rating, dan link group komuniti. Tab *Pengguna*: senarai parent (no phone, bila daftar, log masuk terakhir, butang WhatsApp) dengan anak masing-masing (nama, username, rating, puzzle, line, aktif terakhir), carian dan muat turun CSV. Tiada cara jadi admin dari app: tambah admin dalam SQL Editor, `insert into public.admins(uid) select id from auth.users where email = '<emel>';` (`supabase/admin.sql`, `supabase/admin-users.sql`).
+- **Admin**: buka `#admin` (tak ada dalam menu) dan log masuk dengan akaun admin. Tab *Ringkasan*: jumlah akaun, pemain, pemain aktif, carta 30 hari, ciri yang diguna, rating, dan link group komuniti. Tab *Pengguna*: senarai akaun (no phone, nama, bila daftar, log masuk terakhir, butang WhatsApp) dengan pemain masing-masing (nama, username, sendiri atau anak, rating, puzzle, line, aktif terakhir), carian dan muat turun CSV. Tiada cara jadi admin dari app: tambah admin dalam SQL Editor, `insert into public.admins(uid) select id from auth.users where email = '<emel>';` (`supabase/admin.sql`, `supabase/admin-users.sql`, `supabase/players.sql`).
 - **Pelawat**: Cloudflare Web Analytics (tanpa cookie) untuk masta-chess.pages.dev, dihidupkan dalam setting Pages project.
 - **Free plan**: project Supabase percuma akan pause kalau tak ada langsung aktiviti seminggu. Kalau jadi, buka dashboard dan tekan Restore.
 

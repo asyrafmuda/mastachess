@@ -1,6 +1,6 @@
 // Admin panel (#admin): statistik keseluruhan untuk pemilik Masta Chess.
-// Tak ada dalam menu. Admin log masuk dengan emel dan password sendiri, berasingan dari akaun parent
-// (sesi disimpan dalam 'masta.admin', tak kacau sesi parent atau sync progress).
+// Tak ada dalam menu. Admin log masuk dengan emel dan password sendiri, berasingan dari akaun pengguna
+// (sesi disimpan dalam 'masta.admin', tak kacau sesi akaun atau sync progress).
 // Server yang semak siapa admin (supabase/admin.sql dan admin-users.sql). Tiada cara jadi admin
 // dari app: admin ditambah dari Supabase SQL Editor sahaja.
 import { esc } from '../core/util.js';
@@ -100,32 +100,33 @@ const when = (t) => (t ? new Date(t).toLocaleDateString('ms-MY', { day: 'numeric
 const lastDay = (k) => (k ? day(k) : 'belum');
 function match(p, q) {
   if (!q) return true;
-  const hay = [p.phone, showPhone(p.phone), ...p.kids.flatMap((k) => [k.user, k.name])].join(' ').toLowerCase().replace(/[\s-]/g, '');
+  const hay = [p.phone, showPhone(p.phone), p.name || '', ...p.kids.flatMap((k) => [k.user, k.name])].join(' ').toLowerCase().replace(/[\s-]/g, '');
   return hay.includes(q.toLowerCase().replace(/[\s-]/g, ''));
 }
 function usersView() {
   const all = A.users || [], list = all.filter((p) => match(p, A.q.trim()));
   const kids = all.reduce((a, p) => a + p.kids.length, 0);
+  const selfN = all.filter((p) => p.kids.some((k) => k.self)).length;
   const rows = list.map((p) => {
-    const kl = p.kids.length ? p.kids.map((k) => `<li><b>${esc(k.name || k.user)}</b>${k.name && k.name !== k.user ? ` <small>@${esc(k.user)}</small>` : ''}
-        <span>Rating ${n(k.rating)} · ${n(k.solved)} puzzle · ${n(k.lines)} line · aktif ${esc(lastDay(k.last))}</span></li>`).join('') : '<li class="muted">Belum tambah anak</li>';
+    const kl = p.kids.length ? p.kids.map((k) => `<li><b>${esc(k.name || k.user)}</b>${k.name && k.name !== k.user ? ` <small>@${esc(k.user)}</small>` : ''} <em class="ad-who">${k.self ? 'Sendiri' : 'Anak'}</em>
+        <span>Rating ${n(k.rating)} · ${n(k.solved)} puzzle · ${n(k.lines)} line · aktif ${esc(lastDay(k.last))}</span></li>`).join('') : '<li class="muted">Belum ada pemain</li>';
     return `<article class="ad-user">
-      <div class="ad-u-top"><div><b class="ad-phone">${esc(showPhone(p.phone))}</b><small>Daftar ${esc(when(p.created))} · log masuk ${esc(when(p.seen))}</small></div>
+      <div class="ad-u-top"><div><b class="ad-phone">${esc(showPhone(p.phone))}</b>${p.name ? `<small class="ad-pname">${esc(p.name)}</small>` : ''}<small>Daftar ${esc(when(p.created))} · log masuk ${esc(when(p.seen))}</small></div>
         <a class="btn small" href="https://wa.me/${esc(p.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
       <ul class="ad-kids">${kl}</ul></article>`;
   }).join('');
   return `<div class="ad-tools"><label class="field"><span>Cari no phone, nama atau username</span><input id="ad-q" type="search" value="${esc(A.q)}" autocomplete="off"></label>
       <button class="btn" data-act="adcsv" ${all.length ? '' : 'disabled'}>Muat turun CSV</button></div>
-    <p class="ad-note">${n(all.length)} parent, ${n(kids)} anak${A.q ? `. ${n(list.length)} padan carian.` : '.'}</p>
+    <p class="ad-note">${n(all.length)} akaun, ${n(kids)} pemain. ${n(selfN)} akaun main sendiri${A.q ? `. ${n(list.length)} padan carian.` : '.'}</p>
     <div class="ad-users">${rows || '<p class="muted">Tiada yang padan.</p>'}</div>`;
 }
 function csv() {
   const q = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-  const out = [['No phone', 'Daftar', 'Log masuk terakhir', 'Anak (username)', 'Nama anak', 'Rating', 'Puzzle selesai', 'Line hafal', 'Aktif terakhir'].map(q).join(',')];
+  const out = [['No phone', 'Nama akaun', 'Daftar', 'Log masuk terakhir', 'Username pemain', 'Nama pemain', 'Jenis', 'Rating', 'Puzzle selesai', 'Line hafal', 'Aktif terakhir'].map(q).join(',')];
   for (const p of A.users || []) {
-    const base = [showPhone(p.phone), when(p.created), when(p.seen)];
-    if (!p.kids.length) out.push([...base, '', '', '', '', '', ''].map(q).join(','));
-    for (const k of p.kids) out.push([...base, k.user, k.name, k.rating, k.solved, k.lines, k.last || ''].map(q).join(','));
+    const base = [showPhone(p.phone), p.name || '', when(p.created), when(p.seen)];
+    if (!p.kids.length) out.push([...base, '', '', '', '', '', '', ''].map(q).join(','));
+    for (const k of p.kids) out.push([...base, k.user, k.name, k.self ? 'Sendiri' : 'Anak', k.rating, k.solved, k.lines, k.last || ''].map(q).join(','));
   }
   const url = URL.createObjectURL(new Blob(['\ufeff' + out.join('\n')], { type: 'text/csv' }));
   const a = document.createElement('a'); a.href = url; a.download = `masta-chess-pengguna-${(A.data && A.data.today) || 'data'}.csv`;
@@ -144,28 +145,28 @@ function dashView() {
     ${A.err ? `<p class="auth-alert bad" role="alert">${esc(A.err)}</p>` : ''}
     <div class="ad-tabs" role="tablist"><button role="tab" aria-selected="${A.tab === 'sum'}" class="${A.tab === 'sum' ? 'on' : ''}" data-act="adtab" data-t="sum">Ringkasan</button><button role="tab" aria-selected="${A.tab === 'users'}" class="${A.tab === 'users' ? 'on' : ''}" data-act="adtab" data-t="users">Pengguna (${n(d.parents)})</button></div>
     ${A.tab === 'users' ? usersView() : `<div class="ad-tiles">
-      ${tile('Parent berdaftar', d.parents, `+${n(d.parents_7d)} dalam 7 hari`)}
-      ${tile('Anak (profil)', d.kids, `+${n(d.kids_7d)} dalam 7 hari`)}
-      ${tile('Aktif hari ni', ac.d1, 'anak yang berlatih')}
-      ${tile('Aktif 7 hari', ac.d7, 'anak yang berlatih')}
-      ${tile('Aktif 30 hari', ac.d30, 'anak yang berlatih')}
-      ${tile('Belum tambah anak', d.parents_nokid, 'parent daftar, tiada anak')}
+      ${tile('Akaun berdaftar', d.parents, `+${n(d.parents_7d)} dalam 7 hari`)}
+      ${tile('Pemain', d.kids, `+${n(d.kids_7d)} dalam 7 hari`)}
+      ${tile('Aktif hari ni', ac.d1, 'pemain yang berlatih')}
+      ${tile('Aktif 7 hari', ac.d7, 'pemain yang berlatih')}
+      ${tile('Aktif 30 hari', ac.d30, 'pemain yang berlatih')}
+      ${tile('Belum ada pemain', d.parents_nokid, 'akaun daftar, tiada pemain')}
     </div>
     <div class="ad-grid">
-      <section class="panel"><div class="panel-h"><h2>Anak aktif setiap hari</h2><small>30 hari</small></div>${bars(rows, 'a', 'anak aktif')}</section>
-      <section class="panel"><div class="panel-h"><h2>Parent daftar baru</h2><small>30 hari</small></div>${bars(rows, 'p', 'parent baru')}</section>
-      <section class="panel"><div class="panel-h"><h2>Apa yang anak buat</h2><small>7 hari</small></div>
+      <section class="panel"><div class="panel-h"><h2>Pemain aktif setiap hari</h2><small>30 hari</small></div>${bars(rows, 'a', 'pemain aktif')}</section>
+      <section class="panel"><div class="panel-h"><h2>Akaun baru</h2><small>30 hari</small></div>${bars(rows, 'p', 'akaun baru')}</section>
+      <section class="panel"><div class="panel-h"><h2>Apa yang pemain buat</h2><small>7 hari</small></div>
         ${hbars([
           { k: 'Puzzle', v: u.puz, sub: `${n(w.puz)} puzzle` },
           { k: 'Drill opening', v: u.drill, sub: `${n(w.drill)} drill` },
           { k: 'Game lawan bot', v: u.game, sub: `${n(w.game)} game` },
           { k: 'Endgame', v: u.end, sub: `${n(w.end)} latihan` },
-        ])}<p class="ad-note">Bar: berapa anak guna. Nombor kecil: jumlah latihan.</p></section>
-      <section class="panel"><div class="panel-h"><h2>Rating puzzle anak</h2><small>yang dah cuba puzzle</small></div>
+        ])}<p class="ad-note">Bar: berapa pemain guna. Nombor kecil: jumlah latihan.</p></section>
+      <section class="panel"><div class="panel-h"><h2>Rating puzzle pemain</h2><small>yang dah cuba puzzle</small></div>
         ${hbars((d.rating || []).map((x) => ({ k: x.b, v: x.n })))}</section>
       <section class="panel"><div class="panel-h"><h2>Jumlah keseluruhan</h2></div>
         <div class="ad-tiles small">${tile('Puzzle selesai', sm.solved)}${tile('Line hafal', sm.lines)}${tile('Game lawan bot', sm.games)}${tile('Endgame lulus', sm.eg)}</div>
-        ${hbars((d.kids_per_parent || []).map((x) => ({ k: x.n, v: x.c })))}<p class="ad-note">Berapa anak setiap parent.</p></section>
+        ${hbars((d.kids_per_parent || []).map((x) => ({ k: String(x.n).replace('anak', 'pemain'), v: x.c })))}<p class="ad-note">Berapa pemain setiap akaun.</p></section>
       <section class="panel"><div class="panel-h"><h2>Link group komuniti</h2></div>
         <p class="ad-note">Letak link group WhatsApp atau Telegram. Kad <b>Sertai komuniti</b> keluar kat Utama dan Akaun untuk semua pemain. Kosongkan untuk sorok.</p>
         <label class="field"><span>Link (mula dengan https://)</span><input id="ad-link" type="text" inputmode="url" value="${esc(A.link || '')}" placeholder="https://chat.whatsapp.com/…" data-enter="adlink"></label>

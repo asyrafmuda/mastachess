@@ -30,7 +30,7 @@ export default {
   render() {
     return `<section class="page guide">
       <header class="page-head"><h1>Profil</h1><p>Siapa yang main dalam device ni, dan tetapan untuk profil yang aktif.</p></header>
-      <a class="guide-link profil-ak" href="#akaun">${icon('f-family')}<span><b>Akaun parent</b><small>${session() ? `Log masuk: ${esc(showPhone(session().phone))}. Tengok progress anak dan simpan dalam cloud.` : 'Daftar guna no phone. Progress anak disimpan dalam cloud, boleh sambung kat device lain.'}</small></span>${icon('next')}</a>
+      <a class="guide-link profil-ak" href="#akaun">${icon('f-family')}<span><b>Akaun</b><small>${session() ? `Log masuk: ${esc(showPhone(session().phone))}. Tengok progress setiap pemain dan simpan dalam cloud.` : 'Daftar guna no phone, untuk diri sendiri atau anak. Progress disimpan dalam cloud, boleh sambung kat device lain.'}</small></span>${icon('next')}</a>
       <h2 class="sec">Siapa main?</h2>
       ${profList()}
       <h2 class="sec">Profil aktif</h2>

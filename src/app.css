@@ -1587,3 +1587,18 @@ cg-board square.scan-bad { background: rgba(140, 150, 170, .35); box-shadow: ins
 .ad-kids li { font-size: 14px; }
 .ad-kids li small { color: var(--muted); }
 .ad-kids li span { display: block; color: var(--muted); font-size: 12.5px; margin-top: 1px; }
+
+/* Daftar: siapa yang akan main */
+.who { border: 0; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+.who legend { font-weight: 600; font-size: 14px; margin-bottom: 8px; padding: 0; }
+.who-opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--row); cursor: pointer; transition: border-color .15s, background .15s; }
+.who-opt input { width: 18px; height: 18px; accent-color: var(--kaya); flex: none; margin: 0; }
+.who-opt b { display: block; font-size: 15px; }
+.who-opt small { display: block; color: var(--muted); font-size: 13px; }
+.who-opt.on { border-color: var(--kaya); background: var(--gold-soft); }
+.who-opt:focus-within { outline: 2px solid var(--kaya); outline-offset: 2px; }
+.ak-who { margin: 4px 0 12px; max-width: 360px; }
+.tag.self { background: var(--gold-soft); color: var(--kaya); font-size: 11.5px; padding: 1px 8px; vertical-align: middle; }
+.ad-who { font-style: normal; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--row); color: var(--muted); }
+.ad-pname { font-size: 13.5px !important; color: var(--ink) !important; font-weight: 600; }
+.seg button[aria-checked="true"] { background: var(--ink); color: var(--ground); }

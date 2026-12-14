@@ -45,7 +45,7 @@ const MSG = {
   net: 'Tak dapat sambung ke internet. Cuba lagi bila ada line.',
   taken: 'Username ni dah diambil. Cuba yang lain.',
   format: 'Username 3 hingga 20 aksara: huruf kecil, nombor atau _.',
-  limit: 'Satu akaun boleh ada 10 anak je.',
+  limit: 'Satu akaun boleh ada 10 pemain je.',
   auth: 'Sesi tamat. Log masuk semula.',
   busy: 'Terlalu banyak cubaan. Tunggu sekejap, lepas tu cuba lagi.',
   gone: 'Anak ni dah tak ada dalam akaun ni.',
@@ -161,20 +161,20 @@ export const kidsCache = () => KIDS;
 export const normUser = (u) => String(u || '').trim().toLowerCase();
 export const okUser = (u) => /^[a-z0-9_]{3,20}$/.test(u);
 export async function listKids() {
-  KIDS = await api('/rest/v1/kids?select=id,username,summary,data_at,created_at&order=created_at');
+  KIDS = await api('/rest/v1/kids?select=id,username,summary,data_at,created_at,is_self&order=is_self.desc,created_at');
   return KIDS;
 }
 export async function userFree(u) {
   return req('/rest/v1/rpc/username_free', { method: 'POST', body: { u: normUser(u) } });
 }
-// Tambah anak. useHere = guna progress profil aktif dalam device ni untuk anak ni.
-export async function addKid(username, name, useHere) {
+// Tambah pemain (anak, atau pemilik akaun sendiri bila self). useHere = guna progress profil aktif dalam device ni.
+export async function addKid(username, name, useHere, self) {
   const u = normUser(username);
   if (!okUser(u)) throw new CloudError('format');
   const data = useHere ? { ...store, name: name || store.name || u } : null;
   const rows = await api('/rest/v1/kids?select=id,username,data_at', {
     method: 'POST', prefer: 'return=representation',
-    body: { username: u, summary: summary(data || { name: name || u }), data },
+    body: { username: u, summary: summary(data || { name: name || u }), data, ...(self ? { is_self: true } : {}) },
   });
   const k = rows[0];
   const link = { kid: k.id, user: k.username, owner: SES.uid, name: name || u };

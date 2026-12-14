@@ -21,7 +21,7 @@ export function acctButtons(where) {
   }
   const st = syncState();
   const who = st.linked ? '@' + st.user : ses.name || showPhone(ses.phone);
-  const sub = !st.linked ? 'Pilih anak'
+  const sub = !st.linked ? 'Pilih pemain'
     : st.state === 'offline' || st.state === 'err' ? 'Belum disimpan'
       : st.state === 'sending' || st.dirty ? 'Menyimpan…' : 'Disimpan';
   const warn = st.linked && (st.state === 'offline' || st.state === 'err');
@@ -38,8 +38,8 @@ function menuHtml() {
   if (!ses) return '';
   const kids = kidsCache();
   const here = activeProf();
-  const list = kids == null ? '<p class="ap-note">Tengah ambil senarai anak…</p>'
-    : !kids.length ? '<a class="ap-item" href="#akaun" role="menuitem">' + icon('plus') + '<span>Tambah anak pertama</span></a>'
+  const list = kids == null ? '<p class="ap-note">Tengah ambil senarai pemain…</p>'
+    : !kids.length ? '<a class="ap-item" href="#akaun" role="menuitem">' + icon('plus') + '<span>Tambah pemain pertama</span></a>'
       : kids.map((k) => {
         const nm = (k.summary && k.summary.name) || k.username;
         const on = here && here.kid === k.id;
@@ -50,11 +50,11 @@ function menuHtml() {
     ? `<div class="ap-warn"><p>Ada progress belum disimpan ke cloud (takde internet). Log keluar sekarang, progress tu hilang dari device ni.</p>
         <div class="row"><button class="btn small danger" data-act="acctoutforce">Log keluar juga</button><button class="btn small" data-act="acctoutno">Batal</button></div></div>`
     : `<button class="ap-item danger" role="menuitem" data-act="acctout">${icon('logout')}<span>Log keluar</span></button>`;
-  return `<div class="ap-head"><span class="avatar">${icon('f-family')}</span><span><b>${esc(ses.name || 'Akaun parent')}</b><small>${esc(showPhone(ses.phone))}</small></span></div>
+  return `<div class="ap-head"><span class="avatar">${icon('f-family')}</span><span><b>${esc(ses.name || 'Akaun')}</b><small>${esc(showPhone(ses.phone))}</small></span></div>
     <p class="ap-sec">Siapa main dalam device ni</p>
     <div class="ap-kids">${list}</div>
     <div class="ap-sep"></div>
-    <a class="ap-item" role="menuitem" href="#akaun">${icon('f-family')}<span>Akaun dan progress anak</span></a>
+    <a class="ap-item" role="menuitem" href="#akaun">${icon('f-family')}<span>Akaun dan progress pemain</span></a>
     <a class="ap-item" role="menuitem" href="#profil">${icon('gear')}<span>Profil dan tetapan</span></a>
     <a class="ap-item" role="menuitem" href="#privasi">${icon('f-info')}<span>Privasi dan terma</span></a>
     <div class="ap-sep"></div>
