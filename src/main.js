@@ -23,6 +23,7 @@ import akaun from './pages/akaun.js';
 import { masuk, daftar, privasi } from './pages/auth.js';
 import admin from './pages/admin.js';
 import pro, { lockPage } from './pages/pro.js';
+import lagi from './pages/lagi.js';
 import { lockFor, proStart, isPro } from './core/pro.js';
 import { cloudStart, syncState, flush, checkRemote, session, activeLink } from './core/cloud.js';
 import { acctSlot, refreshSlots, ACCT_ACTIONS } from './core/acct.js';
@@ -45,7 +46,7 @@ import { BOTS, botMove } from './core/bots.js';
 import { engineSearch } from './core/engine.js';
 
 // Urutan penting: page pertama ialah default bila hash tak dikenali.
-register(home, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, books, akaun, masuk, daftar, privasi, guide, profil, admin, pro, lockPage);
+register(home, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, books, akaun, masuk, daftar, privasi, guide, profil, admin, pro, lockPage, lagi);
 // Benda Pro yang dibuka tanpa Pro: router tunjuk page kunci (src/pages/pro.js).
 setGate(lockFor, lockPage);
 
@@ -62,11 +63,13 @@ const NAV = [
   { tab: 'buku', href: 'buku', ic: 'f-library', name: 'Buku', mobile: false },
   { tab: 'akaun', href: 'akaun', ic: 'f-family', name: 'Akaun', mobile: false },
   { tab: 'panduan', href: 'panduan', ic: 'f-info', name: 'Panduan', mobile: false },
+  // Phone sahaja: tab terakhir untuk akaun, Pro dan semua page lain (src/pages/lagi.js).
+  { tab: 'lagi', href: 'lagi', ic: 'menu', name: 'Lagi', desktop: false },
 ];
 // Tema (Malam atau Siang) untuk device ni, bukan setiap profil.
 try { const th = localStorage.getItem('masta.theme'); if (th === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) { /* tak apa */ }
 $('#nav').innerHTML = `<a class="brand" href="#utama" aria-label="Masta Chess, ke Utama"><img class="brand-knight" src="${logoKnight}" alt=""><span class="brand-word"><b>Masta</b><b>Chess</b></span></a>
-  <div class="nav-links">${NAV.map((n) => `<a href="#${n.href}" data-tab="${n.tab}" class="${n.mobile === false ? 'desk-only' : ''}${n.pro ? ' nav-pro' : ''}">${icon(n.ic)}<span>${n.name}</span></a>`).join('')}</div>
+  <div class="nav-links">${NAV.map((n) => `<a href="#${n.href}" data-tab="${n.tab}" class="${n.mobile === false ? 'desk-only' : ''}${n.desktop === false ? 'mob-only' : ''}${n.pro ? ' nav-pro' : ''}">${icon(n.ic)}<span>${n.name}</span></a>`).join('')}</div>
   <div class="nav-foot" id="nav-foot"></div>`;
 // Bahagian bawah sidebar: Elo (atau rating puzzle) dan kata semangat.
 // Kad kecil kat sidebar: pemain yang tengah main dan rating dia. Dah log masuk tapi belum pilih pemain: "Siapa main?".

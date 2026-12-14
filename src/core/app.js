@@ -108,7 +108,9 @@ export function render(rebuild) {
   if (!p) return;
   const view = $('#view');
   document.body.classList.toggle('train', !!p.board);
-  for (const a of document.querySelectorAll('[data-tab]')) a.setAttribute('aria-current', a.dataset.tab === p.tab ? 'page' : 'false');
+  // Tab Lagi (phone) menyala untuk page yang takde tab sendiri dalam tab bar bawah.
+  const inBar = ['utama', 'laluan', 'opening', 'puzzle', 'play'].includes(p.tab);
+  for (const a of document.querySelectorAll('[data-tab]')) a.setAttribute('aria-current', a.dataset.tab === p.tab || (a.dataset.tab === 'lagi' && !inBar) ? 'page' : 'false');
   if (p.board) {
     if (rebuild || shell !== p || !$('#slot')) {
       view.innerHTML = `<section class="train-page">

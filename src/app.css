@@ -1834,3 +1834,49 @@ cg-board square.scan-bad { background: rgba(140, 150, 170, .35); box-shadow: ins
 .who-local { margin-top: 16px; }
 .who-local a { color: var(--kaya); }
 .elo-card.who b { font-size: 18px; color: var(--kaya); padding-left: 25px; }
+
+/* Bar atas Utama kat phone: logo kiri, Pro dan satu butang akaun kanan. Tak bertindih walaupun skrin kecil. */
+.topbar .top-logo { flex: none; }
+.topbar .top-right { flex: none; min-width: 0; gap: 8px; }
+.top-pro i { font-style: normal; }
+@media (max-width: 899.98px) {
+  .topbar { gap: 8px; }
+  .top-right .me { display: none; }
+  .acct-auth.top .btn.primary { display: none; }
+  .acct-auth.top .btn { min-height: 34px; padding: 0 12px; }
+  .acct-btn.top { padding: 2px; }
+}
+@media (max-width: 560px) { .top-pro .tp-price { display: none; } .top-pro { padding: 0 11px 0 9px; } }
+@media (max-width: 359.98px) { .top-logo .tw { display: none; } }
+
+/* Tab Lagi (phone sahaja) dan page #lagi */
+@media (min-width: 900px) { .mob-only { display: none !important; } }
+@media (max-width: 899.98px) { .nav-links { grid-template-columns: repeat(6, minmax(0, 1fr)); } .nav-links a { font-size: 10.5px; } }
+.lagi { max-width: 640px; }
+.lg-acct { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--card); box-shadow: var(--lift); text-decoration: none; color: var(--ink); margin-bottom: 10px; }
+.lg-acct .avatar { width: 46px; height: 46px; border-radius: 14px; font-size: 19px; flex: none; }
+.lg-acct > span:not(.avatar) { flex: 1; display: grid; min-width: 0; }
+.lg-acct b { font-size: 16px; font-weight: 600; }
+.lg-acct small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-acct > .ic { width: 18px; height: 18px; color: var(--muted); flex: none; }
+.lg-acct.guest { display: grid; gap: 12px; }
+.lg-acct-t { display: flex; gap: 12px; align-items: flex-start; }
+.lg-acct-t > .ic { width: 24px; height: 24px; flex: none; color: var(--sky); margin-top: 2px; }
+.lg-acct-t span { display: grid; gap: 2px; }
+.lg-pro { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; text-decoration: none; color: var(--ink); background: linear-gradient(135deg, var(--card) 0%, var(--card) 55%, rgba(251, 173, 1, .14) 100%); box-shadow: inset 0 0 0 1px rgba(251, 173, 1, .35), var(--lift); }
+.lg-pro > .ic:first-child { width: 24px; height: 24px; color: var(--kaya); flex: none; }
+.lg-pro > span { flex: 1; display: grid; }
+.lg-pro b { font-size: 16px; font-weight: 600; color: var(--kaya); }
+.lg-pro small { color: var(--muted); font-size: 13px; }
+.lg-pro > .ic:last-child { width: 18px; height: 18px; color: var(--muted); flex: none; }
+.lg-list { display: grid; background: var(--card); border-radius: 18px; box-shadow: var(--lift); overflow: hidden; }
+.lg-row { display: flex; align-items: center; gap: 14px; padding: 13px 16px; text-decoration: none; color: var(--ink); }
+.lg-row + .lg-row { border-top: 1px solid var(--line); }
+.lg-row:hover { background: var(--card2); }
+.lg-row > .ic:first-child { width: 22px; height: 22px; color: var(--kaya); flex: none; }
+.lg-row > span { flex: 1; display: grid; min-width: 0; }
+.lg-row b { font-size: 15px; font-weight: 600; }
+.lg-row small { color: var(--muted); font-size: 12.5px; }
+.lg-row > .ic:last-child { width: 16px; height: 16px; color: var(--muted); flex: none; }
+.lagi .install-card { margin-top: 18px; }
+.lg-acct.guest small { white-space: normal; overflow: visible; }

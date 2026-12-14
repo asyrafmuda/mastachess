@@ -31,7 +31,7 @@ function topbar() {
   const nm = playerName();
   const me = session() ? '' : `<a class="me" href="#profil" title="Pemain dan tetapan">${`<span class="avatar" style="background:${profColor()}">${esc(initial())}</span>`}<span>${nm ? esc(nm) : 'Tetapan'}</span></a>`;
   return `<div class="topbar"><a class="top-logo" href="#utama" aria-label="Masta Chess"><img src="${logoKnight}" alt=""><span class="tw"><b>Masta</b><b>Chess</b></span></a>
-    <div class="top-right">${isPro() ? `<a class="top-pro on" href="#pro" title="Masta Pro">${icon('f-crown')}<span>PRO</span></a>` : `<a class="top-pro" href="#pro">${icon('f-crown')}<span>Pro RM${PRICE()}</span></a>`}${me}${acctSlot('top')}</div></div>`;
+    <div class="top-right">${isPro() ? `<a class="top-pro on" href="#pro" title="Masta Pro">${icon('f-crown')}<span>PRO</span></a>` : `<a class="top-pro" href="#pro">${icon('f-crown')}<span>Pro<i class="tp-price"> RM${PRICE()}</i></span></a>`}${me}${acctSlot('top')}</div></div>`;
 }
 
 // ───────── Onboarding (kali pertama buka) ─────────
