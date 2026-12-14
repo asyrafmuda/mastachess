@@ -15,6 +15,8 @@ import { session, communityLink } from '../core/cloud.js';
 import { phaseFor } from './lesson.js';
 import { opMode, started, FOCUS_PICK, FOCUS_AT } from '../core/level.js';
 import { isPro, PRICE, PERKS, puzLeft, FREE, catLocked, lockTag } from '../core/pro.js';
+import { render, flashMsg } from '../core/app.js';
+import { save } from '../core/store.js';
 
 const TASK = {
   puz: { ic: 'f-puzzle', c: 'c-mint', hint: 'Latih mata nampak tactic.' },
@@ -24,30 +26,83 @@ const TASK = {
 };
 
 // Bar atas: logo (phone sahaja), dan akaun: Log masuk / Daftar, atau menu akaun.
-// Belum log masuk: profil dalam device ni masih ada (avatar je), sebelah butang Log masuk.
+// Belum log masuk: pemain dalam device ni (avatar, ke Tetapan), sebelah butang Log masuk.
 function topbar() {
   const nm = playerName();
-  const me = session() ? '' : `<a class="me" href="#profil" title="Profil">${`<span class="avatar" style="background:${profColor()}">${esc(initial())}</span>`}<span>${nm ? esc(nm) : 'Profil'}</span></a>`;
+  const me = session() ? '' : `<a class="me" href="#profil" title="Pemain dan tetapan">${`<span class="avatar" style="background:${profColor()}">${esc(initial())}</span>`}<span>${nm ? esc(nm) : 'Tetapan'}</span></a>`;
   return `<div class="topbar"><a class="top-logo" href="#utama" aria-label="Masta Chess"><img src="${logoKnight}" alt=""><span class="tw"><b>Masta</b><b>Chess</b></span></a>
     <div class="top-right">${isPro() ? `<a class="top-pro on" href="#pro" title="Masta Pro">${icon('f-crown')}<span>PRO</span></a>` : `<a class="top-pro" href="#pro">${icon('f-crown')}<span>Pro RM${PRICE()}</span></a>`}${me}${acctSlot('top')}</div></div>`;
 }
 
-// Kali pertama buka: tanya dah reti main ke belum, supaya laluan mula dari tempat yang betul.
+// ───────── Onboarding (kali pertama buka) ─────────
+// Ikut cara platform biasa: 1) skrin mula, 2) nama dan tahap, 3) simpan progress dalam akaun (boleh langkau).
+// Langkah 1 dan 2 dalam ONB (tak disimpan); langkah 3 bila store.onb === 'save' dan belum log masuk.
+let ONB = 0;
 function welcome() {
-  return `<section class="page home welcome">
-    <div class="wl-top">${session() ? '' : '<span>Dah ada akaun?</span><a class="btn small outline" href="#masuk">Log masuk</a>'}</div>
-    <div class="wl-brand"><img src="${logoKnight}" alt=""><span class="brand-word"><b>Masta</b><b>Chess</b></span></div>
-    <h1>Belajar chess dari kosong sampai rating 1500.</h1>
-    <p class="wl-sub">Pelajaran pendek, puzzle dari game sebenar, dan bot yang main macam manusia. Masta tunjuk silap kau dan sebab dia.</p>
-    <label class="name-field"><span>Nama kau</span><input id="nm" type="text" maxlength="20" autocomplete="nickname" placeholder="Contoh: Aysar" value="${esc(store.name || '')}"></label>
+  if (ONB === 0) {
+    return `<section class="page home welcome onb">
+      <div class="wl-brand"><img src="${logoKnight}" alt=""><span class="brand-word"><b>Masta</b><b>Chess</b></span></div>
+      <h1>Belajar chess dari kosong sampai rating 1500.</h1>
+      <p class="wl-sub">Pelajaran pendek, puzzle dari game sebenar, dan bot yang main macam manusia. Masta tunjuk silap kau dan sebab dia.</p>
+      <ul class="onb-why">
+        <li>${icon('f-stairs')}<span>Laluan langkah demi langkah, sesuai untuk budak dan dewasa</span></li>
+        <li>${icon('f-puzzle')}<span>Puzzle, opening, endgame dan lawan bot dalam satu app</span></li>
+        <li>${icon('phone')}<span>Jalan dalam phone, tanpa internet pun boleh</span></li>
+      </ul>
+      <div class="onb-act">
+        <button class="btn cta block" data-act="onbgo">Mula belajar, percuma${icon('next')}</button>
+        <a class="btn outline block" href="#masuk">Dah ada akaun? Log masuk</a>
+      </div>
+    </section>`;
+  }
+  return `<section class="page home welcome onb">
+    <div class="wl-top"><button class="linkbtn" data-act="onbback">${icon('back')}Balik</button><span class="onb-step">Langkah 1 dari 2</span></div>
+    <h1>Kenalkan diri kau.</h1>
+    <p class="wl-sub">Masta pilih tempat mula yang sesuai dengan kau.</p>
+    <label class="name-field"><span>Nama kau</span><input id="nm" type="text" maxlength="20" autocomplete="nickname" placeholder="Contoh: Aysar" value="${esc(store.name || '')}"><small class="hint">Nama samaran pun boleh.</small></label>
     <p class="q">Kau dah reti main chess?</p>
     <div class="start-opts">${START.map((o) => `<button class="start-opt" data-act="start" data-v="${o.v}"><b>${esc(o.name)}</b><small>${esc(o.desc)}</small>${icon('next')}</button>`).join('')}</div>
   </section>`;
 }
+// Langkah terakhir onboarding: simpan progress dalam akaun. Boleh langkau.
+function saveScreen() {
+  const nm = playerName();
+  return `<section class="page home welcome onb">
+    <div class="wl-top"><span class="onb-step">Langkah 2 dari 2</span></div>
+    <h1>Simpan progress kau${nm ? `, ${esc(nm)}` : ''}.</h1>
+    <p class="wl-sub">Buat akaun percuma guna no phone. Satu minit je, takde SMS.</p>
+    <ul class="onb-why">
+      <li>${icon('cloud')}<span>Progress selamat walaupun tukar phone atau clear browser</span></li>
+      <li>${icon('f-family')}<span>Satu akaun untuk satu keluarga, sampai 10 pemain</span></li>
+      <li>${icon('f-crown')}<span>Boleh naik ke Masta Pro bila-bila masa</span></li>
+    </ul>
+    <div class="onb-act">
+      <a class="btn cta block" href="#daftar">Daftar percuma${icon('next')}</a>
+      <button class="btn outline block" data-act="onbskip">Nanti dulu, terus belajar</button>
+    </div>
+    <p class="onb-alt">Dah ada akaun? <a href="#masuk">Log masuk</a></p>
+  </section>`;
+}
+// Tetamu (belum log masuk) yang dah ada progress: ajak simpan dalam akaun. Boleh sorok 7 hari.
+function saveCard() {
+  if (session()) return '';
+  const z = store.pz || {}, lines = Object.values(store.prog || {}).filter((p) => p && p.runs).length, games = (store.games || []).length;
+  const work = (z.n || 0) + lines * 2 + games * 3 + Object.keys(store.basics || {}).length;
+  if (work < 3 || (store.saveHide && store.saveHide > new Date().toLocaleDateString('sv'))) return '';
+  const bits = [z.n && `${z.n} puzzle`, lines && `${lines} line`, games && `${games} game`].filter(Boolean).join(', ');
+  return `<section class="save-card">${icon('cloud')}<div><b>Progress kau belum disimpan dalam akaun</b>
+      <small>${bits ? `${bits} kau` : 'Progress kau'} cuma ada dalam browser ni. Daftar percuma supaya tak hilang, dan boleh sambung kat device lain.</small></div>
+    <div class="save-act"><a class="btn small primary" href="#daftar">Daftar percuma</a><button class="btn small outline" data-act="savehide">Nanti</button></div></section>`;
+}
+// Mesej pendek lepas daftar atau log masuk (setFlash dalam page auth).
+function flash() {
+  const m = flashMsg();
+  return m ? `<p class="flash" role="status" data-once="flash:${esc(m)}">${icon('tick')}${esc(m)}</p>` : '';
+}
 
 // Kad Masta Pro untuk yang belum Pro: harga, 4 kelebihan, satu butang.
 function proCard(kid) {
-  if (isPro()) return '';
+  if (isPro() || !session()) return '';
   const left = puzLeft();
   return `<section class="pro-card ${kid ? 'kid' : ''}">
     <div class="pc-top"><span class="pro-badge">${icon('f-crown')}Masta Pro</span><span class="pc-price"><b>RM${PRICE()}</b><small>sekali bayar, seumur hidup</small></span></div>
@@ -73,7 +128,9 @@ function kidHome(nx) {
   return `<section class="page home kid">
     ${topbar()}
     <header class="hello-row"><div><p class="hello-sub">${greet()}${nm ? `, ${esc(nm)}` : ''}</p><h1>Jom sambung belajar!</h1></div></header>
+    ${flash()}
     ${nextCard(nx, true)}
+    ${saveCard()}
     ${reviewCard()}
     ${installCard()}
     <h2 class="sec">Tahap ${nx.tahap + 1}: ${esc(t.name)}</h2>
@@ -112,8 +169,15 @@ const top3 = (cats) => cats.map((c, i) => ({ c, i, n: lessonsIn(c).filter((L) =>
 export default {
   id: 'utama', tab: 'utama', board: false,
   match: (h) => (h === 'utama' || h === '' ? '' : null),
+  actions: {
+    onbgo: () => { ONB = 1; render(); window.scrollTo(0, 0); setTimeout(() => { const i = document.getElementById('nm'); if (i && !i.value) i.focus(); }, 50); },
+    onbback: () => { ONB = 0; render(); },
+    onbskip: () => { store.onb = 'done'; save(); render(); window.scrollTo(0, 0); },
+    savehide: () => { const d = new Date(); d.setDate(d.getDate() + 7); store.saveHide = d.toLocaleDateString('sv'); save(); render(); },
+  },
   render() {
     if (!store.start) return welcome();
+    if (store.onb === 'save' && !session()) return saveScreen();
     const nx = nextStep();
     if (nx && nx.tahap < 2) return kidHome(nx);
     const d = today(), st = streak(), nt = nextTask();
@@ -137,7 +201,9 @@ export default {
       ${installCard()}
       <div class="home-grid">
         <div class="home-main">
+          ${flash()}
           ${nextCard(nx, false)}
+          ${saveCard()}
           ${proCard(false)}
           ${reviewCard()}
           <section class="panel"><div class="panel-h"><h2>Target hari ni</h2><small>${Object.keys(TARGET).length - left}/${Object.keys(TARGET).length} siap</small></div><ul class="tasks">${tasks}</ul></section>

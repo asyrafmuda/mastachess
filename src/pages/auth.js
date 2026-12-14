@@ -2,10 +2,10 @@
 // Masuk guna no phone je (lihat core/cloud.js). Sesiapa boleh daftar: main sendiri, untuk anak, atau dua-dua.
 // Lepas masuk atau daftar, terus ke #akaun.
 import { esc } from '../core/util.js';
-import { render, navigate } from '../core/app.js';
+import { render, navigate, setFlash } from '../core/app.js';
 import { icon } from '../core/ui.js';
 import { session, signIn, signUp, showPhone, normPhone, addKid, playAs, listKids, userFree, normUser, okUser } from '../core/cloud.js';
-import { activeProf } from '../core/store.js';
+import { activeProf, store, save } from '../core/store.js';
 import { setAkaunNote } from './akaun.js';
 import logoKnight from '../assets/logo-knight.png';
 
@@ -26,7 +26,7 @@ const page = (inner) => `<section class="page auth"><div class="auth-card">${bra
 
 const onInput = (el) => {
   if (el.id === 'au-phone') { F.phone = el.value; F.err = ''; }
-  if (el.id === 'au-name') F.name = el.value;
+  if (el.id === 'au-name') { F.name = el.value; F.touched = true; }
   if (el.name === 'au-who' && el.checked) { F.who = el.value; F.err = ''; render(); }
   if (el.id === 'au-uname') {
     F.uname = el.value;
@@ -73,6 +73,18 @@ export const masuk = {
         const r = await signIn(F.phone);
         if (r.fresh) { F.fresh = r.phone; F.busy = false; render(); return; }
         reset(); F.phone = '';
+        store.onb = 'done'; save();
+        // Satu pemain je: terus main sebagai dia. Ramai: pilih dalam Akaun. Takde lagi: tambah dalam Akaun.
+        let kids = [];
+        try { kids = await listKids(); } catch (e) { /* takde internet: pilih dalam Akaun nanti */ }
+        if (kids.length === 1) {
+          const k = kids[0], nm = (k.summary && k.summary.name) || k.username;
+          setFlash(`Selamat kembali, ${nm}. Progress kau diambil dari cloud.`);
+          const here = activeProf();
+          if (here && here.kid === k.id) { navigate('utama'); return; }
+          try { await playAs(k); return; } catch (e) { /* jatuh ke Akaun */ }
+        }
+        if (kids.length > 1) setAkaunNote('Pilih siapa yang main dalam device ni.');
         navigate('akaun');
       } catch (e) { F.err = e.message; F.busy = false; render(); }
     },
@@ -90,6 +102,7 @@ export const daftar = {
       ? `<div class="auth-alert" role="status"><p>No <b>${esc(showPhone(F.exists))}</b> dah daftar.</p><button class="btn small primary" data-act="augomasuk">Log masuk dengan no ni</button></div>`
       : '';
     const me = F.who !== 'kid';
+    if (!F.name && store.name && !F.touched) F.name = store.name;
     const opt = (v, t, d) => `<label class="who-opt ${F.who === v ? 'on' : ''}"><input type="radio" name="au-who" value="${v}" ${F.who === v ? 'checked' : ''}><span><b>${t}</b><small>${d}</small></span></label>`;
     return page(`<h1>Daftar akaun</h1>
       <p class="auth-sub">Daftar percuma. Untuk sesiapa yang nak belajar catur: budak sekolah, remaja, dewasa atau parent. Progress disimpan dalam cloud, dan akaun boleh naik ke <a href="#pro">Masta Pro</a> bila-bila masa.</p>
@@ -135,12 +148,15 @@ export const daftar = {
             if (!useHere) { await listKids().catch(() => {}); await playAs({ ...k.kid, summary: { name: name.slice(0, 20) } }).catch(() => {}); }
             note = F.who === 'both' ? `Akaun siap. Kau main sebagai @${u}. Tambah anak di bawah.` : `Akaun siap. Kau main sebagai @${u}, progress disimpan dalam cloud.`;
           } catch (e) {
-            note = `Akaun siap, tapi profil @${u} tak dapat dibuat (${e.message}). Tambah diri kau di bawah.`;
+            note = `Akaun siap, tapi pemain @${u} tak dapat dibuat (${e.message}). Tambah diri kau di bawah.`;
           }
         }
-        reset(); Object.assign(F, { phone: '', name: '', uname: '', ucheck: '', who: 'me', agree: false });
-        setAkaunNote(note, me ? undefined : false);
-        navigate('akaun');
+        const who = F.who;
+        reset(); Object.assign(F, { phone: '', name: '', uname: '', ucheck: '', who: 'me', agree: false, touched: false });
+        store.onb = 'done'; save();
+        // Main sendiri: terus ke Utama. Ada anak: ke Akaun untuk tambah anak.
+        if (who === 'me' && /main sebagai/.test(note)) { setFlash(note); navigate('utama'); }
+        else { setAkaunNote(note, me ? undefined : false); navigate('akaun'); }
         window.dispatchEvent(new Event('masta:cloud'));
       } catch (e) { F.err = e.message; F.busy = false; render(); }
     },
@@ -191,7 +207,7 @@ export const privasi = {
         <p>Sesiapa 18 tahun ke atas boleh daftar untuk diri sendiri atau untuk anak. Bawah 18 tahun boleh daftar sendiri kalau parent atau penjaga tahu dan setuju, atau main di bawah akaun parent.</p>
 
         <h2>Padam data</h2>
-        <p>Pemilik akaun boleh padam akaun dan semua progress dalam cloud bila-bila masa: <a href="#akaun">Akaun</a>, bahagian bawah, <b>Padam akaun</b>. Boleh juga email kami di <a href="mailto:${CONTACT}">${CONTACT}</a>. Progress dalam browser boleh dibuang dalam <a href="#profil">Profil</a>.</p>
+        <p>Pemilik akaun boleh padam akaun dan semua progress dalam cloud bila-bila masa: <a href="#akaun">Akaun</a>, bahagian bawah, <b>Padam akaun</b>. Boleh juga email kami di <a href="mailto:${CONTACT}">${CONTACT}</a>. Progress dalam browser boleh dibuang dalam <a href="#profil">Tetapan</a>.</p>
 
         <h2>Terma guna</h2>
         <ul>

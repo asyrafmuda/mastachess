@@ -83,7 +83,7 @@ function addForm(kids) {
       <label class="field"><span>${self ? 'Nama kau' : 'Nama anak'} (boleh nama samaran)</span><input id="ak-kname" type="text" maxlength="20" autocomplete="off" placeholder="Aiman" value="${esc(A.kname)}"></label>
       <label class="field"><span>Username (unik)</span><input id="ak-uname" type="text" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="aiman_08" value="${esc(A.uname)}"><small class="hint" id="ak-ucheck">${A.ucheck || '3 hingga 20 aksara: huruf kecil, nombor atau _.'}</small></label>
     </div>
-    ${canUse ? `<label class="check"><input type="checkbox" id="ak-use" ${A.useHere ? 'checked' : ''}><span>Guna progress dalam device ni untuk ${self ? 'aku' : 'anak ni'} (profil <b>${esc(nm)}</b>, rating puzzle ${store.pz.r})</span></label>` : ''}
+    ${canUse ? `<label class="check"><input type="checkbox" id="ak-use" ${A.useHere ? 'checked' : ''}><span>Guna progress dalam device ni untuk ${self ? 'aku' : 'anak ni'} (<b>${esc(nm)}</b>, rating puzzle ${store.pz.r})</span></label>` : ''}
     <button class="btn primary" data-act="akadd" ${A.busy ? 'disabled' : ''}>${A.busy === 'add' ? 'Tengah tambah…' : self ? 'Tambah diri aku' : 'Tambah anak'}</button>
     ${A.err ? `<p class="ak-err">${esc(A.err)}</p>` : ''}
   </div>`;
@@ -94,8 +94,8 @@ function syncBar() {
   const p = activeProf();
   if (!st.linked) {
     return p && p.kid
-      ? '<div class="ak-sync warn">Profil dalam device ni milik akaun lain. Pilih pemain di bawah untuk main.</div>'
-      : `<div class="ak-sync warn">${icon('cloud')}<span>Profil yang tengah main dalam device ni (<b>${esc(store.name || 'tanpa nama')}</b>) belum disimpan ke cloud. Tambah dia sebagai pemain di bawah, atau pilih pemain yang dah ada.</span></div>`;
+      ? '<div class="ak-sync warn">Pemain dalam device ni milik akaun lain. Pilih pemain di bawah untuk main.</div>'
+      : `<div class="ak-sync warn">${icon('cloud')}<span>Pemain yang tengah main dalam device ni (<b>${esc(store.name || 'tanpa nama')}</b>) belum disimpan ke cloud. Tambah dia sebagai pemain di bawah, atau pilih pemain yang dah ada.</span></div>`;
   }
   const txt = st.state === 'sending' ? 'Tengah simpan ke cloud…'
     : st.state === 'offline' ? 'Takde internet. Progress disimpan dalam device dulu, dihantar bila ada line.'

@@ -1,5 +1,5 @@
 // Butang akaun yang nampak kat setiap tempat: Log masuk / Daftar bila belum masuk,
-// atau butang akaun dengan menu (siapa main, Akaun, Profil, Privasi, Log keluar) bila dah masuk.
+// atau butang akaun dengan menu (siapa main, Akaun, Tetapan, Privasi, Log keluar) bila dah masuk.
 // Dipakai kat sidebar (desktop) dan bar atas page Utama (phone dan desktop).
 import { esc } from './util.js';
 import { icon } from './ui.js';
@@ -55,7 +55,7 @@ function menuHtml() {
     <div class="ap-kids">${list}</div>
     <div class="ap-sep"></div>
     <a class="ap-item" role="menuitem" href="#akaun">${icon('f-family')}<span>Akaun dan progress pemain</span></a>
-    <a class="ap-item" role="menuitem" href="#profil">${icon('gear')}<span>Profil dan tetapan</span></a>
+    <a class="ap-item" role="menuitem" href="#profil">${icon('gear')}<span>Tetapan</span></a>
     <a class="ap-item" role="menuitem" href="#privasi">${icon('f-info')}<span>Privasi dan terma</span></a>
     <div class="ap-sep"></div>
     ${out}`;

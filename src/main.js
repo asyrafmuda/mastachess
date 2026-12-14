@@ -73,7 +73,7 @@ function navFoot() {
   const e = eloNow();
   const tr = e.trend > 0 ? icon('up', 'up') : e.trend < 0 ? icon('down', 'down') : '';
   $('#nav-foot').innerHTML = `<span class="nav-deco cg-wrap" aria-hidden="true"><piece class="king white"></piece><piece class="pawn white"></piece></span>
-    <a class="elo-card" href="#profil" title="Catat Elo kau dalam Profil"><span>${icon('f-chart')}${e.label}</span><b>${e.v}${tr}</b></a>
+    <a class="elo-card" href="#profil" title="Catat Elo kau dalam Tetapan"><span>${icon('f-chart')}${e.label}</span><b>${e.v}${tr}</b></a>
     ${acctSlot('side')}`;
 }
 window.addEventListener('masta:profile', navFoot);
@@ -111,6 +111,8 @@ const GLOBAL = {
     if (nm && nm.value.trim()) store.name = nm.value.trim().slice(0, 20);
     store.start = t.dataset.v;
     if (t.dataset.v === 'zero' && !store.pz.n) store.pz.r = 700;
+    // Onboarding langkah terakhir: ajak simpan progress dalam akaun (home.js saveScreen). Dah log masuk: terus mula.
+    store.onb = session() ? 'done' : 'save';
     save(); render(); window.scrollTo(0, 0);
   },
   step: (t) => goStep(t.dataset.id),

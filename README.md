@@ -13,7 +13,7 @@ Kat phone ada tab bar kat bawah, kat laptop ada sidebar kat kiri dengan logo dan
 
 | Page | Hash | Isi |
 | --- | --- | --- |
-| Utama | `#utama` | Kali pertama: tanya nama dan dah reti main ke belum. Lepas tu: target harian, langkah seterusnya, line terakhir, repertoire. Pemain yang masih belajar asas dapat skrin ringkas dengan satu butang besar |
+| Utama | `#utama` | Kali pertama (onboarding): skrin mula (Mula belajar / Log masuk), nama dan tahap, lepas tu ajak simpan progress dalam akaun (Daftar percuma / Nanti dulu). Tetamu yang dah ada progress dapat kad *Simpan progress* (boleh sorok 7 hari). Lepas tu: target harian, langkah seterusnya, line terakhir, repertoire. Pemain yang masih belajar asas dapat skrin ringkas dengan satu butang besar |
 | Laluan | `#laluan` | 8 tahap dari kenal piece sampai 1500. Satu butang **Mula** untuk langkah seterusnya |
 | Pelajaran asas | `#b-<id>` | 15 pelajaran untuk budak: nama petak, kumpul bintang dengan setiap piece, makan, nilai piece, check, lari dari check, checkmate, stalemate, castling, promote, en passant |
 | Opening | `#opening`, `#opening-trap`, `#opening-elak`, `#opening-asas`, `#opening-gm` | Semua line ikut kumpulan, dengan carian dan thumbnail posisi. **Mod fokus** (bawah 1200, `src/core/level.js`): Putih dan Hitam tunjuk opening disyorkan (Italian, London; Caro-Kann, QGD) dan yang pemain dah mula, dengan semua opening lain dalam bahagian *Semua opening* yang boleh dibuka. Mod auto ikut rating puzzle lepas 15 puzzle (sebelum tu ikut jawapan masa mula), atau pemain pilih sendiri (`store.oplv`). Utama pun ringkaskan *Repertoire kau* jadi satu opening Putih, dan satu lawan 1.e4 dan satu lawan 1.d4 untuk Hitam |
@@ -24,7 +24,7 @@ Kat phone ada tab bar kat bawah, kat laptop ada sidebar kat kiri dengan logo dan
 | Game aku | `#game` | Semua game: lawan bot dan 2 pemain (disimpan sendiri bila habis) dan import 20 game terbaru dari chess.com atau Lichess (username je, API awam). Ketepatan dan bilangan silap setiap game |
 | Analisis | `#analisis`, `#g-<id>` | Papan bebas (gerak piece, tampal FEN atau PGN) atau satu game penuh: Masta analisis setiap move (gred, ketepatan ala Lichess), senarai silap kau, 3 move terbaik engine, dan butang **Kenapa?** untuk setiap cadangan. Silap kau automatik jadi puzzle dalam **Silap aku**. Setiap game ada **PGN**: salin atau muat turun fail .pgn untuk dibuka kat chess.com atau Lichess |
 | Endgame | `#endgame`, `#e-<id>` | Course 28 posisi dalam 5 level (Mate asas, Pawn, Rook, Piece kecil, Teknik lanjut). Setiap posisi: **Tengok contoh** (line Stockfish penuh, main sendiri atau satu-satu) lepas tu **Cuba sendiri** lawan engine. 3 bintang ikut berapa move berbanding contoh, tolak satu untuk setiap Hint atau Undo. Level terbuka bila separuh level sebelum dah lulus |
-| Profil | `#profil` | Banyak profil dalam satu device (contoh ayah dan anak-anak, progress berasingan), nama, catatan Elo, bunyi on/off, backup dan pulih |
+| Tetapan | `#profil`, `#tetapan` | Siapa main dalam device ni, nama, catatan Elo, tema, bunyi on/off, backup dan pulih. Dah log masuk: pemain diurus dalam Akaun, pemain lama dalam device yang belum masuk akaun disorok dalam butiran |
 | Juara | `#juara`, `#juara-<id>`, `#juara-<id>-teka` | 7 game juara dunia (Morphy, Steinitz, Lasker, Capablanca, Fischer, Kasparov, Carlsen). **Tengok**: move demi move, nota BM untuk move penting, Masta terangkan move lain (engine). **Teka move**: kau main sebagai juara dan teka setiap move dia, dapat peratus. Data dalam `src/champions.js` (move disemak python-chess, nota taktik disemak Stockfish) |
 | Buku | `#buku` | 5 e-book Masta Chess ikut tahap (Jom Main Catur!, Catur: Dari Kosong ke 1200, Juara Catur di Sekolah, Sistem 3×3 Catur, Think Like a Grandmaster) dan pakej 3 buku. Setiap buku ada link ke bahagian app yang sepadan. Butang Tengok buku, Log masuk dan Buku saya buka laman buku (bukucatur.asyrafdev.workers.dev). Senarai dan harga dalam `src/pages/books.js` |
 | Log masuk, Daftar | `#masuk`, `#daftar` | Log masuk atau daftar guna no phone. Masa daftar pilih siapa yang akan main: *Saya sendiri* (dewasa, remaja, budak sekolah yang ada phone sendiri), *Anak saya*, atau *Saya dan anak*. Kalau main sendiri, isi nama dan username dan profil pemain dibuat terus. Daftar perlu tanda setuju dengan Privasi dan terma. No belum daftar: tawar daftar dengan no tu, dan sebaliknya |
@@ -128,6 +128,16 @@ Progress disimpan dalam browser (localStorage). Profil pertama guna key `perangk
     supabase/pro.sql     Masta Pro: permintaan, akaun Pro, bucket resit dan QR, fungsi approve
 
 ## Akaun dan cloud
+
+**Istilah dalam app** (pengguna cuma nampak tiga ni):
+
+- **Akaun**: log masuk guna no phone, dalam cloud. Satu akaun untuk satu orang atau satu keluarga. Masta Pro ikut akaun.
+- **Pemain**: orang yang main. Dalam akaun, setiap pemain ada username (sampai 10). Tanpa akaun, pemain cuma wujud dalam browser tu.
+- **Tetapan**: page `#profil` (nama, Elo, tema, bunyi, backup).
+
+Dalam code, simpanan progress dalam browser masih dipanggil *profil* (`PROF` dalam `src/core/store.js`), dan pemain dalam cloud ialah row dalam table `kids`. Profil yang dipautkan ada `{ kid, user, owner }`.
+
+**Aliran log masuk**: akaun ada seorang pemain je, app terus main sebagai dia dan buka Utama. Ramai pemain: pilih dalam Akaun. Daftar untuk diri sendiri: progress dalam browser dibawa masuk ke akaun, terus ke Utama. Daftar untuk anak: ke Akaun untuk tambah anak.
 
 Tanpa login, app jalan macam biasa: progress dalam browser je. Bila log masuk kat `#akaun`, progress setiap pemain juga disimpan ke Supabase.
 

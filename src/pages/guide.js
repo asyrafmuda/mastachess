@@ -11,7 +11,7 @@ export default {
     return `<section class="page guide">
       <header class="page-head"><h1>Panduan</h1><p>Plan latihan, corak yang buat game habis cepat, dan checklist sebelum setiap move.</p></header>
       ${installCard(true)}
-      <a class="guide-link" href="#profil">${icon('f-star')}<span><b>Profil, bunyi dan backup</b><small>Tukar profil, catat Elo, simpan atau pulihkan progress.</small></span>${icon('next')}</a>
+      <a class="guide-link" href="#profil">${icon('f-star')}<span><b>Tetapan, bunyi dan backup</b><small>Tukar pemain, catat Elo, simpan atau pulihkan progress.</small></span>${icon('next')}</a>
       <a class="guide-link" href="#laluan">${icon('route')}<span><b>Laluan belajar</b><small>Langkah demi langkah dari kenal piece sampai rating 1500. Sesuai untuk budak yang baru mula.</small></span>${icon('next')}</a>
       <h2 class="sec">Jalan ke 1500</h2>
       <div class="why">${CHEATS.plan.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>

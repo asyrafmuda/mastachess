@@ -1768,3 +1768,28 @@ cg-board square.scan-bad { background: rgba(140, 150, 170, .35); box-shadow: ins
 .ad-prolist small { color: var(--muted); font-size: 12.5px; }
 .ad-old summary { cursor: pointer; font-weight: 600; font-size: 15px; padding: 2px 4px; }
 .ad-old .ad-reqs { margin-top: 12px; }
+
+/* ═══════════ Onboarding dan simpan progress ═══════════ */
+.onb .wl-top { justify-content: space-between; }
+.onb .wl-top .linkbtn { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-weight: 600; text-decoration: none; }
+.onb .wl-top .linkbtn .ic { width: 16px; height: 16px; }
+.onb-step { color: var(--kaya); font-weight: 600; font-size: 13px; letter-spacing: .02em; margin-left: auto; }
+.onb-why { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 10px; }
+.onb-why li { display: flex; align-items: center; gap: 12px; font-size: 15.5px; }
+.onb-why .ic { width: 22px; height: 22px; flex: none; padding: 6px; box-sizing: content-box; border-radius: 12px; background: var(--gold-soft); color: var(--kaya); }
+.onb-act { display: grid; gap: 10px; }
+.onb-act .btn.cta .ic { width: 20px; height: 20px; }
+.onb-alt { margin: 18px 0 0; text-align: center; color: var(--muted); font-size: 14px; }
+.onb-alt a { color: var(--kaya); font-weight: 600; }
+.onb .name-field .hint { margin-top: 2px; }
+.save-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 18px; background: var(--sky-soft); box-shadow: var(--lift); }
+.save-card > .ic { width: 24px; height: 24px; flex: none; color: var(--sky); }
+.save-card > div:not(.save-act) { flex: 1; min-width: 200px; display: grid; gap: 2px; }
+.save-card b { font-size: 15px; font-weight: 600; }
+.save-card small { color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.save-act { display: flex; gap: 8px; }
+.flash { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--green-soft); color: var(--green); font-weight: 500; font-size: 14.5px; }
+.flash .ic { width: 18px; height: 18px; flex: none; }
+.pf-local { margin: 12px 0 4px; padding: 12px 14px; border-radius: 14px; background: var(--card); box-shadow: var(--lift); }
+.pf-local summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+.pf-local .prof-list { margin-top: 10px; }

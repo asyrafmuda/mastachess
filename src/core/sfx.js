@@ -1,6 +1,6 @@
 // Bunyi app, dijana terus dengan Web Audio (takde fail audio, jalan offline).
 // sfx('move' | 'opp' | 'capture' | 'castle' | 'check' | 'promote' | 'ok' | 'no' | 'win' | 'lose' | 'draw' | 'start')
-// Boleh tutup dalam Profil (store.sound = false).
+// Boleh tutup dalam Tetapan (store.sound = false).
 import { store } from './store.js';
 
 let ctx = null, out = null, noise = null;

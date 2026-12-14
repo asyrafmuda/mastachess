@@ -18,7 +18,13 @@ function appbar(p, v) {
   return `<a class="ab-btn" href="${back}" aria-label="Balik">${icon('back')}</a><span class="ab-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span><a class="ab-btn" href="#utama" aria-label="Utama">${icon('home')}</a>`;
 }
 
-export const S = { page: null, param: '', opts: null };
+// flash: mesej pendek untuk page seterusnya (contoh 'Akaun siap' lepas daftar), dipapar oleh page Utama selama 12 saat.
+// Disimpan dalam sessionStorage dengan masa, sebab log masuk kadang-kadang muat semula page.
+const FLASH_MS = 12000;
+const readFlash = () => { try { const f = JSON.parse(sessionStorage.getItem('masta.flash')); return f && Date.now() - f.t < FLASH_MS ? f : null; } catch (e) { return null; } };
+export const S = { page: null, param: '', opts: null, flash: readFlash() };
+export function setFlash(m) { S.flash = { m, t: Date.now() }; try { sessionStorage.setItem('masta.flash', JSON.stringify(S.flash)); } catch (e) { /* tak apa */ } }
+export const flashMsg = () => (S.flash && Date.now() - S.flash.t < FLASH_MS ? S.flash.m : '');
 export const T = { n: 0 }; // tick: batalkan timeout / engine lama bila navigate
 export const newTick = () => ++T.n;
 
