@@ -160,7 +160,7 @@ export function lockFor(h) {
   if ((m = /^e-(.+)$/.exec(h)) && egLocked(EG[m[1]])) return { what: `Endgame: ${EG[m[1]].name}`, why: 'Semua 28 endgame dalam 5 level, dari pawn sampai Lucena dan Philidor.' };
   if ((m = /^juara-([a-z]+)/.exec(h)) && juaraLocked(m[1])) {
     const c = CHAMPS.find((x) => x.id === m[1]);
-    return { what: `Game juara: ${c ? c.who : 'juara dunia'}`, why: 'Semua 7 game juara dunia, dengan mod Teka move.' };
+    return { what: `Game juara: ${c ? c.who : 'juara dunia'}`, why: `Semua ${CHAMPS.length} game juara dunia, dari Morphy sampai Gukesh, dengan mod Teka move.` };
   }
   if (h === 'rush') return { what: 'Puzzle Rush', why: '3 minit, makin lama makin susah. Latihan laju untuk naik rating.' };
   if (h === 'puzzle-silap') return { what: 'Silap aku', why: 'Setiap blunder dalam game kau jadi puzzle, ulang sampai tak silap lagi.' };
@@ -182,6 +182,6 @@ export const PERKS = [
   ['f-puzzle', 'Puzzle tanpa had', 'Rush, semua 10 level Stage, dan Silap aku dari game kau.'],
   ['f-chart', 'Review game penuh', 'Masta gred setiap move dan terangkan kenapa.'],
   ['f-trophy', 'Semua 28 endgame', 'Pawn, rook, piece kecil dan teknik lanjut.'],
-  ['f-crown', 'Strategi dan juara dunia', '14 pelajaran middlegame dan 7 game juara dunia.'],
+  ['f-crown', 'Strategi dan juara dunia', `14 pelajaran middlegame dan ${CHAMPS.length} game juara dunia.`],
   ['f-family', 'Satu bayaran, satu keluarga', 'Semua pemain dalam akaun dapat Pro (sampai 10).'],
 ];

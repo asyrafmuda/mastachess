@@ -7,6 +7,7 @@ import { icon } from '../core/ui.js';
 import { session, publicSettings, refreshCommunity } from '../core/cloud.js';
 import { isPro, proState, refreshPro, sendReceipt, qrUrl, PRICE, PERKS, FREE, proTag, markFunnel, promo, promoDate, priceHtml, promoBar } from '../core/pro.js';
 import { botByLv } from '../core/bots.js';
+import { CHAMPS } from '../champions.js';
 import { CONTACT } from './auth.js';
 
 const P = { file: null, preview: '', fname: '', note: '', busy: '', err: '', msg: '', again: false, checking: false };
@@ -46,7 +47,7 @@ const ROWS = [
   ['Review game oleh Masta', '–', 'Setiap game'],
   ['Endgame', 'Level 1 (Mate asas)', 'Semua 28 posisi, 5 level'],
   ['Strategi middlegame', `${FREE.strategy} pelajaran`, 'Semua 14'],
-  ['Game juara dunia', '1 game', 'Semua 7'],
+  ['Game juara dunia', '1 game', `Semua ${CHAMPS.length}`],
   ['Kira dalam kepala', 'Level 1', 'Semua 4 level'],
   ['Simpan progress dalam cloud', 'Ya', 'Ya'],
   ['Main tanpa internet', 'Ya', 'Ya'],

@@ -107,7 +107,7 @@ export const champList = {
       <div class="row"><a class="btn primary" href="#juara-${c.id}">${icon('eye')}Tengok game</a><a class="btn" href="#juara-${c.id}-teka">${icon('f-play')}Teka move</a>${r[c.id] != null ? `<span class="jr-best">Teka terbaik ${r[c.id]}%</span>` : ''}</div>
     </article>`).join('');
     return `<section class="page champs">
-      <header class="page-head"><h1>Belajar dari juara</h1><p>Game paling terkenal dari juara dunia, move demi move dalam Bahasa Melayu. Tengok dulu, lepas tu cuba teka setiap move juara. Itu cara lama pemain kuat belajar.</p></header>
+      <header class="page-head"><h1>Belajar dari juara</h1><p>${CHAMPS.length} game, satu dari setiap juara dunia, dari Morphy tahun 1858 sampai Gukesh tahun 2024. Move demi move dalam Bahasa Melayu. Tengok dulu, lepas tu cuba teka setiap move juara. Itu cara lama pemain kuat belajar.</p></header>
       <div class="jr-list">${cards}</div>
     </section>`;
   },
