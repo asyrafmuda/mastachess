@@ -5,7 +5,7 @@ import { store, save } from '../core/store.js';
 import { render, navigate } from '../core/app.js';
 import { icon } from '../core/ui.js';
 import { session, publicSettings, refreshCommunity } from '../core/cloud.js';
-import { isPro, proState, refreshPro, sendReceipt, qrUrl, PRICE, PERKS, FREE, proTag, markFunnel } from '../core/pro.js';
+import { isPro, proState, refreshPro, sendReceipt, qrUrl, PRICE, PERKS, FREE, proTag, markFunnel, promo, promoDate, priceHtml, promoBar } from '../core/pro.js';
 import { botByLv } from '../core/bots.js';
 import { CONTACT } from './auth.js';
 
@@ -118,7 +118,7 @@ function buyCard() {
   }
   const showPay = !(req && req.status === 'pending') || P.again;
   return `<div class="ak-card pro-buy">
-    <h2>${icon('f-crown')}Dapatkan Pro, RM${esc(PRICE())} sekali bayar</h2>
+    <h2>${icon('f-crown')}Dapatkan Pro, ${priceHtml()} sekali bayar</h2>
     ${P.msg ? `<p class="ak-ok">${esc(P.msg)}</p>` : ''}
     ${status}
     ${showPay ? payBlock() : ''}
@@ -126,6 +126,7 @@ function buyCard() {
 }
 
 const FAQ = () => [
+  ...(promo() ? [['Kenapa RM' + promo().price + ' je?', `Harga launch untuk pengguna awal, sampai ${promoDate(promo().end)}. Lepas tu harga Pro RM${promo().full}. Yang bayar harga launch kekal Pro seumur hidup, tak perlu bayar beza.`]] : []),
   ['Betul ke sekali bayar je?', `Ya. RM${PRICE()} sekali, takde langganan bulanan dan takde caj tersembunyi. Pro kekal dalam akaun kau.`],
   ['Untuk berapa orang?', 'Semua pemain dalam satu akaun, sampai 10 orang. Contoh kau dan semua anak. Setiap pemain ada progress sendiri.'],
   ['Boleh guna tanpa internet?', 'Boleh. Lepas Pro aktif, buka app sekali dengan internet. Lepas tu semua jalan tanpa internet.'],
@@ -149,8 +150,9 @@ export default {
     return `<section class="page pro">
       <header class="pro-hero">
         <span class="pro-badge">${icon('f-crown')}Masta Pro</span>
-        <h1>${pro ? 'Semua Masta Chess dah terbuka untuk kau.' : `Buka semua Masta Chess. RM${esc(PRICE())} je, sekali bayar.`}</h1>
+        <h1>${pro ? 'Semua Masta Chess dah terbuka untuk kau.' : `Buka semua Masta Chess. ${priceHtml()} je, sekali bayar.`}</h1>
         <p>Seumur hidup. Untuk semua pemain dalam akaun kau. Jalan tanpa internet.</p>
+        ${pro ? '' : promoBar()}
       </header>
       <div class="pro-grid">
         <section class="pro-side"><h2 class="sec">Apa kau dapat</h2>${perks()}</section>
@@ -212,7 +214,8 @@ export const lockPage = {
       ${proTag()}
       <h1>${esc(L.what)} untuk Masta Pro</h1>
       ${L.why ? `<p class="lock-why">${esc(L.why)}</p>` : ''}
-      <p class="lock-price"><b>RM${esc(PRICE())}</b> sekali bayar, seumur hidup, untuk semua pemain dalam akaun kau.</p>
+      <p class="lock-price"><b>${priceHtml()}</b> sekali bayar, seumur hidup, untuk semua pemain dalam akaun kau.</p>
+      ${promoBar('small')}
       ${perks(4)}
       <div class="lock-act">
         <a class="btn cta" href="#pro">${icon('f-crown')}Dapatkan Pro</a>

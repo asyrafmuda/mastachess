@@ -1915,3 +1915,20 @@ cg-board square.scan-bad { background: rgba(140, 150, 170, .35); box-shadow: ins
 .rk-foot { margin-top: 12px; }
 .rating .rk-link { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; padding: 6px 12px; border-radius: 999px; background: var(--card2); }
 .rating .rk-link .ic { width: 16px; height: 16px; color: var(--kaya); }
+
+/* ───────── Harga launch Masta Pro (promo-bar, harga dicoret, countdown) ───────── */
+s.was { color: var(--muted); font-weight: 500; text-decoration-thickness: 2px; text-decoration-color: var(--red); margin-right: 2px; }
+.pc-price s.was, .lock-price s.was { font-size: .7em; }
+.pro-buy h2 s.was { font-size: .85em; }
+.cd { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.promo-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; background: var(--gold-soft); border: 1px solid rgba(251, 173, 1, .45); text-align: left; }
+.promo-bar > .ic { width: 22px; height: 22px; color: var(--kaya); flex: none; }
+.promo-bar > span { display: grid; gap: 2px; min-width: 0; }
+.promo-bar b { font-size: 16px; }
+.promo-bar b s { color: var(--muted); font-weight: 500; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+.promo-bar small { color: var(--muted); font-size: 13.5px; }
+.promo-bar small .cd { color: var(--kaya); }
+.promo-bar.small { padding: 10px 14px; }
+.promo-bar.small b { font-size: 15px; }
+.pro-hero .promo-bar { margin-top: 6px; }
+.lg-pro small .cd { color: var(--kaya); }

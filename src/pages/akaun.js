@@ -8,7 +8,7 @@ import {
   session, listKids, kidsCache, userFree, addKid, deleteKid, playAs, flush, deleteAccount, logout,
   syncState, showPhone, normUser, okUser, summary, communityLink,
 } from '../core/cloud.js';
-import { isPro, proState, PRICE } from '../core/pro.js';
+import { isPro, proState, priceHtml } from '../core/pro.js';
 
 const A = { busy: '', msg: '', err: '', uname: '', kname: '', self: null, useHere: null, ucheck: '', askDel: '', loadErr: '', askGone: false, askOut: false };
 // Mesej sekali selepas daftar (dari page Daftar).
@@ -113,7 +113,7 @@ function proRow() {
   const st = proState(), req = st && st.request;
   if (isPro()) return `<a class="ak-pro on" href="#pro">${icon('f-crown')}<span><b>Masta Pro</b><small>Semua pemain dalam akaun ni dapat Pro${st.since ? `, sejak ${new Date(st.since).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}.</small></span>${icon('tick')}</a>`;
   const pend = req && req.status === 'pending';
-  return `<a class="ak-pro" href="#pro">${icon('f-crown')}<span><b>${pend ? 'Resit Pro tengah disemak' : `Akaun percuma. Dapatkan Pro, RM${esc(PRICE())} sekali bayar`}</b><small>${pend ? 'Pro terbuka sendiri bila diluluskan, biasanya dalam 24 jam.' : 'Semua opening, bot, endgame dan review game, untuk semua pemain dalam akaun ni.'}</small></span>${icon('next')}</a>`;
+  return `<a class="ak-pro" href="#pro">${icon('f-crown')}<span><b>${pend ? 'Resit Pro tengah disemak' : `Akaun percuma. Dapatkan Pro, ${priceHtml()} sekali bayar`}</b><small>${pend ? 'Pro terbuka sendiri bila diluluskan, biasanya dalam 24 jam.' : 'Semua opening, bot, endgame dan review game, untuk semua pemain dalam akaun ni.'}</small></span>${icon('next')}</a>`;
 }
 
 function accountView() {

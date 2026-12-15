@@ -6,6 +6,8 @@
 //
 // Apa yang percuma dan apa yang Pro: semua dalam FREE dan lockFor() di bawah. Tukar kat sini je.
 import { store, today, save } from './store.js';
+import { esc } from './util.js';
+import { icon } from './ui.js';
 import { byId, catById, EG } from './data.js';
 import { FOCUS_PICK } from './level.js';
 import { botByLv } from './bots.js';
@@ -39,7 +41,34 @@ export function proState() {
 }
 // Versi debug (dist/debug.html) je: window.__proTest = true/false untuk test rupa Pro tanpa akaun. Dibuang dalam build biasa.
 export const isPro = () => (__DEBUG__ && window.__proTest != null ? !!window.__proTest : !!(proState() || {}).pro);
-export const PRICE = () => publicSettings().price || '19';
+// Harga semasa. Lepas harga launch tamat, guna harga biasa terus (walaupun setting dalam cache belum dikemas kini).
+const endAt = () => { const t = Date.parse(publicSettings().end || ''); return Number.isFinite(t) ? t : 0; };
+export const PRICE = () => {
+  const ps = publicSettings(), e = endAt();
+  return e && Date.now() >= e && ps.full ? ps.full : ps.price || '19';
+};
+// Harga launch yang masih jalan: { price, full, end }. null bila takde promo atau dah tamat.
+export function promo() {
+  const ps = publicSettings(), e = endAt();
+  return e && Date.now() < e && +ps.full > +ps.price ? { price: ps.price, full: ps.full, end: e } : null;
+}
+const BULAN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+export const promoDate = (t) => { const d = new Date(t); return `${d.getDate()} ${BULAN[d.getMonth()]}`; };
+const two = (n) => String(n).padStart(2, '0');
+export function leftText(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  return `${d ? `${d} hari ` : ''}${two(h)}:${two(m)}:${two(s % 60)}`;
+}
+// Harga dengan harga biasa dicoret masa launch: "<s>RM39</s> RM19".
+export const priceHtml = () => { const p = promo(); return p ? `<s class="was">RM${esc(p.full)}</s> RM${esc(p.price)}` : `RM${esc(PRICE())}`; };
+// Countdown yang dikemas kini setiap saat oleh proStart() (tak perlu render semula).
+export const countdown = () => { const p = promo(); return p ? `<span class="cd" data-cd="${p.end}">${leftText(p.end - Date.now())}</span>` : ''; };
+// Jalur harga launch: page Pro, page kunci, page Lagi.
+export function promoBar(cls = '') {
+  const p = promo();
+  if (!p) return '';
+  return `<div class="promo-bar ${cls}">${icon('bolt')}<span><b>Harga launch: <s>RM${esc(p.full)}</s> RM${esc(p.price)}</b><small>Untuk pengguna awal. Naik ke RM${esc(p.full)} lepas ${promoDate(p.end)}. Tamat dalam ${countdown()}</small></span></div>`;
+}
 
 // Semak status Pro dengan Supabase. Akaun belum Pro: setiap kali app dibuka; dah Pro: sekali sehari.
 let busy = null;
@@ -77,7 +106,17 @@ export async function sendReceipt(file, note) {
 export const qrUrl = () => publicUrl('masta-public', publicSettings().qr);
 
 // Mula: semak status bila app dibuka dan bila kembali ke app.
+let cdTimer = 0;
+function tickCountdown() {
+  const els = document.querySelectorAll('[data-cd]');
+  if (!els.length) return;
+  let over = false;
+  for (const el of els) { const ms = +el.dataset.cd - Date.now(); if (ms <= 0) over = true; el.textContent = leftText(ms); }
+  // Harga launch baru tamat: ambil harga baru dan lukis semula.
+  if (over) refreshCommunity(true).catch(() => {}).finally(tell);
+}
 export function proStart() {
+  if (!cdTimer) cdTimer = setInterval(tickCountdown, 1000);
   refreshPro().catch(() => {});
   refreshCommunity().catch(() => {});
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshPro().catch(() => {}); });

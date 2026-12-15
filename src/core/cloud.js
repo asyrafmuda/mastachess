@@ -377,20 +377,20 @@ export async function leaderboard() {
 
 // Mula: dipanggil sekali dari main.js.
 // ───────── Setting awam (admin set dalam #admin) ─────────
-// Link group komuniti, QR bayaran Pro, nota bayaran dan harga. Disimpan dalam browser supaya keluar terus,
+// Link group komuniti, QR bayaran Pro, nota bayaran, harga semasa, harga biasa dan bila harga launch tamat. Disimpan dalam browser supaya keluar terus,
 // dan disemak semula setiap 6 jam (setiap kali app dibuka lepas tu: satu panggilan kecil ke Supabase).
 const CKEY = 'masta.community';
 export const communityLink = () => { const c = readJSON(CKEY); return c && typeof c.link === 'string' && /^https:\/\//.test(c.link) ? c.link : ''; };
-export const publicSettings = () => { const c = readJSON(CKEY) || {}; return { qr: c.qr || '', note: c.note || '', price: c.price || '19' }; };
+export const publicSettings = () => { const c = readJSON(CKEY) || {}; return { qr: c.qr || '', note: c.note || '', price: c.price || '19', full: c.full || '', end: c.end || '' }; };
 export async function refreshCommunity(force) {
   const c = readJSON(CKEY);
   if (!force && c && 'qr' in c && Date.now() - (c.at || 0) < 6 * 3600 * 1000) return;
   try {
     const j = (await req('/rest/v1/rpc/public_settings', { method: 'POST', body: {} })) || {};
-    const next = { link: j.community_link || '', qr: j.pro_qr || '', note: j.pro_note || '', price: j.pro_price || '19', at: Date.now() };
+    const next = { link: j.community_link || '', qr: j.pro_qr || '', note: j.pro_note || '', price: j.pro_price || '19', full: j.pro_full || '', end: j.pro_end || '', at: Date.now() };
     const was = readJSON(CKEY) || {};
     writeJSON(CKEY, next);
-    if (next.link !== was.link || next.qr !== was.qr || next.note !== was.note || next.price !== was.price) tellUi();
+    if (next.link !== was.link || next.qr !== was.qr || next.note !== was.note || next.price !== was.price || next.end !== was.end || next.full !== was.full) tellUi();
   } catch (e) { /* takde internet: guna yang lama */ }
 }
 

@@ -5,7 +5,7 @@ import { icon } from '../core/ui.js';
 import { profColor } from '../core/store.js';
 import { initial, playerName } from '../core/profile.js';
 import { session, showPhone, syncState } from '../core/cloud.js';
-import { isPro, PRICE } from '../core/pro.js';
+import { isPro, PRICE, promo, countdown } from '../core/pro.js';
 import { installCard } from '../core/pwa.js';
 
 const row = (href, ic, name, sub) => `<a class="lg-row" href="#${href}">${icon(ic)}<span><b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</span>${icon('next')}</a>`;
@@ -29,7 +29,7 @@ export default {
     return `<section class="page lagi">
       <header class="page-head"><h1>Lagi</h1></header>
       ${acctCard()}
-      <a class="lg-pro ${pro ? 'on' : ''}" href="#pro">${icon('f-crown')}<span><b>${pro ? 'Masta Pro aktif' : 'Masta Pro'}</b><small>${pro ? 'Semua latihan terbuka untuk semua pemain dalam akaun.' : `Buka semua latihan. RM${esc(PRICE())} sekali bayar, seumur hidup.`}</small></span>${icon('next')}</a>
+      <a class="lg-pro ${pro ? 'on' : ''}" href="#pro">${icon('f-crown')}<span><b>${pro ? 'Masta Pro aktif' : 'Masta Pro'}</b><small>${pro ? 'Semua latihan terbuka untuk semua pemain dalam akaun.' : promo() ? `Harga launch RM${esc(promo().price)} (biasa RM${esc(promo().full)}). Tamat dalam ${countdown()}` : `Buka semua latihan. RM${esc(PRICE())} sekali bayar, seumur hidup.`}</small></span>${icon('next')}</a>
       <h2 class="sec">Latihan</h2>
       <nav class="lg-list">
         ${row('ranking', 'f-chart', 'Ranking puzzle', 'Top pemain dan siapa naik minggu ni')}

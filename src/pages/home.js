@@ -14,7 +14,7 @@ import { acctSlot } from '../core/acct.js';
 import { session, communityLink, activeLink, listKids, kidsCache, playAs, showPhone } from '../core/cloud.js';
 import { phaseFor } from './lesson.js';
 import { opMode, started, FOCUS_PICK, FOCUS_AT } from '../core/level.js';
-import { isPro, PRICE, PERKS, puzLeft, FREE, catLocked, lockTag } from '../core/pro.js';
+import { isPro, PRICE, PERKS, puzLeft, FREE, catLocked, lockTag, promo, priceHtml, countdown } from '../core/pro.js';
 import { render, flashMsg } from '../core/app.js';
 import { save } from '../core/store.js';
 
@@ -138,7 +138,7 @@ function proCard(kid) {
   if (isPro() || !session()) return '';
   const left = puzLeft();
   return `<section class="pro-card ${kid ? 'kid' : ''}">
-    <div class="pc-top"><span class="pro-badge">${icon('f-crown')}Masta Pro</span><span class="pc-price"><b>RM${PRICE()}</b><small>sekali bayar, seumur hidup</small></span></div>
+    <div class="pc-top"><span class="pro-badge">${icon('f-crown')}Masta Pro</span><span class="pc-price"><b>${priceHtml()}</b><small>${promo() ? `harga launch, tamat dalam ${countdown()}` : 'sekali bayar, seumur hidup'}</small></span></div>
     <h2>${kid ? 'Bila dah sedia, buka semua Masta Chess.' : 'Naik rating lebih laju dengan semua latihan terbuka.'}</h2>
     <ul>${PERKS.slice(0, 4).map(([ic, t]) => `<li>${icon(ic)}${t}</li>`).join('')}</ul>
     <div class="pc-act"><a class="btn cta" href="#pro">${icon('f-crown')}Dapatkan Pro</a><small>${left < FREE.puz ? `${left} puzzle percuma lagi hari ni. ` : ''}Untuk semua pemain dalam akaun.</small></div>
