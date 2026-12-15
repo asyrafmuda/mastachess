@@ -52,7 +52,7 @@ export const STRATEGY = [
     ],
   },
   {
-    id: 'bishop', name: 'Good bishop dan bad bishop', sub: 'Tengok warna pawn', piece: 'bishop',
+    id: 'goodbishop', name: 'Good bishop dan bad bishop', sub: 'Tengok warna pawn', piece: 'bishop',
     intro: ['Bad bishop: pawn sendiri berdiri atas petak warna sama dengan bishop, jadi bishop terhalang.', 'Good bishop: pawn sendiri atas warna lain, jadi jalan bishop terbuka. Bila boleh, tukar bad bishop kau.'],
     stages: [
       { kind: 'tap', sq: 'e3', fen: 'r1bq1rk1/pp2npbp/3p2p1/2pPp3/2P1P3/2N1B3/PP2BPPP/R2Q1RK1 w - - 0 10',

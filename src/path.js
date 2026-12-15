@@ -52,7 +52,7 @@ export const TAHAP = [
   { id: 'main', name: 'Main lawan bot', desc: 'Guna semua yang kau belajar dalam game penuh.',
     steps: [bot(1, 'Bot paling lembut. Fokus: jangan bagi piece free.'), bot(2, 'Cari checkmate bila ada peluang.'), bot(3, 'Main sampai habis, tukar piece bila dah menang material.')] },
   { id: 'strategi', name: 'Middlegame dan strategi', desc: 'Lepas opening: kawal tengah, letak piece kat petak terbaik, buat plan.',
-    steps: ['ugutan', 'tengah', 'castleplan', 'teruk', 'outpost', 'failterbuka', 'rank7', 'backrank', 'bishop', 'terpencil', 'passed', 'tukar', 'planlondon', 'plancaro'].map(lesson) },
+    steps: ['ugutan', 'tengah', 'castleplan', 'teruk', 'outpost', 'failterbuka', 'rank7', 'backrank', 'goodbishop', 'terpencil', 'passed', 'tukar', 'planlondon', 'plancaro'].map(lesson) },
   { id: 'endgame', name: 'Endgame wajib', desc: 'Bila dah menang material, kena tahu cara checkmate dan menang dengan pawn.',
     steps: [eg('krrk', 'Checkmate dengan dua rook.'), eg('kqk', 'Checkmate dengan queen.'), eg('stalemate-q', 'Menang, bukan stalemate.'), eg('krk', 'Checkmate dengan satu rook.'), eg('square', 'Kira petak: sempat tangkap pawn ke tak.'), eg('keysq', 'King di key square, pawn jadi queen.'), eg('breakthrough', 'Sacrifice pawn untuk dapat queen.')] },
   { id: 'repertoire', name: 'Repertoire sendiri', desc: 'Pilih opening kau dan hafal line dia.',

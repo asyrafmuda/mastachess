@@ -197,7 +197,8 @@ begin
   if not public.is_admin() then
     raise exception 'Bukan admin' using errcode = '42501';
   end if;
-  select id into target from auth.users where email = regexp_replace(coalesce(phone, ''), '\D', '', 'g') || '@masta-chess.pages.dev';
+  -- admin_pro_set.phone: auth.users pun ada kolum phone, jadi nama parameter kena ditulis penuh.
+  select u.id into target from auth.users u where u.email = regexp_replace(coalesce(admin_pro_set.phone, ''), '\D', '', 'g') || '@masta-chess.pages.dev';
   if target is null then
     raise exception 'Tiada akaun dengan no ni' using errcode = 'P0004';
   end if;

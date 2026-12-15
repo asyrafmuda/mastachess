@@ -96,6 +96,12 @@ if (!byId[store.last]) store.last = FIRST;
 // Data yang ditambah kemudian: pastikan wujud untuk progress lama.
 if (!store.pz.win) store.pz.win = {};
 if (!store.basics) store.basics = {};
+// Dulu pelajaran strategi Good bishop dan bad bishop guna id 'bishop', sama dengan pelajaran asas Bishop (Gajah),
+// jadi pelajaran asas tu tak pernah boleh dibuka. Progress lama bawah 'bishop' milik pelajaran strategi: pindah ke 'goodbishop'.
+if (!store.migGB) {
+  if (store.basics.bishop) { store.basics.goodbishop = Math.max(store.basics.goodbishop || 0, store.basics.bishop); delete store.basics.bishop; }
+  store.migGB = 1;
+}
 if (!store.wins) store.wins = {};
 if (!Array.isArray(store.games)) store.games = [];
 if (!store.acc) store.acc = {};
