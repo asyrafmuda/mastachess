@@ -1,5 +1,5 @@
 // Page Lagi (#lagi): tab terakhir dalam tab bar bawah kat phone. Akaun, Masta Pro, dan semua page yang tak muat
-// dalam tab bar (Endgame, Juara, 2 pemain, Game aku, Analisis, Buku, Tetapan, Panduan). Kat laptop semua ada dalam sidebar.
+// dalam tab bar (Endgame, Juara, 2 pemain, Game aku, Analisis, Tetapan, Panduan). Kat laptop semua ada dalam sidebar.
 import { esc } from '../core/util.js';
 import { icon } from '../core/ui.js';
 import { profColor } from '../core/store.js';
@@ -40,7 +40,6 @@ export default {
       </nav>
       <h2 class="sec">Lain-lain</h2>
       <nav class="lg-list">
-        ${row('buku', 'f-library', 'Buku Masta Chess', '5 e-book catur dalam BM')}
         ${session() ? row('akaun', 'f-family', 'Akaun', 'Pemain, progress dan log keluar') : ''}
         ${row('profil', 'gear', 'Tetapan', 'Nama, Elo, tema, bunyi, backup')}
         ${row('panduan', 'f-info', 'Panduan', 'Plan latihan ke 1500, install app')}

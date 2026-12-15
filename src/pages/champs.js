@@ -109,7 +109,6 @@ export const champList = {
     return `<section class="page champs">
       <header class="page-head"><h1>Belajar dari juara</h1><p>Game paling terkenal dari juara dunia, move demi move dalam Bahasa Melayu. Tengok dulu, lepas tu cuba teka setiap move juara. Itu cara lama pemain kuat belajar.</p></header>
       <div class="jr-list">${cards}</div>
-      <p class="hint">Kisah semua juara dunia ada dalam buku <a href="#buku">Jom Main Catur!</a></p>
     </section>`;
   },
 };

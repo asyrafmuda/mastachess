@@ -32,7 +32,8 @@ import games from './pages/games.js';
 import course from './pages/course.js';
 import duo from './pages/duo.js';
 import scan from './pages/scan.js';
-import books from './pages/books.js';
+// Buku ditutup buat masa ni. Nak buka semula: import books dari './pages/books.js', masukkan dalam register()
+// dan NAV, dan pulangkan link #buku dalam home.js, lagi.js dan champs.js.
 import calc from './pages/calc.js';
 import champ, { champList } from './pages/champs.js';
 import basics from './pages/basics.js';
@@ -46,7 +47,7 @@ import { BOTS, botMove } from './core/bots.js';
 import { engineSearch } from './core/engine.js';
 
 // Urutan penting: page pertama ialah default bila hash tak dikenali.
-register(home, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, books, akaun, masuk, daftar, privasi, guide, profil, admin, pro, lockPage, lagi);
+register(home, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, akaun, masuk, daftar, privasi, guide, profil, admin, pro, lockPage, lagi);
 // Benda Pro yang dibuka tanpa Pro: router tunjuk page kunci (src/pages/pro.js).
 setGate(lockFor, lockPage);
 
@@ -60,7 +61,6 @@ const NAV = [
   { tab: 'end', href: 'endgame', ic: 'f-trophy', name: 'Endgame', mobile: false },
   { tab: 'juara', href: 'juara', ic: 'f-star', name: 'Juara', mobile: false },
   { tab: 'pro', href: 'pro', ic: 'f-crown', name: 'Pro', mobile: false, pro: true },
-  { tab: 'buku', href: 'buku', ic: 'f-library', name: 'Buku', mobile: false },
   { tab: 'akaun', href: 'akaun', ic: 'f-family', name: 'Akaun', mobile: false },
   { tab: 'panduan', href: 'panduan', ic: 'f-info', name: 'Panduan', mobile: false },
   // Phone sahaja: tab terakhir untuk akaun, Pro dan semua page lain (src/pages/lagi.js).

@@ -266,7 +266,6 @@ export default {
             <a href="#game">${icon('list')}<span><b>Game aku</b><small>Review dan import game</small></span></a>
             <a href="#analisis">${icon('search')}<span><b>Analisis</b><small>Move terbaik dan kenapa</small></span></a>
             <a href="#juara">${icon('f-crown')}<span><b>Belajar dari juara</b><small>Game juara dunia, move demi move</small></span></a>
-            <a href="#buku">${icon('f-library')}<span><b>Buku Masta Chess</b><small>5 e-book catur dalam Bahasa Melayu</small></span></a>
             <a href="#akaun">${icon('f-family')}<span><b>Akaun</b><small>Simpan progress dalam cloud</small></span></a>
             <a href="#panduan">${icon('f-info')}<span><b>Panduan</b><small>Plan latihan ke 1500</small></span></a>
           </nav>
