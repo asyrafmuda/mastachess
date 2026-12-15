@@ -24,6 +24,7 @@ import { masuk, daftar, privasi } from './pages/auth.js';
 import admin from './pages/admin.js';
 import pro, { lockPage } from './pages/pro.js';
 import lagi from './pages/lagi.js';
+import ranking from './pages/ranking.js';
 import { lockFor, proStart, isPro } from './core/pro.js';
 import { cloudStart, syncState, flush, checkRemote, session, activeLink } from './core/cloud.js';
 import { acctSlot, refreshSlots, ACCT_ACTIONS } from './core/acct.js';
@@ -47,7 +48,7 @@ import { BOTS, botMove } from './core/bots.js';
 import { engineSearch } from './core/engine.js';
 
 // Urutan penting: page pertama ialah default bila hash tak dikenali.
-register(home, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, akaun, masuk, daftar, privasi, guide, profil, admin, pro, lockPage, lagi);
+register(home, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, akaun, masuk, daftar, privasi, guide, profil, admin, pro, lockPage, lagi, ranking);
 // Benda Pro yang dibuka tanpa Pro: router tunjuk page kunci (src/pages/pro.js).
 setGate(lockFor, lockPage);
 
@@ -60,6 +61,7 @@ const NAV = [
   { tab: 'play', href: 'main', ic: 'f-play', name: 'Main' },
   { tab: 'end', href: 'endgame', ic: 'f-trophy', name: 'Endgame', mobile: false },
   { tab: 'juara', href: 'juara', ic: 'f-star', name: 'Juara', mobile: false },
+  { tab: 'ranking', href: 'ranking', ic: 'f-chart', name: 'Ranking', mobile: false },
   { tab: 'pro', href: 'pro', ic: 'f-crown', name: 'Pro', mobile: false, pro: true },
   { tab: 'akaun', href: 'akaun', ic: 'f-family', name: 'Akaun', mobile: false },
   { tab: 'panduan', href: 'panduan', ic: 'f-info', name: 'Panduan', mobile: false },

@@ -8,7 +8,7 @@ import { Chess } from 'chess.js';
 import { esc, pick, sideName, uciMove, sleep } from '../core/util.js';
 import { THEME, FILTERS } from '../core/data.js';
 import { PZD, loadPZ, stageByTheme, goalOf, countWins } from '../core/pz.js';
-import { store, save, bump, schedulePuzzle, duePuzzles, scheduleMine, dueMine } from '../core/store.js';
+import { store, save, bump, weekKey, schedulePuzzle, duePuzzles, scheduleMine, dueMine } from '../core/store.js';
 import { minePuzzle } from '../core/games.js';
 import { opzList } from '../core/course.js';
 import { catShort } from '../core/data.js';
@@ -59,6 +59,9 @@ function zApply(uci) {
 function zRate(win) {
   if (M.mode !== 'rating') return;
   const z = store.pz;
+  // Rating awal minggu: untuk 'Naik minggu ni' dalam #ranking.
+  const wk = weekKey();
+  if (!z.wk || z.wk.k !== wk) z.wk = { k: wk, r0: z.r };
   const e = 1 / (1 + 10 ** ((Z.p.rating - z.r) / 400));
   const d = Math.round((z.n < 15 ? 48 : 24) * ((win ? 1 : 0) - e));
   z.r = Math.max(400, z.r + d); z.n++; if (win) z.ok++;
@@ -303,7 +306,7 @@ function headFor() {
     return `${ptabs('rush')}<div class="rush-head"><span class="clock run" id="rush-t">${fmtT(R.end - Date.now())}</span><span class="rush-score"><b>${R.score}</b>betul</span><span class="lives">${[0, 1, 2].map((i) => `<i class="${i < R.strikes ? 'lost' : ''}"></i>`).join('')}</span></div>`;
   }
   const dl = Z.delta == null ? '' : `<em class="${Z.delta >= 0 ? 'up' : 'down'}">${Z.delta >= 0 ? '+' : ''}${Z.delta}</em>`;
-  return `${ptabs('rating')}<div class="rating"><b>${z.r}</b>${dl}<span>rating puzzle${z.n ? `, ${Math.round((z.ok / z.n) * 100)}% bersih dari ${z.n}` : ''}</span></div>`;
+  return `${ptabs('rating')}<div class="rating"><b>${z.r}</b>${dl}<span>rating puzzle${z.n ? `, ${Math.round((z.ok / z.n) * 100)}% bersih dari ${z.n}` : ''}</span><a class="rk-link" href="#ranking">${icon('f-chart')}Ranking</a></div>`;
 }
 
 export default {

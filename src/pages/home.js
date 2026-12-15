@@ -253,7 +253,7 @@ export default {
             <span class="ll-act">${llAct(L)}</span></div></section>
         </div>
         <div class="home-side">
-          <section class="panel"><div class="panel-h"><h2>Progress</h2></div>
+          <section class="panel"><div class="panel-h"><h2>Progress</h2><a href="#ranking">Ranking</a></div>
             <div class="stats">
               <a href="#puzzle"><b>${z.r}</b><span>Rating puzzle</span><small>${z.n ? `${Math.round((z.ok / z.n) * 100)}% bersih` : 'Belum cuba'}</small></a>
               <a href="#opening"><b>${doneIn(LESSONS)}<i>/${LESSONS.length}</i></b><span>Line hafal</span><small>Drill bersih 2 kali</small></a>

@@ -1,4 +1,4 @@
-// Masta Pro: RM10 sekali bayar, seumur hidup, untuk satu akaun (semua pemain dalam akaun tu).
+// Masta Pro: RM19 sekali bayar (harga dari public_settings), seumur hidup, untuk satu akaun (semua pemain dalam akaun tu).
 // Cara bayar: scan QR, bayar, upload resit dalam #pro. Admin approve dalam #admin (supabase/pro.sql).
 //
 // Status Pro disimpan dalam browser (masta.pro) supaya Pro jalan tanpa internet. Bila ada internet,
@@ -39,7 +39,7 @@ export function proState() {
 }
 // Versi debug (dist/debug.html) je: window.__proTest = true/false untuk test rupa Pro tanpa akaun. Dibuang dalam build biasa.
 export const isPro = () => (__DEBUG__ && window.__proTest != null ? !!window.__proTest : !!(proState() || {}).pro);
-export const PRICE = () => publicSettings().price || '10';
+export const PRICE = () => publicSettings().price || '19';
 
 // Semak status Pro dengan Supabase. Akaun belum Pro: setiap kali app dibuka; dah Pro: sekali sehari.
 let busy = null;

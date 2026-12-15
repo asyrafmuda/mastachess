@@ -262,6 +262,10 @@ export function summary(s) {
     last: act[act.length - 1] || null,
     week: act.filter((k) => k >= dayKey(wk)).length,
     streak: s === store ? streak() : undefined,
+    // Untuk ranking (supabase/ranking.sql): minggu, rating naik minggu tu, dan sorok dari ranking.
+    wk: z.wk ? z.wk.k : null,
+    up: z.wk && z.r ? z.r - z.wk.r0 : 0,
+    hide: !!s.hideRank,
   };
 }
 // Berapa banyak latihan dalam satu simpanan: guna masa pilih bila dua device ada perubahan.
@@ -357,19 +361,33 @@ export async function checkRemote(force) {
   else { Object.assign(ST, { state: 'ok', at: ST.at || Date.parse(srv) }); tellUi(); }
 }
 
+// ───────── Ranking puzzle (#ranking, supabase/ranking.sql) ─────────
+// Sesiapa pun boleh tengok, tak perlu log masuk. Hantar progress dulu supaya kedudukan sendiri terkini.
+// Disimpan dalam browser supaya senarai terakhir masih keluar bila takde internet.
+const RKEY = 'masta.rank';
+export const rankCache = () => readJSON(RKEY);
+export async function leaderboard() {
+  const p = activeLink();
+  if (p) await flush().catch(() => {});
+  const j = await req('/rest/v1/rpc/leaderboard', { method: 'POST', body: { me: p ? p.kid : null } });
+  const out = { ...(j || {}), kid: p ? p.kid : null, at: Date.now() };
+  writeJSON(RKEY, out);
+  return out;
+}
+
 // Mula: dipanggil sekali dari main.js.
 // ───────── Setting awam (admin set dalam #admin) ─────────
 // Link group komuniti, QR bayaran Pro, nota bayaran dan harga. Disimpan dalam browser supaya keluar terus,
 // dan disemak semula setiap 6 jam (setiap kali app dibuka lepas tu: satu panggilan kecil ke Supabase).
 const CKEY = 'masta.community';
 export const communityLink = () => { const c = readJSON(CKEY); return c && typeof c.link === 'string' && /^https:\/\//.test(c.link) ? c.link : ''; };
-export const publicSettings = () => { const c = readJSON(CKEY) || {}; return { qr: c.qr || '', note: c.note || '', price: c.price || '10' }; };
+export const publicSettings = () => { const c = readJSON(CKEY) || {}; return { qr: c.qr || '', note: c.note || '', price: c.price || '19' }; };
 export async function refreshCommunity(force) {
   const c = readJSON(CKEY);
   if (!force && c && 'qr' in c && Date.now() - (c.at || 0) < 6 * 3600 * 1000) return;
   try {
     const j = (await req('/rest/v1/rpc/public_settings', { method: 'POST', body: {} })) || {};
-    const next = { link: j.community_link || '', qr: j.pro_qr || '', note: j.pro_note || '', price: j.pro_price || '10', at: Date.now() };
+    const next = { link: j.community_link || '', qr: j.pro_qr || '', note: j.pro_note || '', price: j.pro_price || '19', at: Date.now() };
     const was = readJSON(CKEY) || {};
     writeJSON(CKEY, next);
     if (next.link !== was.link || next.qr !== was.qr || next.note !== was.note || next.price !== was.price) tellUi();

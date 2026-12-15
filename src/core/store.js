@@ -113,6 +113,8 @@ export const STATUS_NAME = { new: 'Belum cuba', half: 'Tengah belajar', full: 'D
 export const doneIn = (ls) => ls.filter((L) => statusOf(L) === 'full').length;
 
 const dayKey = (d) => (d || new Date()).toLocaleDateString('sv');
+// Minggu semasa: tarikh hari Isnin (sama macam ranking dalam Supabase).
+export const weekKey = () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d); };
 export const today = () => store.days[dayKey()] || (store.days[dayKey()] = { puz: 0, drill: 0, game: 0, end: 0 });
 export const bump = (k) => { today()[k]++; save(); };
 export function streak() {

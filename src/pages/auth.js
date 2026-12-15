@@ -7,6 +7,7 @@ import { icon } from '../core/ui.js';
 import { session, signIn, signUp, showPhone, normPhone, addKid, playAs, listKids, userFree, normUser, okUser } from '../core/cloud.js';
 import { activeProf, store, save } from '../core/store.js';
 import { setAkaunNote } from './akaun.js';
+import { PRICE } from '../core/pro.js';
 import logoKnight from '../assets/logo-knight.png';
 
 export const CONTACT = 'sistemidaman@gmail.com';
@@ -188,9 +189,11 @@ export const privasi = {
         <p>Untuk simpan dan pulihkan progress, dan tunjuk progress setiap pemain kepada pemilik akaun. Kami tak jual atau kongsi data dengan pihak lain, dan tak guna untuk iklan. Pemilik Masta Chess boleh tengok no phone dan nama pemilik akaun, username dan nama setiap pemain, bila daftar, dan progress latihan (contoh rating puzzle dan bila last aktif). Kami guna maklumat ni untuk urus akaun, baiki Masta Chess, dan hubungi pemilik akaun melalui WhatsApp tentang Masta Chess. Kalau tak nak dihubungi, balas mesej kami atau emel ${CONTACT}.</p>
 
         <h2>Masta Pro</h2>
-        <p>Masta Pro ialah bayaran sekali (sekarang RM10) untuk satu akaun. Semua pemain dalam akaun tu dapat semua ciri Pro, seumur hidup Masta Chess. Bayar dengan scan QR dalam page <a href="#pro">Pro</a>, lepas tu upload resit. Kami semak resit secara manual dan aktifkan Pro, biasanya dalam 24 jam. Kalau resit tak dapat disahkan, kami tolak dan tunjuk sebab dalam page Pro.</p>
+        <p>Masta Pro ialah bayaran sekali (sekarang RM${esc(PRICE())}) untuk satu akaun. Semua pemain dalam akaun tu dapat semua ciri Pro, seumur hidup Masta Chess. Bayar dengan scan QR dalam page <a href="#pro">Pro</a>, lepas tu upload resit. Kami semak resit secara manual dan aktifkan Pro, biasanya dalam 24 jam. Kalau resit tak dapat disahkan, kami tolak dan tunjuk sebab dalam page Pro.</p>
         <p>Ada masalah dengan bayaran, atau nak refund? Emel <a href="mailto:${CONTACT}">${CONTACT}</a> dengan no phone akaun kau. Pro yang dibuat dengan resit palsu atau bayaran yang ditarik balik boleh dibatalkan.</p>
 
+        <h2>Ranking puzzle</h2>
+        <p>Pemain dalam akaun yang dah buat sekurang-kurangnya 20 puzzle Rating masuk <a href="#ranking">ranking</a>. Sesiapa yang buka page Ranking nampak username, rating puzzle, berapa puzzle dibuat, rating naik minggu tu, dan tanda Pro. Nama, no phone dan progress lain tak ditunjuk. Nak keluar dari ranking, buka Tetapan dan buang tanda pada Tunjuk dalam ranking puzzle.</p>
         <h2>Kiraan pelawat</h2>
         <p>Kami guna Cloudflare Web Analytics untuk kira berapa orang buka Masta Chess, termasuk yang tak daftar. Ia tak guna cookie dan tak simpan maklumat peribadi seperti nama atau no phone.</p>
 

@@ -53,6 +53,7 @@ export default {
           ${eloMsg ? `<small class="pf-msg">${esc(eloMsg)}</small>` : ''}</div>
         ${eloLog().length ? `<ul class="elo-log">${eloLog().slice(-8).reverse().map((e) => `<li><span>${esc(e.d)}</span><b>${e.v}</b></li>`).join('')}</ul>` : '<p class="muted pf-note">Catat Elo kau seminggu sekali. Sidebar akan tunjuk naik atau turun.</p>'}
         <div class="field"><span>Tema</span><div class="seg">${[['dark', 'Malam'], ['light', 'Siang']].map(([k, n]) => `<button data-act="theme" data-v="${k}" aria-pressed="${(document.documentElement.dataset.theme || 'dark') === k}">${n}</button>`).join('')}</div><small class="hint">Untuk device ni. Siang lebih terang untuk main waktu siang atau untuk budak.</small></div>
+        ${syncState().linked ? `<label class="check"><input type="checkbox" id="pf-rank" ${store.hideRank ? '' : 'checked'}><span>Tunjuk @${esc(syncState().user)} dalam <a href="#ranking">ranking puzzle</a> (username dan rating je)</span></label>` : ''}
         <label class="check"><input type="checkbox" id="pf-sound" ${store.sound !== false ? 'checked' : ''}><span>Bunyi: gerak piece, makan, check, betul dan salah</span></label>
         <div class="field"><span>Backup progress</span><div class="row"><button class="btn" data-act="backup">${icon('download')}Simpan backup</button><label class="btn file-btn">${icon('redo')}Pulihkan backup<input type="file" id="pf-restore" accept="application/json,.json"></label></div>
           <small class="pf-note">${syncState().linked ? 'Progress pemain ni dah disimpan dalam cloud. Backup cuma untuk simpanan tambahan.' : 'Progress disimpan dalam browser ni je. Simpan backup selalu, atau daftar akaun supaya disimpan dalam cloud.'} Backup dan pulih untuk pemain yang tengah main.${bkMsg ? ` <b>${esc(bkMsg)}</b>` : ''}</small></div>
@@ -106,6 +107,7 @@ export default {
       });
       return;
     }
+    if (t.id === 'pf-rank') { store.hideRank = !t.checked; save(); return; }
     if (t.id === 'pf-sound') { store.sound = t.checked; save(); if (t.checked) sfx('ok'); return; }
     if (t.id === 'pf-name') { store.name = t.value.trim().slice(0, 20); save(); changed(); }
   },

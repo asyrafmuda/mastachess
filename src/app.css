@@ -1880,3 +1880,38 @@ cg-board square.scan-bad { background: rgba(140, 150, 170, .35); box-shadow: ins
 .lg-row > .ic:last-child { width: 16px; height: 16px; color: var(--muted); flex: none; }
 .lagi .install-card { margin-top: 18px; }
 .lg-acct.guest small { white-space: normal; overflow: visible; }
+
+/* ───────── Ranking puzzle (#ranking) ───────── */
+.page.ranking { max-width: 640px; }
+.rk-me { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: var(--lift); display: grid; gap: 12px; margin-bottom: 18px; }
+.rk-me p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.rk-me p b { color: var(--ink); }
+.rk-me-r { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.rk-me-r b { font-size: 38px; font-variant-numeric: tabular-nums; }
+.rk-me-r span { color: var(--muted); font-size: 14px; }
+.rk-me-r em { font-style: normal; font-weight: 600; font-size: 14px; }
+.rk-me-r em.up, .rk-list .up { color: var(--green); }
+.rk-me-r em.down { color: var(--red); }
+.rk-tabs { margin-bottom: 12px; }
+.rk-list { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: 18px; overflow: hidden; }
+.rk-list li { display: flex; align-items: center; gap: 12px; padding: 11px 16px; }
+.rk-list li + li { border-top: 1px solid var(--line); }
+.rk-list li.me { background: var(--gold-soft); }
+.rk-no { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; font-weight: 700; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rk-list li.p1 .rk-no { background: var(--kaya); color: var(--kaya-ink); }
+.rk-list li.p2 .rk-no { background: #C9CED6; color: #1B1F24; }
+.rk-list li.p3 .rk-no { background: #D08B4F; color: #1E1206; }
+.rk-u { flex: 1; min-width: 0; display: grid; }
+.rk-u b { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+.rk-u small { color: var(--muted); font-size: 12.5px; }
+.rk-pro { display: inline-flex; color: var(--kaya); }
+.rk-pro .ic { width: 14px; height: 14px; }
+.rk-r { display: grid; justify-items: end; }
+.rk-r b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.rk-r small { color: var(--muted); font-size: 12px; }
+.rk-r small.up { color: var(--green); }
+.rk-empty { background: var(--card); border-radius: 18px; padding: 22px 16px; text-align: center; color: var(--muted); margin: 0; }
+.rk-err { color: var(--red); font-size: 14px; }
+.rk-foot { margin-top: 12px; }
+.rating .rk-link { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; padding: 6px 12px; border-radius: 999px; background: var(--card2); }
+.rating .rk-link .ic { width: 16px; height: 16px; color: var(--kaya); }

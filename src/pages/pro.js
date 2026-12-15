@@ -125,8 +125,8 @@ function buyCard() {
   </div>`;
 }
 
-const FAQ = [
-  ['Betul ke sekali bayar je?', 'Ya. RM10 sekali, takde langganan bulanan dan takde caj tersembunyi. Pro kekal dalam akaun kau.'],
+const FAQ = () => [
+  ['Betul ke sekali bayar je?', `Ya. RM${PRICE()} sekali, takde langganan bulanan dan takde caj tersembunyi. Pro kekal dalam akaun kau.`],
   ['Untuk berapa orang?', 'Semua pemain dalam satu akaun, sampai 10 orang. Contoh kau dan semua anak. Setiap pemain ada progress sendiri.'],
   ['Boleh guna tanpa internet?', 'Boleh. Lepas Pro aktif, buka app sekali dengan internet. Lepas tu semua jalan tanpa internet.'],
   ['Tukar phone atau guna laptop?', 'Log masuk dengan no phone yang sama. Pro dan progress ikut akaun.'],
@@ -157,7 +157,7 @@ export default {
         ${buyCard()}
       </div>
       ${compare()}
-      <section class="pro-faq"><h2 class="sec">Soalan</h2>${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
+      <section class="pro-faq"><h2 class="sec">Soalan</h2>${FAQ().map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
     </section>`;
   },
   async onInput(el) {

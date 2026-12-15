@@ -1,5 +1,5 @@
 // Page Lagi (#lagi): tab terakhir dalam tab bar bawah kat phone. Akaun, Masta Pro, dan semua page yang tak muat
-// dalam tab bar (Endgame, Juara, 2 pemain, Game aku, Analisis, Tetapan, Panduan). Kat laptop semua ada dalam sidebar.
+// dalam tab bar (Ranking, Endgame, Juara, 2 pemain, Game aku, Analisis, Tetapan, Panduan). Kat laptop semua ada dalam sidebar.
 import { esc } from '../core/util.js';
 import { icon } from '../core/ui.js';
 import { profColor } from '../core/store.js';
@@ -32,6 +32,7 @@ export default {
       <a class="lg-pro ${pro ? 'on' : ''}" href="#pro">${icon('f-crown')}<span><b>${pro ? 'Masta Pro aktif' : 'Masta Pro'}</b><small>${pro ? 'Semua latihan terbuka untuk semua pemain dalam akaun.' : `Buka semua latihan. RM${esc(PRICE())} sekali bayar, seumur hidup.`}</small></span>${icon('next')}</a>
       <h2 class="sec">Latihan</h2>
       <nav class="lg-list">
+        ${row('ranking', 'f-chart', 'Ranking puzzle', 'Top pemain dan siapa naik minggu ni')}
         ${row('endgame', 'f-trophy', 'Endgame', 'Course 28 posisi dalam 5 level')}
         ${row('juara', 'f-star', 'Belajar dari juara', 'Game juara dunia, move demi move')}
         ${row('duo', 'pawn', '2 pemain', 'Lawan kawan dalam satu phone')}

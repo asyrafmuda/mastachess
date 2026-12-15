@@ -253,7 +253,7 @@ function reqCard(r) {
         <a class="btn small" href="https://wa.me/${esc(r.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
       ${r.note ? `<p class="ad-req-note">Nota: ${esc(r.note)}</p>` : ''}
       ${pend ? (R.ask === r.id
-        ? `<div class="ad-rej"><label class="field"><span>Sebab tolak (pengguna nampak)</span><input id="ad-why" type="text" maxlength="200" value="${esc(R.why[r.id] || '')}" placeholder="Contoh: bayaran RM10 tak jumpa dalam akaun bank"></label>
+        ? `<div class="ad-rej"><label class="field"><span>Sebab tolak (pengguna nampak)</span><input id="ad-why" type="text" maxlength="200" value="${esc(R.why[r.id] || '')}" placeholder="Contoh: bayaran tak jumpa dalam akaun bank"></label>
             <div class="row"><button class="btn small danger" data-act="adrejok" data-id="${r.id}" ${R.busy ? 'disabled' : ''}>Tolak resit</button><button class="btn small" data-act="adrejno">Batal</button></div></div>`
         : `<div class="row"><button class="btn primary" data-act="adok" data-id="${r.id}" ${R.busy ? 'disabled' : ''}>${icon('tick')}${R.busy === 'admin_pro_decide' ? 'Sekejap…' : 'Approve, bagi Pro'}</button><button class="btn outline" data-act="adrej" data-id="${r.id}">Tolak</button></div>`)
         : `<p class="ad-req-st">${r.status === 'approved' ? `${icon('tick')}Diluluskan` : `${icon('cross')}Ditolak${r.reason ? `: ${esc(r.reason)}` : ''}`}${r.decided ? `, ${esc(when(r.decided))}` : ''}</p>`}

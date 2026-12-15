@@ -31,7 +31,8 @@ Kat phone ada tab bar kat bawah, kat laptop ada sidebar kat kiri dengan logo dan
 | Privasi dan terma | `#privasi` | Data apa disimpan, untuk apa, di mana, keselamatan log masuk, anak-anak, padam data, terma guna, email hubungi |
 | Akaun | `#akaun` | Akaun dalam cloud (Supabase). Setiap pemain (diri sendiri atau anak) ada username unik. Tengok progress setiap pemain (rating puzzle, puzzle betul, line hafal, endgame, aktif bila), dan pilih siapa main dalam device ni. Progress setiap pemain disimpan sendiri ke cloud dan boleh sambung kat device lain. Lihat bahagian **Akaun dan cloud** |
 | Panduan | `#panduan` | Install app, plan ke 1500, checklist, corak, kredit |
-| Masta Pro | `#pro` | RM10 sekali bayar, seumur hidup, untuk satu akaun (semua pemain). Kelebihan, banding Percuma dan Pro, scan QR, upload resit, status semakan. Lihat bahagian **Masta Pro** |
+| Ranking | `#ranking` | Ranking puzzle: Tertinggi (top 50 ikut rating puzzle) dan Naik minggu ni (top 20, minggu mula Isnin). Semua mula 1000. Masuk lepas 20 puzzle Rating, perlu akaun. Tunjuk username, rating, bilangan puzzle dan tanda Pro je. Sorok diri dalam Tetapan (`store.hideRank`). Rating awal minggu dalam `store.pz.wk`, dihantar dalam summary (`wk`, `up`, `hide`). Fungsi: `supabase/ranking.sql` (`leaderboard`) |
+| Masta Pro | `#pro` | RM19 sekali bayar, seumur hidup, untuk satu akaun (semua pemain). Kelebihan, banding Percuma dan Pro, scan QR, upload resit, status semakan. Lihat bahagian **Masta Pro** |
 
 **Repertoire**: 297 line, 45 opening. Senarai opening ikut senarai course Openings di chess.com (Dis 2026), tapi semua line dan penerangan ditulis sendiri. Page Opening Putih dan Hitam dipecah ikut bahagian (`SECTIONS` dalam `src/repertoire/index.js`).
 
@@ -127,6 +128,7 @@ Progress disimpan dalam browser (localStorage). Profil pertama guna key `perangk
     supabase/schema.sql  table anak, Row Level Security, trigger dan admin_stats untuk Supabase
     supabase/pro.sql     Masta Pro: permintaan, akaun Pro, bucket resit dan QR, fungsi approve
     supabase/funnel.sql  corong ke Pro untuk admin (admin_funnel)
+    supabase/ranking.sql harga Pro RM19 dan ranking puzzle (leaderboard)
 
 ## Akaun dan cloud
 
@@ -156,7 +158,7 @@ Tanpa login, app jalan macam biasa: progress dalam browser je. Bila log masuk ka
 
 ## Masta Pro
 
-Asas Masta Chess percuma. **Masta Pro** (RM10 sekali bayar, seumur hidup) buka semua latihan untuk semua pemain dalam satu akaun.
+Asas Masta Chess percuma. **Masta Pro** (RM19 sekali bayar, seumur hidup; harga dalam `settings.pro_price`, akaun yang bayar RM10 dulu kekal Pro) buka semua latihan untuk semua pemain dalam satu akaun.
 
 - **Apa yang percuma**: `FREE` dalam `src/core/pro.js`. Sekarang: 20 puzzle sehari, 4 opening disyorkan (Italian, London, Caro-Kann, QGD) dengan opening asas, trap dan elak trap, bot sampai 1100, endgame level 1, stage puzzle level 1 hingga 3, Kira level 1, 2 pelajaran strategi, 1 game juara. Pelajaran asas untuk budak, Semak bahaya, 2 pemain, papan analisis dan akaun cloud semua percuma.
 - **Kunci**: `lockFor(hash)` dalam `src/core/pro.js`. Router (`setGate` dalam `src/core/app.js`) tunjuk page kunci (`lockPage`, `src/pages/pro.js`) bila pemain buka benda Pro tanpa Pro. Senarai (opening, bot, endgame, stage, juara, Kira, tab puzzle) tunjuk tanda **PRO**.
