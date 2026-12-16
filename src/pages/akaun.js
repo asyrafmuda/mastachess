@@ -6,7 +6,7 @@ import { render } from '../core/app.js';
 import { icon, communityCard } from '../core/ui.js';
 import {
   session, listKids, kidsCache, userFree, addKid, deleteKid, playAs, flush, deleteAccount, logout,
-  syncState, showPhone, normUser, okUser, summary, communityLink, setBoard,
+  syncState, showPhone, normUser, okUser, summary, communityLink, setBoard, setVs,
 } from '../core/cloud.js';
 import { isPro, proState, priceHtml } from '../core/pro.js';
 import { BADGES } from '../core/badges.js';
@@ -74,7 +74,9 @@ function kidCard(k, here) {
     <div class="ak-stats">${stats.map(([v, l]) => `<span><b>${esc(String(v))}</b><small>${l}</small></span>`).join('')}</div>
     <p class="ak-sk">${icon('f-fire')}<span>Streak <b>${kidStreak(s)}</b> hari${s.sk && s.sk.best ? ` (terbaik ${s.sk.best})` : ''} · ${s.badges || 0}/${BADGES.length} lencana · ${weekXp(s)} XP minggu ni</span>
       ${k.board_on === undefined ? '' : `<span class="ak-rk">Ranking kawan: <b>${k.board_on === false ? 'disorok' : 'ditunjuk'}</b>
-        <button class="btn small outline" data-act="akboard" data-id="${k.id}" data-on="${k.board_on === false ? '1' : '0'}" ${A.busy ? 'disabled' : ''} title="Kawan nampak username, XP minggu ni dan streak je">${k.board_on === false ? 'Tunjuk' : 'Sorok'}</button></span>`}</p>
+        <button class="btn small outline" data-act="akboard" data-id="${k.id}" data-on="${k.board_on === false ? '1' : '0'}" ${A.busy ? 'disabled' : ''} title="Kawan nampak username, XP minggu ni dan streak je">${k.board_on === false ? 'Tunjuk' : 'Sorok'}</button></span>`}
+      ${k.vs_on === undefined ? '' : `<span class="ak-rk">VS kawan: <b>${k.vs_on === false ? 'ditutup' : 'dibuka'}</b>
+        <button class="btn small outline" data-act="akvs" data-id="${k.id}" data-on="${k.vs_on === false ? '1' : '0'}" ${A.busy ? 'disabled' : ''} title="Main live dengan kawan sahaja. Tiada chat, emoji je.">${k.vs_on === false ? 'Buka' : 'Tutup'}</button></span>`}</p>
     <p class="ak-more">${s.juara ? `${s.juara} game juara · ` : ''}${s.games ? `${s.games} game direkod · ` : ''}${z.n ? `${Math.round(((z.ok || 0) / z.n) * 100)}% puzzle bersih` : 'Belum main puzzle'}${here ? '' : ` · <button class="linkish" data-act="akdel" data-id="${k.id}">Buang</button>`}</p>
     ${del}
   </article>`;
@@ -243,6 +245,12 @@ export default {
     akboard: async (t) => {
       A.busy = 'board'; A.err = ''; render();
       try { await setBoard(t.dataset.id, t.dataset.on === '1'); A.msg = t.dataset.on === '1' ? 'Pemain ni muncul semula dalam ranking kawan.' : 'Pemain ni disorok dari ranking kawan.'; }
+      catch (e) { A.err = e.message; }
+      A.busy = ''; render();
+    },
+    akvs: async (t) => {
+      A.busy = 'vs'; A.err = ''; render();
+      try { await setVs(t.dataset.id, t.dataset.on === '1'); A.msg = t.dataset.on === '1' ? 'VS dibuka. Kawan boleh cabar pemain ni.' : 'VS ditutup. Cabaran dan game yang belum habis dibatalkan.'; }
       catch (e) { A.err = e.message; }
       A.busy = ''; render();
     },

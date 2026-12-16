@@ -7,8 +7,10 @@ import { icon } from '../core/ui.js';
 import { session, activeLink, friendCode, friendList, friendAdd, friendRespond, friendRemove, friendBoard } from '../core/cloud.js';
 import { checkBadges, streakView } from '../core/reward.js';
 import { addDays } from '../core/streak.js';
+import { MINS } from '../core/vs.js';
+import { challengeFromFriends } from './vs.js';
 
-const K = { board: null, list: null, code: '', err: '', msg: '', busy: '', input: '', askRm: '', loading: false, copied: false };
+const K = { board: null, list: null, code: '', err: '', msg: '', busy: '', input: '', askRm: '', loading: false, copied: false, pick: '' };
 const fmt = (d) => { const [, m, dd] = d.split('-').map(Number); return `${dd} ${['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'][m - 1]}`; };
 
 async function load() {
@@ -57,13 +59,16 @@ function friendsHtml() {
     : `<button class="btn small outline" data-act="kwrm" data-id="${f.id}">${label}</button>`;
   return `${inc.length ? `<h2 class="sec">Jemputan untuk kau</h2><ul class="kw-fr">${inc.map((f) => one(f, `<button class="btn small primary" data-act="kwyes" data-id="${f.id}">Terima</button><button class="btn small" data-act="kwno" data-id="${f.id}">Tolak</button>`)).join('')}</ul>` : ''}
     ${out.length ? `<h2 class="sec">Tunggu dia terima</h2><ul class="kw-fr">${out.map((f) => one(f, rm(f, 'Batal jemputan'))).join('')}</ul>` : ''}
-    ${acc.length ? `<h2 class="sec">Kawan (${acc.length})</h2><ul class="kw-fr">${acc.map((f) => one(f, rm(f, 'Buang'))).join('')}</ul>` : ''}`;
+    ${acc.length ? `<h2 class="sec">Kawan (${acc.length})</h2><p class="muted kw-tip">Tekan username kawan untuk cabar dia main live.</p><ul class="kw-fr">${acc.map((f) => (K.pick === f.id
+    ? `<li class="kw-pick"><button class="kw-name" data-act="kwpick" data-id="${f.id}" aria-expanded="true">@${esc(f.user)}</button><span class="kw-acts">${rm(f, 'Buang')}</span>
+        <span class="kw-vs">${MINS.map((m) => `<button class="btn small primary" data-act="kwvs" data-id="${f.id}" data-m="${m}" ${K.busy ? 'disabled' : ''}>Cabar ${m} minit</button>`).join('')}</span></li>`
+    : `<li><button class="kw-name" data-act="kwpick" data-id="${f.id}" aria-expanded="false">@${esc(f.user)}</button><span class="kw-acts">${rm(f, 'Buang')}</span></li>`)).join('')}</ul>` : ''}`;
 }
 
 export default {
   id: 'kawan', tab: 'utama', board: false,
   match: (h) => (h === 'kawan' ? '' : null),
-  enter() { K.board = null; K.list = null; K.err = ''; K.msg = ''; K.askRm = ''; },
+  enter() { K.board = null; K.list = null; K.err = ''; K.msg = ''; K.askRm = ''; K.pick = ''; },
   render() {
     const head = '<header class="page-head"><h1>Ranking kawan</h1><p>Kumpul XP setiap kali latihan. Siapa paling rajin minggu ni?</p></header>';
     if (!session() || !activeLink()) {
@@ -86,7 +91,7 @@ export default {
         <button class="btn primary" data-act="kwadd" ${K.busy ? 'disabled' : ''}>${K.busy === 'add' ? 'Tengah hantar…' : 'Hantar jemputan'}</button></div>
       </section>
       ${friendsHtml()}
-      <p class="muted kw-note">Ranking tunjuk username, XP minggu ni dan streak je. Tiada chat. Parent boleh sorok pemain dari ranking dalam page Akaun.</p>
+      <p class="muted kw-note">Ranking tunjuk username, XP minggu ni dan streak je. Tiada chat. Cuma kawan boleh cabar kau main VS. Parent boleh sorok pemain dari ranking atau tutup VS dalam page Akaun.</p>
     </section>`;
   },
   onInput(el) { if (el.id === 'kw-code') K.input = el.value; },
@@ -99,6 +104,13 @@ export default {
     },
     kwyes: (t) => run('yes', () => friendRespond(t.dataset.id, true), () => 'Dah jadi kawan!'),
     kwno: (t) => run('no', () => friendRespond(t.dataset.id, false), () => 'Jemputan ditolak.'),
+    kwpick: (t) => { K.pick = K.pick === t.dataset.id ? '' : t.dataset.id; render(); },
+    kwvs: async (t) => {
+      if (K.busy) return;
+      K.busy = 'vs'; K.err = ''; K.msg = ''; render();
+      try { await challengeFromFriends(t.dataset.id, Number(t.dataset.m)); K.pick = ''; } catch (e) { K.err = e.message; }
+      K.busy = ''; render();
+    },
     kwrm: (t) => { K.askRm = t.dataset.id; render(); },
     kwrmno: () => { K.askRm = ''; render(); },
     kwrmok: (t) => run('rm', () => friendRemove(t.dataset.id), () => 'Dah dibuang.'),

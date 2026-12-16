@@ -109,8 +109,10 @@ export function render(rebuild) {
   const view = $('#view');
   document.body.classList.toggle('train', !!p.board);
   // Tab Lagi (phone) menyala untuk page yang takde tab sendiri dalam tab bar bawah.
-  const inBar = ['utama', 'laluan', 'opening', 'puzzle', 'play'].includes(p.tab);
-  for (const a of document.querySelectorAll('[data-tab]')) a.setAttribute('aria-current', a.dataset.tab === p.tab || (a.dataset.tab === 'lagi' && !inBar) ? 'page' : 'false');
+  // VS kawan ada dalam menu laptop sahaja; kat phone, page VS menyalakan tab Main (VS ada dalam tab atas page Main).
+  const tab = p.tab === 'vs' && window.matchMedia('(max-width: 899.98px)').matches ? 'play' : p.tab;
+  const inBar = ['utama', 'laluan', 'opening', 'puzzle', 'play'].includes(tab);
+  for (const a of document.querySelectorAll('[data-tab]')) a.setAttribute('aria-current', a.dataset.tab === tab || (a.dataset.tab === 'lagi' && !inBar) ? 'page' : 'false');
   if (p.board) {
     if (rebuild || shell !== p || !$('#slot')) {
       view.innerHTML = `<section class="train-page">

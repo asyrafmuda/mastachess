@@ -189,7 +189,11 @@ export const okUser = (u) => /^[a-z0-9_]{3,20}$/.test(u);
 export async function listKids() {
   const q = (extra) => api(`/rest/v1/kids?select=id,username,summary,data_at,created_at,is_self${extra}&order=is_self.desc,created_at`);
   // board_on datang dari supabase/streak.sql. Belum run fail tu: senarai tetap keluar, tanpa butang ranking.
-  try { KIDS = await q(',board_on'); } catch (e) { if (e.code !== '42703') throw e; KIDS = await q(''); }
+  // vs_on datang dari supabase/vs.sql: sama, belum run: tanpa butang VS.
+  try { KIDS = await q(',board_on,vs_on'); } catch (e) {
+    if (e.code !== '42703') throw e;
+    try { KIDS = await q(',board_on'); } catch (e2) { if (e2.code !== '42703') throw e2; KIDS = await q(''); }
+  }
   return KIDS;
 }
 export async function userFree(u) {
@@ -401,6 +405,25 @@ export async function friendBoard() { const k = kidNow(); await flush().catch(()
 export async function setBoard(kid, on) {
   await api(`/rest/v1/kids?id=eq.${kid}`, { method: 'PATCH', body: { board_on: !!on } });
   if (KIDS) { const k = KIDS.find((x) => x.id === kid); if (k) k.board_on = !!on; }
+}
+
+// ───────── VS, game live dengan kawan (supabase/vs.sql) ─────────
+// Server kawal giliran, move sah dan jam. Semua untuk pemain yang tengah main dalam device ni.
+export const vsList = () => rpc('vs_list', { kid: kidNow() });
+export const vsChallenge = (other, mins) => rpc('vs_challenge', { kid: kidNow(), other, mins: Number(mins) });
+export const vsRespond = (game, ok) => rpc('vs_respond', { kid: kidNow(), game, ok: !!ok });
+export const vsCancel = (game) => rpc('vs_cancel', { kid: kidNow(), game });
+export const vsGet = (game, here) => rpc('vs_get', { kid: kidNow(), game, here: !!here });
+export const vsMove = (game, uci, ply) => rpc('vs_move', { kid: kidNow(), game, uci, ply });
+export const vsResign = (game) => rpc('vs_resign', { kid: kidNow(), game });
+export const vsDraw = (game, what) => rpc('vs_draw', { kid: kidNow(), game, what });
+export const vsEmoji = (game, e) => rpc('vs_emoji', { kid: kidNow(), game, e });
+// Token sesi untuk Realtime (src/core/live.js). Diperbaharui bila hampir tamat.
+export const accessToken = () => token();
+// Parent: buka atau tutup VS untuk pemain. Tutup: server batalkan cabaran dan game yang belum habis.
+export async function setVs(kid, on) {
+  await api(`/rest/v1/kids?id=eq.${kid}`, { method: 'PATCH', body: { vs_on: !!on } });
+  if (KIDS) { const k = KIDS.find((x) => x.id === kid); if (k) k.vs_on = !!on; }
 }
 
 // Mula: dipanggil sekali dari main.js.

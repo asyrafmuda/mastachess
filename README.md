@@ -31,7 +31,8 @@ Kat phone ada tab bar kat bawah, kat laptop ada sidebar kat kiri dengan logo dan
 | Privasi dan terma | `#privasi` | Data apa disimpan, untuk apa, di mana, keselamatan log masuk, anak-anak, padam data, terma guna, email hubungi |
 | Akaun | `#akaun` | Akaun dalam cloud (Supabase). Setiap pemain (diri sendiri atau anak) ada username unik. Tengok progress setiap pemain (rating puzzle, puzzle betul, line hafal, endgame, aktif bila), dan pilih siapa main dalam device ni. Progress setiap pemain disimpan sendiri ke cloud dan boleh sambung kat device lain. Lihat bahagian **Akaun dan cloud** |
 | Streak dan lencana | `#lencana` | Streak sekarang dan terbaik, freeze, kalendar 5 minggu (aktif, freeze, dipulihkan, cuti), dan 25 lencana. Kad streak juga keluar kat Utama. Lihat bahagian **Streak, lencana dan ranking kawan** |
-| Ranking kawan | `#kawan` | XP minggu ni untuk pemain dan kawan dia je (Isnin hingga Ahad, waktu Malaysia). Kod kawan 8 aksara, jemputan perlu diterima. Perlu log masuk |
+| Ranking kawan | `#kawan` | XP minggu ni untuk pemain dan kawan dia je (Isnin hingga Ahad, waktu Malaysia). Kod kawan 8 aksara, jemputan perlu diterima. Tekan username kawan untuk cabar VS. Perlu log masuk |
+| VS kawan | `#vs`, `#vs-<id>` | Game live dengan kawan, jam 5, 10 atau 15 minit. Lihat bahagian **VS kawan** |
 | Panduan | `#panduan` | Install app, plan ke 1500, checklist, corak, kredit |
 | Ranking | `#ranking` | Ranking puzzle: Tertinggi (top 50 ikut rating puzzle) dan Naik minggu ni (top 20, minggu mula Isnin). Semua mula 1000. Masuk lepas 20 puzzle Rating, perlu akaun. Tunjuk username, rating, bilangan puzzle dan tanda Pro je. Sorok diri dalam Tetapan (`store.hideRank`). Rating awal minggu dalam `store.pz.wk`, dihantar dalam summary (`wk`, `up`, `hide`). Fungsi: `supabase/ranking.sql` (`leaderboard`) |
 | Masta Pro | `#pro` | Harga launch RM19 (RM39 dicoret, countdown sampai 31 Dis 2026), lepas tu RM39. Sekali bayar, seumur hidup, untuk satu akaun (semua pemain). Kelebihan, banding Percuma dan Pro, scan QR, upload resit, status semakan. Lihat bahagian **Masta Pro** |
@@ -136,6 +137,8 @@ Progress disimpan dalam browser (localStorage). Profil pertama guna key `perangk
     supabase/ranking.sql harga Pro RM19 dan ranking puzzle (leaderboard)
     supabase/promo.sql   harga launch: RM19 sampai pro_end, lepas tu RM39 (pro_price_now)
     supabase/streak.sql  kod kawan, senarai kawan, ranking mingguan (fungsi friend_*)
+    supabase/chess-engine.sql  peraturan chess dalam database (move sah, mate, seri), untuk VS
+    supabase/vs.sql      VS kawan: table vs_games, giliran, jam, Realtime (fungsi vs_*)
     supabase/test/       ujian SQL dalam Postgres tempatan (run.sh)
 
 ## Akaun dan cloud
@@ -203,6 +206,16 @@ Spec penuh: dokumen *Spec streak dan ganjaran Masta Chess*. Ringkasan apa yang a
 - **Ranking kawan**: `supabase/streak.sql`. Jadi kawan guna kod (tiada carian nama, tiada chat), dua-dua pihak mesti setuju. Ranking tunjuk username (bukan nama), XP minggu dan streak. Parent boleh sorok pemain dari ranking dalam `#akaun`. Susunan: XP, lepas tu siapa capai dulu, lepas tu username. XP dari app dihadkan 2100 seminggu di server.
 - **Had**: semua kiraan dalam app (macam progress lain), jadi orang yang pandai ubah localStorage boleh tipu XP sendiri. Kalau dua device main hari yang sama tanpa internet, sync ambil satu je (yang lebih banyak latihan), sama macam progress lain.
 - **Setup**: run `supabase/streak.sql` dalam SQL Editor (lepas `schema.sql` dan `players.sql`) **sebelum** deploy app versi ni. Kalau belum, Utama dan lencana tetap jalan, page Akaun tetap keluar (tanpa butang ranking), cuma `#kawan` tunjuk ralat.
+
+## VS kawan
+
+- **Siapa boleh main**: cuma kawan (status accepted dalam `friendships`, dua-dua setuju guna kod). Cabar dari `#vs` atau tekan username kawan dalam `#kawan`. Tiada carian nama, tiada chat: emoji siap ada je (`up` 👍, `wow` 😮, `gg` GG). Parent tutup VS dalam `#akaun` (`kids.vs_on`): cabaran dan game yang belum habis dibatalkan. Buang kawan pun batalkan game dengan dia.
+- **Server yang kawal**: `supabase/vs.sql`. App cuma hantar move UCI (`vs_move`); server semak giliran, ply, dan move sah guna `supabase/chess-engine.sql` (peraturan sama dengan chess.js: castling, en passant, promote, mate, stalemate, piece tak cukup, ulang 3 kali, 50 move). Jam dikira dengan masa server.
+- **Jam dan santai**: jam 5, 10 atau 15 minit seorang, tanpa tambahan masa. Page game hantar ping setiap 10 saat (`vs_get` dengan `here`). Kalau pihak yang giliran takde ping 30 saat, game jadi santai: jam berhenti (masa dia dikira sampai ping terakhir). Dua-dua buka game semula: live balik. Masa habis = kalah, seri kalau lawan tinggal king je. Santai tanpa move 7 hari: pihak yang giliran kalah. Cabaran luput lepas 3 hari. Batal tanpa keputusan sebelum dua-dua jalan.
+- **Realtime**: `src/core/live.js` (WebSocket Phoenix, tanpa library) dengar perubahan `vs_games` (RLS: parent baca game anak sendiri). Kalau Realtime tak bersambung, page game tanya server setiap 3 saat (biasa 10 saat). Luar page VS, app semak `vs_list` setiap minit untuk notis "cabar kau" dan "giliran kau", nombor kat menu, dan kad kat Utama.
+- **Lepas game**: game disimpan dalam Game aku (`src: 'vs'`), dan kira untuk streak macam game lawan bot (16 ply ke atas). Butang Analisis: Pro buka review penuh, percuma buka papan analisis Stockfish.
+- **Ujian**: `sh supabase/test/run.sh` (termasuk `vs-test.sql`), lepas tu `PGDATABASE=masta_test node supabase/test/engine-test.mjs 1500` (banding enjin dengan chess.js).
+- **Setup**: run `supabase/chess-engine.sql` lepas tu `supabase/vs.sql` dalam SQL Editor (lepas `streak.sql`) **sebelum** deploy app versi ni. Realtime: `vs.sql` tambah `vs_games` ke publication `supabase_realtime`.
 
 ## Cara tambah benda
 

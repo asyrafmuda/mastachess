@@ -183,6 +183,7 @@ export const privasi = {
           <li>Progress latihan: rating dan rekod puzzle, line opening, endgame, game lawan bot, hari aktif, streak, XP mingguan dan lencana. Juga tarikh pertama kali kau jumpa ciri Pro atau buka page Pro, supaya kami tahu bahagian mana yang perlu dibaiki.</li>
           <li>Kalau kau beli Masta Pro: gambar resit atau screenshot bayaran yang kau upload, nota yang kau tulis (contoh nama pembayar), dan status Pro akaun.</li>
           <li>Senarai kawan dalam ranking kawan, dan kod kawan setiap pemain.</li>
+          <li>Game VS dengan kawan: move, jam, keputusan, emoji yang dihantar, dan bila pemain terakhir buka game tu.</li>
         </ul>
         <p>Kami tak simpan lokasi, kenalan, no kad atau maklumat log masuk bank. Resit cuma dilihat oleh pemilik Masta Chess untuk sahkan bayaran. Kami tak hantar SMS dan tak call.</p>
 
@@ -198,6 +199,9 @@ export const privasi = {
 
         <h2>Ranking kawan</h2>
         <p>Pemain boleh jadi kawan dengan pemain lain guna kod kawan, dan dua-dua pihak mesti setuju. Kawan cuma nampak username, XP minggu ni dan streak, bukan nama, no phone atau progress lain. Tiada chat dan tiada carian nama. Pemilik akaun boleh sorok pemain dari ranking dalam <a href="#akaun">Akaun</a>, dan pemain boleh buang kawan bila-bila masa.</p>
+
+        <h2>VS kawan</h2>
+        <p>Pemain boleh cabar kawan (cuma yang dah jadi kawan guna kod) main chess live dengan jam. Lawan nampak username, move, jam dan sama ada kau tengah buka game tu. Tiada chat: cuma emoji siap ada (👍 😮 GG). Pemilik akaun boleh tutup VS untuk pemain dalam <a href="#akaun">Akaun</a>, dan cabaran serta game yang belum habis terus dibatalkan. Buang kawan pun batalkan game dengan dia.</p>
 
         <h2>Kiraan pelawat</h2>
         <p>Kami guna Cloudflare Web Analytics untuk kira berapa orang buka Masta Chess, termasuk yang tak daftar. Ia tak guna cookie dan tak simpan maklumat peribadi seperti nama atau no phone.</p>
