@@ -30,6 +30,8 @@ Kat phone ada tab bar kat bawah, kat laptop ada sidebar kat kiri dengan logo dan
 | Log masuk, Daftar | `#masuk`, `#daftar` | Log masuk atau daftar guna no phone. Masa daftar pilih siapa yang akan main: *Saya sendiri* (dewasa, remaja, budak sekolah yang ada phone sendiri), *Anak saya*, atau *Saya dan anak*. Kalau main sendiri, isi nama dan username dan profil pemain dibuat terus. Daftar perlu tanda setuju dengan Privasi dan terma. No belum daftar: tawar daftar dengan no tu, dan sebaliknya |
 | Privasi dan terma | `#privasi` | Data apa disimpan, untuk apa, di mana, keselamatan log masuk, anak-anak, padam data, terma guna, email hubungi |
 | Akaun | `#akaun` | Akaun dalam cloud (Supabase). Setiap pemain (diri sendiri atau anak) ada username unik. Tengok progress setiap pemain (rating puzzle, puzzle betul, line hafal, endgame, aktif bila), dan pilih siapa main dalam device ni. Progress setiap pemain disimpan sendiri ke cloud dan boleh sambung kat device lain. Lihat bahagian **Akaun dan cloud** |
+| Streak dan lencana | `#lencana` | Streak sekarang dan terbaik, freeze, kalendar 5 minggu (aktif, freeze, dipulihkan, cuti), dan 25 lencana. Kad streak juga keluar kat Utama. Lihat bahagian **Streak, lencana dan ranking kawan** |
+| Ranking kawan | `#kawan` | XP minggu ni untuk pemain dan kawan dia je (Isnin hingga Ahad, waktu Malaysia). Kod kawan 8 aksara, jemputan perlu diterima. Perlu log masuk |
 | Panduan | `#panduan` | Install app, plan ke 1500, checklist, corak, kredit |
 
 **Repertoire**: 297 line, 45 opening. Senarai opening ikut senarai course Openings di chess.com (Dis 2026), tapi semua line dan penerangan ditulis sendiri. Page Opening Putih dan Hitam dipecah ikut bahagian (`SECTIONS` dalam `src/repertoire/index.js`).
@@ -99,7 +101,10 @@ Progress disimpan dalam browser (localStorage). Profil pertama guna key `perangk
         bots.js          bot persona: rating, gaya, plan opening, cara pilih move macam manusia
         board.js         satu papan chessground yang dikongsi semua page
         data.js          line, endgame, kumpulan page Opening (GROUPS)
-        store.js         progress dalam localStorage, profil, target harian, streak
+        store.js         progress dalam localStorage, profil, target harian
+        streak.js        peraturan streak, freeze, pemulihan, XP minggu (tiada DOM, diuji dengan check-streak.mjs)
+        badges.js        senarai lencana dan syarat
+        reward.js        sambung streak dan lencana dengan app: act() bila aktiviti siap, toast
         cloud.js         akaun (Supabase): login no phone, pemain, sync progress ke cloud
         acct.js          butang Log masuk/Daftar dan menu akaun (sidebar, bar atas Utama)
         engine.js        Stockfish 19 lite (WASM dalam Web Worker) dan analisis
@@ -123,6 +128,8 @@ Progress disimpan dalam browser (localStorage). Profil pertama guna key `perangk
       assets/            logo Masta Chess dan gambar hero (dibenam dalam HTML masa build)
       pwa/               ikon app, service worker, teks lesen
     supabase/schema.sql  table anak, Row Level Security, trigger dan admin_stats untuk Supabase
+    supabase/streak.sql  kod kawan, senarai kawan, ranking mingguan (fungsi friend_*)
+    supabase/test/       ujian SQL dalam Postgres tempatan (run.sh)
 
 ## Akaun dan cloud
 
@@ -139,6 +146,22 @@ Tanpa login, app jalan macam biasa: progress dalam browser je. Bila log masuk ka
 - **Admin**: buka `#admin` (tak ada dalam menu) dan log masuk dengan akaun admin. Tab *Ringkasan*: jumlah akaun, pemain, pemain aktif, carta 30 hari, ciri yang diguna, rating, dan link group komuniti. Tab *Pengguna*: senarai akaun (no phone, nama, bila daftar, log masuk terakhir, butang WhatsApp) dengan pemain masing-masing (nama, username, sendiri atau anak, rating, puzzle, line, aktif terakhir), carian dan muat turun CSV. Tiada cara jadi admin dari app: tambah admin dalam SQL Editor, `insert into public.admins(uid) select id from auth.users where email = '<emel>';` (`supabase/admin.sql`, `supabase/admin-users.sql`, `supabase/players.sql`).
 - **Pelawat**: Cloudflare Web Analytics (tanpa cookie) untuk masta-chess.pages.dev, dihidupkan dalam setting Pages project.
 - **Free plan**: project Supabase percuma akan pause kalau tak ada langsung aktiviti seminggu. Kalau jadi, buka dashboard dan tekan Restore.
+
+## Streak, lencana dan ranking kawan
+
+Spec penuh: dokumen *Spec streak dan ganjaran Masta Chess*. Ringkasan apa yang app buat:
+
+- **Hari** ikut waktu Malaysia (UTC+8), walaupun phone diset ke zon lain. Masa phone digunakan (app jalan offline), tapi kalau jam diundur ke belakang, streak tak berubah.
+- **Misi harian** = 1 unit: 1 line drill, 1 pelajaran asas, 1 endgame lulus, 1 game lawan bot (16 ply ke atas), atau setiap 3 puzzle baru yang betul tanpa silap (puzzle yang pernah betul tak dikira). Streak naik 1 sehari.
+- **Freeze**: maksimum 2, mula dengan 1, dapat 1 setiap kali streak melepasi 7, 14, 21... Dipakai sendiri untuk hari yang terlepas.
+- **Pemulihan**: terlepas tepat satu hari tanpa freeze, esoknya siapkan 2 unit dan streak sambung (streak lama + 1). Sekali dalam 30 hari.
+- **Cuti** (`sk.pause`): enjin dah sokong julat tarikh cuti yang tak guna freeze, tapi belum ada skrin untuk parent set.
+- **XP minggu**: line/pelajaran/endgame 20 (ulang 5), puzzle baru betul 6 (baru tapi silap 2), game 10 + menang 5, bonus misi 10 sehari. Had 300 XP sehari.
+- **Lencana**: `src/core/badges.js`. Diberi sekali je, tak ditarik balik. Masa mula guna versi ni, streak lama (dari `store.days`) disambung dan lencana yang dah layak diberi senyap-senyap.
+- **Data**: `store.sk` (streak) dan `store.badges`, ikut sync cloud macam progress lain. `summary.sk` (streak, `until`, XP minggu ni dan minggu lepas) dibaca server untuk ranking.
+- **Ranking kawan**: `supabase/streak.sql`. Jadi kawan guna kod (tiada carian nama, tiada chat), dua-dua pihak mesti setuju. Ranking tunjuk username (bukan nama), XP minggu dan streak. Parent boleh sorok pemain dari ranking dalam `#akaun`. Susunan: XP, lepas tu siapa capai dulu, lepas tu username. XP dari app dihadkan 2100 seminggu di server.
+- **Had**: semua kiraan dalam app (macam progress lain), jadi orang yang pandai ubah localStorage boleh tipu XP sendiri. Kalau dua device main hari yang sama tanpa internet, sync ambil satu je (yang lebih banyak latihan), sama macam progress lain.
+- **Setup**: run `supabase/streak.sql` dalam SQL Editor (lepas `schema.sql` dan `players.sql`) **sebelum** deploy app versi ni. Kalau belum, Utama dan lencana tetap jalan, page Akaun tetap keluar (tanpa butang ranking), cuma `#kawan` tunjuk ralat.
 
 ## Cara tambah benda
 
@@ -158,6 +181,8 @@ Lepas edit:
     npm install
     node validate.mjs   # check semua move sah dan mate betul-betul mate
     node check-basics.mjs  # check pelajaran asas: bintang boleh dikutip, posisi sah, ada jawapan
+    node check-streak.mjs  # check streak, freeze, pemulihan, XP dan lencana (npm test)
+    sh supabase/test/run.sh  # check fail SQL dalam Postgres tempatan (perlu psql, createdb; set PGHOST dan lain-lain)
     node build.mjs      # hasil: dist/masta-chess.html (salin ke masta-chess.html) dan dist/web/ (PWA)
 
 Upload versi web ke Cloudflare Pages:

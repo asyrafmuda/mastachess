@@ -33,17 +33,20 @@ import books from './pages/books.js';
 import calc from './pages/calc.js';
 import champ, { champList } from './pages/champs.js';
 import basics from './pages/basics.js';
+import lencana from './pages/lencana.js';
+import kawan from './pages/kawan.js';
 import path from './pages/path.js';
 import { goStep, nextStep } from './path.js';
 import { initPwa, install, hideInstall } from './core/pwa.js';
 import { save } from './core/store.js';
+import { act, streakView, sk } from './core/reward.js';
 import { LESSONS, ENDGAMES } from './core/data.js';
 import { PZD, loadPZ } from './core/pz.js';
 import { BOTS, botMove } from './core/bots.js';
 import { engineSearch } from './core/engine.js';
 
 // Urutan penting: page pertama ialah default bila hash tak dikenali.
-register(home, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, books, akaun, masuk, daftar, privasi, guide, profil, admin);
+register(home, lencana, kawan, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, books, akaun, masuk, daftar, privasi, guide, profil, admin);
 
 // Menu: rail kiri (desktop) dan tab bawah (phone). `mobile: false` = tak masuk tab bawah.
 const NAV = [
@@ -138,7 +141,7 @@ if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoices
 
 if (__DEBUG__) {
   window.__chess = { Chess };
-  window.__app = { S, store, LESSONS, ENDGAMES, PZD, loadPZ, navigate, pages: { lesson, puzzle, play, duo, scan, calc, champ, endgame, basics, analysis, akaun }, cloud: { flush, checkRemote, syncState, session, save }, auth: { masuk, daftar }, bots: { BOTS, botMove }, engine: { engineSearch }, B };
+  window.__app = { S, store, LESSONS, ENDGAMES, PZD, loadPZ, navigate, pages: { lesson, puzzle, play, duo, scan, calc, champ, endgame, basics, analysis, akaun }, cloud: { flush, checkRemote, syncState, session, save }, reward: { act, streakView, sk }, auth: { masuk, daftar }, bots: { BOTS, botMove }, engine: { engineSearch }, B };
 }
 initPwa(() => render());
 route();

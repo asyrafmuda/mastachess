@@ -115,16 +115,7 @@ export const doneIn = (ls) => ls.filter((L) => statusOf(L) === 'full').length;
 const dayKey = (d) => (d || new Date()).toLocaleDateString('sv');
 export const today = () => store.days[dayKey()] || (store.days[dayKey()] = { puz: 0, drill: 0, game: 0, end: 0 });
 export const bump = (k) => { today()[k]++; save(); };
-export function streak() {
-  let n = 0;
-  const d = new Date();
-  for (let i = 0; i < 3650; i++) {
-    const x = store.days[dayKey(d)];
-    if (x && (x.puz || x.drill || x.game || x.end)) n++; else if (i > 0) break;
-    d.setDate(d.getDate() - 1);
-  }
-  return n;
-}
+// Streak: lihat src/core/streak.js dan reward.js (store.sk).
 export const nextTask = () => Object.keys(TARGET).find((k) => today()[k] < TARGET[k]);
 
 // ───────── Ulangan berjadual (spaced repetition) ─────────
