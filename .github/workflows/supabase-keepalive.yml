@@ -1,0 +1,47 @@
+# Ping Supabase setiap hari supaya projek free plan tak pause (Supabase pause lepas ~7 hari tiada aktiviti).
+# Panggil public_settings() melalui REST: ini query sebenar ke database (baca table settings).
+# Kalau gagal (bukan 2xx), job gagal dan GitHub hantar emel.
+#
+# URL dan publishable key ni memang awam (sama macam dalam src/core/cloud.js).
+# Kalau tukar projek Supabase, set repo secrets SUPABASE_URL dan SUPABASE_ANON_KEY untuk override.
+name: Supabase keepalive
+
+on:
+  schedule:
+    - cron: '17 1 * * *'   # setiap hari 09:17 pagi waktu Malaysia
+  workflow_dispatch:
+
+permissions:
+  actions: write   # untuk langkah "elak GitHub matikan jadual" di bawah
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query Supabase
+        env:
+          SB_URL: ${{ secrets.SUPABASE_URL || 'https://tvetmynaferllevyicvv.supabase.co' }}
+          SB_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'sb_publishable_OaNjzF8tGKGixaMClcQ3Dw_K81uOcda' }}
+        run: |
+          set -euo pipefail
+          for i in 1 2 3; do
+            code=$(curl -sS -o body.txt -w '%{http_code}' --max-time 30 -X POST \
+              -H "apikey: $SB_KEY" -H 'Content-Type: application/json' -d '{}' \
+              "$SB_URL/rest/v1/rpc/public_settings" || echo 000)
+            echo "Cubaan $i: HTTP $code"
+            if [ "${code:0:1}" = "2" ]; then echo "Supabase OK"; exit 0; fi
+            cat body.txt || true; echo
+            sleep 20
+          done
+          echo "::error::Supabase tak jawab dengan 2xx. Semak dashboard: projek mungkin dah pause."
+          exit 1
+
+      # GitHub matikan scheduled workflow dalam repo public kalau 60 hari tiada commit.
+      # Panggil API "enable" setiap run supaya jadual ni terus hidup.
+      - name: Elak GitHub matikan jadual
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-keepalive.yml/enable" || echo "Tak dapat enable semula (tak apa, cuba esok)"
