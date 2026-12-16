@@ -2044,3 +2044,44 @@ a.streak { text-decoration: none; }
 .home.kid .sk-card { margin: 16px 0; }
 .ak-rk { display: inline-flex; align-items: center; gap: 8px; }
 .ak-rk b { color: var(--ink); }
+
+/* ───────── VS kawan (src/pages/vs.js, vsgame.js) ───────── */
+.nav-badge { position: absolute; top: 6px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; font-style: normal; font-weight: 700; line-height: 18px; text-align: center; }
+.nav-badge[hidden] { display: none; }
+@media (max-width: 899.98px) { .nav-badge { top: 4px; right: calc(50% - 22px); } }
+.vs .panel + .panel, .vs .vs-friends { margin-top: 16px; }
+.vs-friends h2 { font-size: 17px; font-weight: 600; margin: 0 0 10px; }
+.vs-mins { margin-bottom: 12px; }
+.vs-mins > span { display: block; font-size: 13.5px; color: var(--muted); margin-bottom: 6px; }
+.vs-mins .seg { max-width: 420px; }
+.vs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.vs-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 14px; background: var(--card); }
+.vs-row > a { display: flex; align-items: center; gap: 10px; flex: 1; color: inherit; text-decoration: none; min-width: 0; }
+.vs-row.in, .vs-row.turn { box-shadow: 0 0 0 2px var(--kaya) inset; }
+.vs-who { flex: 1; display: grid; min-width: 0; }
+.vs-who b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs-who small { color: var(--muted); font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.vs-res { flex: none; min-width: 58px; padding: 4px 8px; border-radius: 8px; text-align: center; font-size: 12.5px; font-weight: 700; background: var(--card2); color: var(--muted); }
+.vs-res.win { background: var(--green); color: #06231A; }
+.vs-res.loss { background: var(--red); color: #fff; }
+.vs-row .ic { width: 18px; height: 18px; color: var(--muted); }
+.vs-on, .vs-off { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); vertical-align: 1px; margin-right: 4px; }
+.vs-off { background: var(--muted); opacity: .6; }
+.vs-card { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 14px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 2px var(--kaya) inset, var(--lift); color: inherit; text-decoration: none; }
+.vs-card > .ic { width: 26px; height: 26px; color: var(--kaya); flex: none; }
+.vs-card > span:not(.btn) { flex: 1; display: grid; min-width: 0; }
+.vs-card small { color: var(--muted); font-size: 13px; }
+.player { position: relative; }
+.vs-emo { position: absolute; right: 96px; top: 50%; margin-top: -19px; padding: 4px 10px; border-radius: 14px; background: var(--ink); color: var(--ground); font-size: 20px; font-weight: 700; line-height: 1.2; box-shadow: var(--lift); animation: vs-pop .25s ease-out; z-index: 3; pointer-events: none; }
+@keyframes vs-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (max-width: 899.98px) { .vs-emo { right: 84px; } }
+.vs-emos { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+.vs-emos .btn { min-width: 46px; font-size: 18px; }
+.vs-emos small { color: var(--muted); font-size: 12.5px; }
+.vs-offer { margin: 12px 0; padding: 12px; border-radius: 14px; background: var(--card2); display: grid; gap: 10px; }
+.vs-wait, .vs-note { font-size: 13px; margin: 10px 0; }
+.kw-tip { margin: -4px 0 8px; font-size: 13px; }
+.kw-name { flex: 1; text-align: left; background: none; border: 0; padding: 4px 0; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.kw-name::after { content: " ›"; color: var(--muted); font-weight: 400; }
+.kw-name[aria-expanded="true"]::after { content: " ⌄"; }
+.kw-vs { flex-basis: 100%; display: flex; gap: 6px; flex-wrap: wrap; }

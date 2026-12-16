@@ -2,7 +2,7 @@
 // Game 2 pemain: `user` ialah warna pemilik profil, jadi gred dan 'Silap aku' ikut dia.
 // Analisis penuh satu game (eval setiap posisi, gred setiap move, ketepatan), dan puzzle dari silap sendiri.
 //
-// Satu game: { id, src: 'bot' | 'duo' | 'chesscom' | 'lichess', date (ms), white, black, wr, br (rating), user: 'w' | 'b',
+// Satu game: { id, src: 'bot' | 'duo' | 'vs' | 'chesscom' | 'lichess', date (ms), white, black, wr, br (rating), user: 'w' | 'b',
 //   result: '1-0' | '0-1' | '1/2-1/2', how, tc, moves: 'e4 e5 Nf3 ...' (SAN), url, opening,
 //   an: { ev: [eval setiap posisi, sudut Putih], best: [move terbaik setiap posisi, UCI], gr: 'BGIMX...', acc: { w, b } } }
 import { Chess } from 'chess.js';
@@ -39,7 +39,7 @@ export function gamePgn(g) {
   const c = new Chess();
   for (const san of (g.moves || '').split(' ').filter(Boolean)) { try { c.move(san); } catch (e) { break; } }
   const d = new Date(g.date || Date.now());
-  const ev = { bot: 'Masta Chess, lawan bot', duo: 'Masta Chess, 2 pemain', chesscom: 'chess.com', lichess: 'Lichess' }[g.src] || 'Masta Chess';
+  const ev = { bot: 'Masta Chess, lawan bot', duo: 'Masta Chess, 2 pemain', vs: 'Masta Chess, VS kawan', chesscom: 'chess.com', lichess: 'Lichess' }[g.src] || 'Masta Chess';
   c.setHeader('Event', ev);
   c.setHeader('Site', g.url || 'masta-chess.pages.dev');
   c.setHeader('Date', `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`);

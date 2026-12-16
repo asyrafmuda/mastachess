@@ -126,7 +126,7 @@ export function say(kind, head, lines = [], o = {}) {
 }
 
 // Tab di atas page Main: lawan bot, sejarah game, papan analisis.
-export const gtabs = (cur) => `<nav class="ptabs" aria-label="Main">${[['main', 'play', 'Lawan bot'], ['duo', 'duo', '2 pemain'], ['game', 'games', 'Game aku'], ['analisis', 'analysis', 'Analisis']].map(([h, k, n]) => `<a href="#${h}" aria-current="${cur === k ? 'page' : 'false'}">${n}</a>`).join('')}</nav>`;
+export const gtabs = (cur) => `<nav class="ptabs" aria-label="Main">${[['main', 'play', 'Lawan bot'], ['vs', 'vs', 'VS'], ['duo', 'duo', '2 pemain'], ['game', 'games', 'Game aku'], ['analisis', 'analysis', 'Analisis']].map(([h, k, n]) => `<a href="#${h}" aria-current="${cur === k ? 'page' : 'false'}">${n}</a>`).join('')}</nav>`;
 
 // Tiga bintang (0 hingga 3 menyala).
 export const starRow = (n, big) => `<span class="stars3 ${big ? '' : 'sm'}" aria-label="${n} bintang dari 3">${[1, 2, 3].map((i) => `<span class="${i <= n ? 'on' : ''}">${icon('f-star')}</span>`).join('')}</span>`;

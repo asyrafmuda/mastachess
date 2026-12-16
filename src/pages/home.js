@@ -19,6 +19,7 @@ import { render, flashMsg } from '../core/app.js';
 import { save } from '../core/store.js';
 import { streakCard } from './lencana.js';
 import { streakView } from '../core/reward.js';
+import { V, myTurn, oppUser } from '../core/vs.js';
 
 const TASK = {
   puz: { ic: 'f-puzzle', c: 'c-mint', hint: 'Latih mata nampak tactic.' },
@@ -135,6 +136,18 @@ function flash() {
   return m ? `<p class="flash" role="status" data-once="flash:${esc(m)}">${icon('tick')}${esc(m)}</p>` : '';
 }
 
+// VS: cabaran baru dan game yang giliran kau (dari senarai yang disemak setiap minit, src/core/vs.js).
+function vsCard() {
+  const p = activeLink();
+  if (!p || !V.list || V.kid !== p.kid) return '';
+  const inc = V.list.games.filter((g) => g.status === 'pending' && !g.mine), turn = V.list.games.filter(myTurn);
+  if (!inc.length && !turn.length) return '';
+  const g = inc[0] || turn[0];
+  const head = inc.length ? `@${esc(oppUser(g))} cabar kau main VS` : `Giliran kau lawan @${esc(oppUser(g))}`;
+  const more = inc.length + turn.length > 1 ? `${inc.length ? `${inc.length} cabaran` : ''}${inc.length && turn.length ? ', ' : ''}${turn.length ? `${turn.length} game giliran kau` : ''}` : `Game ${g.mins} minit.`;
+  return `<a class="vs-card" href="${inc.length ? '#vs' : '#vs-' + g.id}">${icon('f-play')}<span><b>${head}</b><small>${more}</small></span><span class="btn small primary">${inc.length ? 'Tengok' : 'Main'}</span></a>`;
+}
+
 // Kad Masta Pro untuk yang belum Pro: harga, 4 kelebihan, satu butang.
 function proCard(kid) {
   if (isPro() || !session()) return '';
@@ -164,6 +177,7 @@ function kidHome(nx) {
     ${topbar()}
     <header class="hello-row"><div><p class="hello-sub">${greet()}${nm ? `, ${esc(nm)}` : ''}</p><h1>Jom sambung belajar!</h1></div></header>
     ${flash()}
+    ${vsCard()}
     ${nextCard(nx, true)}
     ${saveCard()}
     ${streakCard()}
@@ -246,6 +260,7 @@ export default {
       <div class="home-grid">
         <div class="home-main">
           ${flash()}
+          ${vsCard()}
           ${nextCard(nx, false)}
           ${saveCard()}
           ${streakCard()}
@@ -266,6 +281,7 @@ export default {
           ${communityCard(communityLink())}
           <section class="panel"><div class="panel-h"><h2>Repertoire kau</h2><a href="#opening">Ubah</a></div>${focus ? `<p class="rep-focus">${icon('f-puzzle')}<span>Mod fokus: bawah ${FOCUS_AT}, puzzle lagi penting dari opening. Cukup satu opening setiap warna.</span></p>` : ''}<div class="rep2">${repList(GROUPS[0], 'w')}${repList(GROUPS[1], 'b')}</div></section>
           <nav class="quick">
+            <a href="#vs">${icon('f-play')}<span><b>VS kawan</b><small>Main live dengan kawan, guna jam</small></span></a>
             <a href="#duo">${icon('pawn')}<span><b>2 pemain</b><small>Lawan kawan dalam satu phone</small></span></a>
             <a href="#game">${icon('list')}<span><b>Game aku</b><small>Review dan import game</small></span></a>
             <a href="#analisis">${icon('search')}<span><b>Analisis</b><small>Move terbaik dan kenapa</small></span></a>

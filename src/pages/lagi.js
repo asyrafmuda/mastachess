@@ -35,6 +35,7 @@ export default {
         ${row('ranking', 'f-chart', 'Ranking puzzle', 'Top pemain dan siapa naik minggu ni')}
         ${row('endgame', 'f-trophy', 'Endgame', 'Course 28 posisi dalam 5 level')}
         ${row('juara', 'f-star', 'Belajar dari juara', 'Game juara dunia, move demi move')}
+        ${row('vs', 'f-play', 'VS kawan', 'Main live dengan kawan, guna jam')}
         ${row('duo', 'pawn', '2 pemain', 'Lawan kawan dalam satu phone')}
         ${row('game', 'list', 'Game aku', 'Review dan import game')}
         ${row('analisis', 'search', 'Analisis', 'Move terbaik dan kenapa')}

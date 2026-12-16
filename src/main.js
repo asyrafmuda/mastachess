@@ -40,6 +40,9 @@ import champ, { champList } from './pages/champs.js';
 import basics from './pages/basics.js';
 import lencana from './pages/lencana.js';
 import kawan from './pages/kawan.js';
+import vs from './pages/vs.js';
+import vsgame from './pages/vsgame.js';
+import { vsStart, vsBadge } from './core/vs.js';
 import path from './pages/path.js';
 import { goStep, nextStep } from './path.js';
 import { initPwa, install, hideInstall } from './core/pwa.js';
@@ -51,7 +54,7 @@ import { BOTS, botMove } from './core/bots.js';
 import { engineSearch } from './core/engine.js';
 
 // Urutan penting: page pertama ialah default bila hash tak dikenali.
-register(home, lencana, kawan, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, akaun, masuk, daftar, privasi, guide, profil, admin, pro, lockPage, lagi, ranking);
+register(home, lencana, kawan, vs, vsgame, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, akaun, masuk, daftar, privasi, guide, profil, admin, pro, lockPage, lagi, ranking);
 // Benda Pro yang dibuka tanpa Pro: router tunjuk page kunci (src/pages/pro.js).
 setGate(lockFor, lockPage);
 
@@ -62,6 +65,7 @@ const NAV = [
   { tab: 'opening', href: 'opening', ic: 'f-book', name: 'Opening' },
   { tab: 'puzzle', href: 'puzzle', ic: 'f-puzzle', name: 'Puzzle' },
   { tab: 'play', href: 'main', ic: 'f-play', name: 'Main' },
+  { tab: 'vs', href: 'vs', ic: 'f-play', name: 'VS kawan', mobile: false, badge: true },
   { tab: 'end', href: 'endgame', ic: 'f-trophy', name: 'Endgame', mobile: false },
   { tab: 'juara', href: 'juara', ic: 'f-star', name: 'Juara', mobile: false },
   { tab: 'ranking', href: 'ranking', ic: 'f-chart', name: 'Ranking', mobile: false },
@@ -74,7 +78,7 @@ const NAV = [
 // Tema (Malam atau Siang) untuk device ni, bukan setiap profil.
 try { const th = localStorage.getItem('masta.theme'); if (th === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) { /* tak apa */ }
 $('#nav').innerHTML = `<a class="brand" href="#utama" aria-label="Masta Chess, ke Utama"><img class="brand-knight" src="${logoKnight}" alt=""><span class="brand-word"><b>Masta</b><b>Chess</b></span></a>
-  <div class="nav-links">${NAV.map((n) => `<a href="#${n.href}" data-tab="${n.tab}" class="${n.mobile === false ? 'desk-only' : ''}${n.desktop === false ? 'mob-only' : ''}${n.pro ? ' nav-pro' : ''}">${icon(n.ic)}<span>${n.name}</span></a>`).join('')}</div>
+  <div class="nav-links">${NAV.map((n) => `<a href="#${n.href}" data-tab="${n.tab}" class="${n.mobile === false ? 'desk-only' : ''}${n.desktop === false ? 'mob-only' : ''}${n.pro ? ' nav-pro' : ''}">${icon(n.ic)}<span>${n.name}</span>${n.badge || n.tab === 'lagi' ? '<i class="nav-badge" hidden></i>' : ''}</a>`).join('')}</div>
   <div class="nav-foot" id="nav-foot"></div>`;
 // Bahagian bawah sidebar: Elo (atau rating puzzle) dan kata semangat.
 // Kad kecil kat sidebar: pemain yang tengah main dan rating dia. Dah log masuk tapi belum pilih pemain: "Siapa main?".
@@ -104,6 +108,13 @@ window.addEventListener('masta:pro', () => {
 });
 // Status akaun atau cloud berubah: kemas kini butang akaun, dan page Akaun kalau tengah buka.
 window.addEventListener('masta:cloud', () => { refreshSlots(); navFoot(); if (S.page && (S.page.id === 'akaun' || S.page.id === 'utama')) render(); });
+
+// VS: nombor cabaran baru dan game giliran kau, kat menu (VS kawan kat laptop, Lagi kat phone). Utama tunjuk kad.
+window.addEventListener('masta:vs', () => {
+  const n = vsBadge();
+  for (const el of document.querySelectorAll('.nav-badge')) { el.hidden = !n; el.textContent = n > 9 ? '9+' : String(n || ''); }
+  if (S.page && (S.page.id === 'utama' || S.page.id === 'lagi')) render();
+});
 
 // Butang harian: Utama → latihan yang sesuai.
 function go(k) {
@@ -170,7 +181,7 @@ if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoices
 
 if (__DEBUG__) {
   window.__chess = { Chess };
-  window.__app = { S, store, LESSONS, ENDGAMES, PZD, loadPZ, navigate, pages: { lesson, puzzle, play, duo, scan, calc, champ, endgame, basics, analysis, akaun }, cloud: { flush, checkRemote, syncState, session, save }, reward: { act, streakView, sk }, auth: { masuk, daftar }, bots: { BOTS, botMove }, engine: { engineSearch }, B };
+  window.__app = { S, store, LESSONS, ENDGAMES, PZD, loadPZ, navigate, pages: { lesson, puzzle, play, duo, scan, calc, champ, endgame, basics, analysis, akaun, vs, vsgame }, cloud: { flush, checkRemote, syncState, session, save }, reward: { act, streakView, sk }, auth: { masuk, daftar }, bots: { BOTS, botMove }, engine: { engineSearch }, B };
 }
 initPwa(() => render());
 document.body.classList.toggle('is-pro', isPro());
@@ -178,3 +189,4 @@ route();
 navFoot();
 cloudStart();
 proStart();
+vsStart();
