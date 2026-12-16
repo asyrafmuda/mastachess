@@ -6,6 +6,7 @@ import { Chess } from 'chess.js';
 import { START, esc, pick, sideName } from '../core/util.js';
 import { LESSONS, WIN, byId, isRep, catShort, groupOf, lessonsIn, catById } from '../core/data.js';
 import { store, save, statusOf, bump, doneIn, scheduleLine, dueLines } from '../core/store.js';
+import { act } from '../core/reward.js';
 import { B, showBoard, shake, promoFor } from '../core/board.js';
 import { sfx } from '../core/sfx.js';
 import { S, T, newTick, render, navigate } from '../core/app.js';
@@ -269,6 +270,7 @@ function finishDrill() {
   sfx(clean ? 'win' : 'ok');
   if (clean) p.perfect++;
   bump('drill');
+  act({ kind: 'drill', first: p.runs === 1 });
   const nextDue = scheduleLine(L.id, clean);
   D.due = clean ? `Ulang lagi ${nextDue}.` : 'Line ni akan keluar balik esok untuk ulang.';
   D.end = clean

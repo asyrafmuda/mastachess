@@ -30,6 +30,8 @@ Kat phone ada tab bar kat bawah, kat laptop ada sidebar kat kiri dengan logo dan
 | Log masuk, Daftar | `#masuk`, `#daftar` | Log masuk atau daftar guna no phone. Masa daftar pilih siapa yang akan main: *Saya sendiri* (dewasa, remaja, budak sekolah yang ada phone sendiri), *Anak saya*, atau *Saya dan anak*. Kalau main sendiri, isi nama dan username dan profil pemain dibuat terus. Daftar perlu tanda setuju dengan Privasi dan terma. No belum daftar: tawar daftar dengan no tu, dan sebaliknya |
 | Privasi dan terma | `#privasi` | Data apa disimpan, untuk apa, di mana, keselamatan log masuk, anak-anak, padam data, terma guna, email hubungi |
 | Akaun | `#akaun` | Akaun dalam cloud (Supabase). Setiap pemain (diri sendiri atau anak) ada username unik. Tengok progress setiap pemain (rating puzzle, puzzle betul, line hafal, endgame, aktif bila), dan pilih siapa main dalam device ni. Progress setiap pemain disimpan sendiri ke cloud dan boleh sambung kat device lain. Lihat bahagian **Akaun dan cloud** |
+| Streak dan lencana | `#lencana` | Streak sekarang dan terbaik, freeze, kalendar 5 minggu (aktif, freeze, dipulihkan, cuti), dan 25 lencana. Kad streak juga keluar kat Utama. Lihat bahagian **Streak, lencana dan ranking kawan** |
+| Ranking kawan | `#kawan` | XP minggu ni untuk pemain dan kawan dia je (Isnin hingga Ahad, waktu Malaysia). Kod kawan 8 aksara, jemputan perlu diterima. Perlu log masuk |
 | Panduan | `#panduan` | Install app, plan ke 1500, checklist, corak, kredit |
 | Ranking | `#ranking` | Ranking puzzle: Tertinggi (top 50 ikut rating puzzle) dan Naik minggu ni (top 20, minggu mula Isnin). Semua mula 1000. Masuk lepas 20 puzzle Rating, perlu akaun. Tunjuk username, rating, bilangan puzzle dan tanda Pro je. Sorok diri dalam Tetapan (`store.hideRank`). Rating awal minggu dalam `store.pz.wk`, dihantar dalam summary (`wk`, `up`, `hide`). Fungsi: `supabase/ranking.sql` (`leaderboard`) |
 | Masta Pro | `#pro` | Harga launch RM19 (RM39 dicoret, countdown sampai 31 Dis 2026), lepas tu RM39. Sekali bayar, seumur hidup, untuk satu akaun (semua pemain). Kelebihan, banding Percuma dan Pro, scan QR, upload resit, status semakan. Lihat bahagian **Masta Pro** |
@@ -101,7 +103,10 @@ Progress disimpan dalam browser (localStorage). Profil pertama guna key `perangk
         bots.js          bot persona: rating, gaya, plan opening, cara pilih move macam manusia
         board.js         satu papan chessground yang dikongsi semua page
         data.js          line, endgame, kumpulan page Opening (GROUPS)
-        store.js         progress dalam localStorage, profil, target harian, streak
+        store.js         progress dalam localStorage, profil, target harian
+        streak.js        peraturan streak, freeze, pemulihan, XP minggu (tiada DOM, diuji dengan check-streak.mjs)
+        badges.js        senarai lencana dan syarat
+        reward.js        sambung streak dan lencana dengan app: act() bila aktiviti siap, toast
         cloud.js         akaun (Supabase): login no phone, pemain, sync progress ke cloud
         acct.js          butang Log masuk/Daftar dan menu akaun (sidebar, bar atas Utama)
         engine.js        Stockfish 19 lite (WASM dalam Web Worker) dan analisis
@@ -130,6 +135,8 @@ Progress disimpan dalam browser (localStorage). Profil pertama guna key `perangk
     supabase/funnel.sql  corong ke Pro untuk admin (admin_funnel)
     supabase/ranking.sql harga Pro RM19 dan ranking puzzle (leaderboard)
     supabase/promo.sql   harga launch: RM19 sampai pro_end, lepas tu RM39 (pro_price_now)
+    supabase/streak.sql  kod kawan, senarai kawan, ranking mingguan (fungsi friend_*)
+    supabase/test/       ujian SQL dalam Postgres tempatan (run.sh)
 
 ## Akaun dan cloud
 
@@ -181,6 +188,22 @@ Project Supabase percuma pause kalau seminggu takde aktiviti. Dua benda jaga dia
 
 Istilah catur yang pemain Malaysia biasa guna dalam English kekal English: good bishop, bad bishop, isolated pawn, doubled pawn, open file, semi-open, rank 7, back rank, bishop pair, pawn chain, pawn majority, sacrifice, fork, pin, skewer, discovered attack, hanging piece, trapped piece, deflection, attraction, intermezzo, quiet move, key square, opposition, square of the pawn, rook pawn, outside passed pawn, Lucena bridge, opposite-colour bishop. Ayat dan penerangan dalam BM. Nama piece dalam English (king, queen, rook, bishop, knight, pawn); nama BM (Raja, Menteri, Tir, Gajah, Kuda, Bidak) cuma sebagai subtajuk dalam pelajaran asas untuk budak. Jangan terjemah literal (contoh "bishop jahat", "fail terbuka", "korban").
 
+## Streak, lencana dan ranking kawan
+
+Spec penuh: dokumen *Spec streak dan ganjaran Masta Chess*. Ringkasan apa yang app buat:
+
+- **Hari** ikut waktu Malaysia (UTC+8), walaupun phone diset ke zon lain. Masa phone digunakan (app jalan offline), tapi kalau jam diundur ke belakang, streak tak berubah.
+- **Misi harian** = 1 unit: 1 line drill, 1 pelajaran asas, 1 endgame lulus, 1 game lawan bot (16 ply ke atas), atau setiap 3 puzzle baru yang betul tanpa silap (puzzle yang pernah betul tak dikira). Streak naik 1 sehari.
+- **Freeze**: maksimum 2, mula dengan 1, dapat 1 setiap kali streak melepasi 7, 14, 21... Dipakai sendiri untuk hari yang terlepas.
+- **Pemulihan**: terlepas tepat satu hari tanpa freeze, esoknya siapkan 2 unit dan streak sambung (streak lama + 1). Sekali dalam 30 hari.
+- **Cuti** (`sk.pause`): enjin dah sokong julat tarikh cuti yang tak guna freeze, tapi belum ada skrin untuk parent set.
+- **XP minggu**: line/pelajaran/endgame 20 (ulang 5), puzzle baru betul 6 (baru tapi silap 2), game 10 + menang 5, bonus misi 10 sehari. Had 300 XP sehari.
+- **Lencana**: `src/core/badges.js`. Diberi sekali je, tak ditarik balik. Masa mula guna versi ni, streak lama (dari `store.days`) disambung dan lencana yang dah layak diberi senyap-senyap.
+- **Data**: `store.sk` (streak) dan `store.badges`, ikut sync cloud macam progress lain. `summary.sk` (streak, `until`, XP minggu ni dan minggu lepas) dibaca server untuk ranking.
+- **Ranking kawan**: `supabase/streak.sql`. Jadi kawan guna kod (tiada carian nama, tiada chat), dua-dua pihak mesti setuju. Ranking tunjuk username (bukan nama), XP minggu dan streak. Parent boleh sorok pemain dari ranking dalam `#akaun`. Susunan: XP, lepas tu siapa capai dulu, lepas tu username. XP dari app dihadkan 2100 seminggu di server.
+- **Had**: semua kiraan dalam app (macam progress lain), jadi orang yang pandai ubah localStorage boleh tipu XP sendiri. Kalau dua device main hari yang sama tanpa internet, sync ambil satu je (yang lebih banyak latihan), sama macam progress lain.
+- **Setup**: run `supabase/streak.sql` dalam SQL Editor (lepas `schema.sql` dan `players.sql`) **sebelum** deploy app versi ni. Kalau belum, Utama dan lencana tetap jalan, page Akaun tetap keluar (tanpa butang ranking), cuma `#kawan` tunjuk ralat.
+
 ## Cara tambah benda
 
 - **Line baru**: tambah dalam fail opening dalam `src/repertoire/` atau dalam `src/lessons.js` (format PGN ringkas, `{komen}` lepas move). Line terus muncul dalam page Opening.
@@ -199,6 +222,8 @@ Lepas edit:
     npm install
     node validate.mjs   # check semua move sah dan mate betul-betul mate
     node check-basics.mjs  # check pelajaran asas: bintang boleh dikutip, posisi sah, ada jawapan
+    node check-streak.mjs  # check streak, freeze, pemulihan, XP dan lencana (npm test)
+    sh supabase/test/run.sh  # check fail SQL dalam Postgres tempatan (perlu psql, createdb; set PGHOST dan lain-lain)
     node build.mjs      # hasil: dist/masta-chess.html (salin ke masta-chess.html) dan dist/web/ (PWA)
 
 Upload versi web ke Cloudflare Pages:

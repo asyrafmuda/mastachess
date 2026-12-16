@@ -170,7 +170,7 @@ export const privasi = {
   match: (h) => (h === 'privasi' ? '' : null),
   render() {
     return `<section class="page doc">
-      <header class="page-head"><h1>Privasi dan terma</h1><p>Kemas kini terakhir: 15 Disember 2026</p></header>
+      <header class="page-head"><h1>Privasi dan terma</h1><p>Kemas kini terakhir: 16 Disember 2026</p></header>
       <div class="doc-body">
         <h2>Ringkasnya</h2>
         <p>Masta Chess boleh guna tanpa akaun. Tanpa akaun, semua progress disimpan dalam browser kau je dan tak dihantar ke mana-mana. Kalau kau daftar akaun, progress disimpan dalam cloud supaya boleh sambung kat device lain. Satu akaun boleh ada beberapa pemain: diri sendiri, anak, atau dua-dua. Asas Masta Chess percuma. Masta Pro buka semua latihan dengan bayaran sekali.</p>
@@ -180,8 +180,9 @@ export const privasi = {
           <li>No phone pemilik akaun, untuk log masuk.</li>
           <li>Nama pemilik akaun, kalau diisi.</li>
           <li>Nama dan username setiap pemain. Nama samaran pun boleh.</li>
-          <li>Progress latihan: rating dan rekod puzzle, line opening, endgame, game lawan bot, dan hari aktif. Juga tarikh pertama kali kau jumpa ciri Pro atau buka page Pro, supaya kami tahu bahagian mana yang perlu dibaiki.</li>
+          <li>Progress latihan: rating dan rekod puzzle, line opening, endgame, game lawan bot, hari aktif, streak, XP mingguan dan lencana. Juga tarikh pertama kali kau jumpa ciri Pro atau buka page Pro, supaya kami tahu bahagian mana yang perlu dibaiki.</li>
           <li>Kalau kau beli Masta Pro: gambar resit atau screenshot bayaran yang kau upload, nota yang kau tulis (contoh nama pembayar), dan status Pro akaun.</li>
+          <li>Senarai kawan dalam ranking kawan, dan kod kawan setiap pemain.</li>
         </ul>
         <p>Kami tak simpan lokasi, kenalan, no kad atau maklumat log masuk bank. Resit cuma dilihat oleh pemilik Masta Chess untuk sahkan bayaran. Kami tak hantar SMS dan tak call.</p>
 
@@ -194,6 +195,10 @@ export const privasi = {
 
         <h2>Ranking puzzle</h2>
         <p>Pemain dalam akaun yang dah buat sekurang-kurangnya 20 puzzle Rating masuk <a href="#ranking">ranking</a>. Sesiapa yang buka page Ranking nampak username, rating puzzle, berapa puzzle dibuat, rating naik minggu tu, dan tanda Pro. Nama, no phone dan progress lain tak ditunjuk. Nak keluar dari ranking, buka Tetapan dan buang tanda pada Tunjuk dalam ranking puzzle.</p>
+
+        <h2>Ranking kawan</h2>
+        <p>Pemain boleh jadi kawan dengan pemain lain guna kod kawan, dan dua-dua pihak mesti setuju. Kawan cuma nampak username, XP minggu ni dan streak, bukan nama, no phone atau progress lain. Tiada chat dan tiada carian nama. Pemilik akaun boleh sorok pemain dari ranking dalam <a href="#akaun">Akaun</a>, dan pemain boleh buang kawan bila-bila masa.</p>
+
         <h2>Kiraan pelawat</h2>
         <p>Kami guna Cloudflare Web Analytics untuk kira berapa orang buka Masta Chess, termasuk yang tak daftar. Ia tak guna cookie dan tak simpan maklumat peribadi seperti nama atau no phone.</p>
 
@@ -201,7 +206,7 @@ export const privasi = {
         <p>Kalau ada butang <b>Sertai komuniti</b>, ia bawa kau ke group luar (contoh WhatsApp atau Telegram). Masuk group tu pilihan sendiri, dan apa yang dikongsi dalam group ikut terma aplikasi tu. Kami tak masukkan sesiapa ke dalam group guna no phone akaun.</p>
 
         <h2>Di mana disimpan</h2>
-        <p>Dalam pangkalan data Supabase (server di Mumbai, India). Setiap akaun cuma boleh baca dan ubah pemain sendiri.</p>
+        <p>Dalam pangkalan data Supabase (server di Mumbai, India). Setiap akaun cuma boleh baca dan ubah pemain sendiri. Kawan dalam ranking cuma nampak username, XP minggu ni dan streak.</p>
 
         <h2>Keselamatan log masuk</h2>
         <p>Log masuk guna no phone je, tanpa kata laluan atau SMS, supaya senang untuk keluarga. Maksudnya, sesiapa yang tahu no phone kau boleh buka akaun ni. Jadi guna nama samaran, dan jangan simpan maklumat peribadi lain dalam nama.</p>

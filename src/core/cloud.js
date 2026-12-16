@@ -12,7 +12,9 @@
 // Keselamatan: publishable key selamat untuk browser. Data dilindungi Row Level Security dalam
 // Supabase (lihat supabase/schema.sql): parent cuma boleh baca dan ubah anak sendiri.
 // Login guna no phone je (tanpa PIN atau SMS): password dijana dari no phone.
-import { store, save, onSave, activeProf, linkProfile, profileForKid, addKidProfile, replaceActive, switchProfile, streak, dropProfiles, ownedProfiles } from './store.js';
+import { store, save, onSave, activeProf, linkProfile, profileForKid, addKidProfile, replaceActive, switchProfile, dropProfiles, ownedProfiles } from './store.js';
+import { sk } from './reward.js';
+import { cloudSummary } from './streak.js';
 
 export const SB_URL = 'https://tvetmynaferllevyicvv.supabase.co';
 export const SB_KEY = 'sb_publishable_OaNjzF8tGKGixaMClcQ3Dw_K81uOcda';
@@ -57,7 +59,8 @@ const errOf = (status, j) => {
   const c = (j && (j.error_code || (typeof j.code === 'string' ? j.code : ''))) || '';
   if (c === '23505') return new CloudError('taken');
   if (c === '23514') return new CloudError('format');
-  if (c === 'P0001') return new CloudError('limit');
+  if (c === 'P0001') return new CloudError('limit', j && j.message && !/^Had 10 anak/.test(j.message) ? j.message : undefined);
+  if ((c === 'P0002' || c === '22023' || c === '42501') && j && j.message) return new CloudError(c, j.message);
   if (status === 429 || c === 'over_request_rate_limit' || c === 'over_email_send_rate_limit') return new CloudError('busy');
   if (status === 401 || status === 403) return new CloudError('auth');
   return new CloudError(c || 'err');
@@ -184,7 +187,9 @@ export const kidsCache = () => KIDS;
 export const normUser = (u) => String(u || '').trim().toLowerCase();
 export const okUser = (u) => /^[a-z0-9_]{3,20}$/.test(u);
 export async function listKids() {
-  KIDS = await api('/rest/v1/kids?select=id,username,summary,data_at,created_at,is_self&order=is_self.desc,created_at');
+  const q = (extra) => api(`/rest/v1/kids?select=id,username,summary,data_at,created_at,is_self${extra}&order=is_self.desc,created_at`);
+  // board_on datang dari supabase/streak.sql. Belum run fail tu: senarai tetap keluar, tanpa butang ranking.
+  try { KIDS = await q(',board_on'); } catch (e) { if (e.code !== '42703') throw e; KIDS = await q(''); }
   return KIDS;
 }
 export async function userFree(u) {
@@ -261,12 +266,19 @@ export function summary(s) {
     games: (s.games || []).length,
     last: act[act.length - 1] || null,
     week: act.filter((k) => k >= dayKey(wk)).length,
-    streak: s === store ? streak() : undefined,
     // Untuk ranking (supabase/ranking.sql): minggu, rating naik minggu tu, dan sorok dari ranking.
     wk: z.wk ? z.wk.k : null,
     up: z.wk && z.r ? z.r - z.wk.r0 : 0,
     hide: !!s.hideRank,
+    // Streak dan XP minggu (src/core/streak.js) untuk ranking kawan dan page Akaun parent.
+    ...skSummary(s),
   };
+}
+function skSummary(s) {
+  const k = s === store ? sk() : s.sk && s.sk.v === 1 ? JSON.parse(JSON.stringify(s.sk)) : null;
+  if (!k) return {};
+  const b = Object.entries(s.badges || {}).sort((x, y) => (x[1] < y[1] ? 1 : x[1] > y[1] ? -1 : 0));
+  return { streak: k.cur, sk: cloudSummary(k, Date.now()), badges: b.length };
 }
 // Berapa banyak latihan dalam satu simpanan: guna masa pilih bila dua device ada perubahan.
 const work = (s) => {
@@ -373,6 +385,22 @@ export async function leaderboard() {
   const out = { ...(j || {}), kid: p ? p.kid : null, at: Date.now() };
   writeJSON(RKEY, out);
   return out;
+}
+
+// ───────── Kawan dan ranking mingguan (supabase/streak.sql) ─────────
+// Semua untuk pemain yang tengah main dalam device ni (activeLink). Tak log masuk: throw 'auth'.
+const kidNow = () => { const p = activeLink(); if (!p) throw new CloudError('nokid', 'Log masuk dan simpan pemain ni ke cloud dulu.'); return p.kid; };
+export const friendCode = () => rpc('friend_code', { kid: kidNow() });
+export const friendList = () => rpc('friend_list', { kid: kidNow() });
+export const friendAdd = (code) => rpc('friend_add', { kid: kidNow(), code: String(code || '').replace(/[^a-z0-9]/gi, '').toUpperCase() });
+export const friendRespond = (other, ok) => rpc('friend_respond', { kid: kidNow(), other, ok: !!ok });
+export const friendRemove = (other) => rpc('friend_remove', { kid: kidNow(), other });
+// Ranking: hantar progress terbaru dulu supaya XP sendiri tepat.
+export async function friendBoard() { const k = kidNow(); await flush().catch(() => {}); return rpc('friend_board', { kid: k }); }
+// Parent: tunjuk atau sorok pemain dari ranking kawan.
+export async function setBoard(kid, on) {
+  await api(`/rest/v1/kids?id=eq.${kid}`, { method: 'PATCH', body: { board_on: !!on } });
+  if (KIDS) { const k = KIDS.find((x) => x.id === kid); if (k) k.board_on = !!on; }
 }
 
 // Mula: dipanggil sekali dari main.js.

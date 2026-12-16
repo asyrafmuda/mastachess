@@ -2,7 +2,7 @@
 // dalam laluan, line terakhir, dan repertoire. Pemain yang masih belajar asas dapat skrin ringkas (kidHome).
 import { esc, sideName } from '../core/util.js';
 import { LESSONS, ENDGAMES, TARGET, TNAME, GROUPS, byId, catById, lessonsIn, catFen } from '../core/data.js';
-import { store, today, streak, nextTask, doneIn, statusOf, STATUS_NAME, dueLines, duePuzzles, dueMine, profColor } from '../core/store.js';
+import { store, today, nextTask, doneIn, statusOf, STATUS_NAME, dueLines, duePuzzles, dueMine, profColor } from '../core/store.js';
 import { icon, mini, meter, pieceIc, ring, communityCard } from '../core/ui.js';
 import { TAHAP, START, nextStep, tahapDone } from '../path.js';
 import { stepRow, nextCard } from './path.js';
@@ -17,6 +17,8 @@ import { opMode, started, FOCUS_PICK, FOCUS_AT } from '../core/level.js';
 import { isPro, PRICE, PERKS, puzLeft, FREE, catLocked, lockTag, promo, priceHtml, countdown } from '../core/pro.js';
 import { render, flashMsg } from '../core/app.js';
 import { save } from '../core/store.js';
+import { streakCard } from './lencana.js';
+import { streakView } from '../core/reward.js';
 
 const TASK = {
   puz: { ic: 'f-puzzle', c: 'c-mint', hint: 'Latih mata nampak tactic.' },
@@ -164,6 +166,7 @@ function kidHome(nx) {
     ${flash()}
     ${nextCard(nx, true)}
     ${saveCard()}
+    ${streakCard()}
     ${reviewCard()}
     ${installCard()}
     <h2 class="sec">Tahap ${nx.tahap + 1}: ${esc(t.name)}</h2>
@@ -221,7 +224,7 @@ export default {
     if (store.onb === 'save' && !session()) return saveScreen();
     const nx = nextStep();
     if (nx && nx.tahap < 2) return kidHome(nx);
-    const d = today(), st = streak(), nt = nextTask();
+    const d = today(), sv = streakView(), st = sv.cur, nt = nextTask();
     const L = byId[store.last] || LESSONS[0];
     const nm = playerName();
     const tasks = Object.keys(TARGET).map((k) => {
@@ -238,13 +241,14 @@ export default {
     return `<section class="page home">
       ${topbar()}
       <header class="hello-row"><div><p class="hello-sub">${greet()}${nm ? `, ${esc(nm)}` : ''}</p><h1>${left ? 'Jom sambung latihan.' : 'Target hari ni siap. Hebat!'}</h1></div>
-        <span class="streak ${st ? 'on' : ''}">${icon('f-bolt')}<b>${st}</b><small>hari<br>streak</small></span></header>
+        <a class="streak ${st ? 'on' : ''} ${sv.done ? 'done' : ''}" href="#lencana" title="Streak dan lencana">${icon('f-fire')}<b>${st}</b><small>hari<br>streak</small></a></header>
       ${installCard()}
       <div class="home-grid">
         <div class="home-main">
           ${flash()}
           ${nextCard(nx, false)}
           ${saveCard()}
+          ${streakCard()}
           ${proCard(false)}
           ${reviewCard()}
           <section class="panel"><div class="panel-h"><h2>Target hari ni</h2><small>${Object.keys(TARGET).length - left}/${Object.keys(TARGET).length} siap</small></div><ul class="tasks">${tasks}</ul></section>

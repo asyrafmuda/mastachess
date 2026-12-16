@@ -9,6 +9,7 @@ import { esc, pick, sideName, uciMove, sleep } from '../core/util.js';
 import { THEME, FILTERS } from '../core/data.js';
 import { PZD, loadPZ, stageByTheme, goalOf, countWins } from '../core/pz.js';
 import { store, save, bump, weekKey, schedulePuzzle, duePuzzles, scheduleMine, dueMine } from '../core/store.js';
+import { act } from '../core/reward.js';
 import { minePuzzle } from '../core/games.js';
 import { opzList } from '../core/course.js';
 import { catShort } from '../core/data.js';
@@ -84,13 +85,16 @@ function zDone() {
   if (Z.p.my) {
     if (!Z.failed) { scheduleMine(Z.p.id, true); sfx('ok'); }
     bump('puz');
+    act({ kind: 'mine', clean: !Z.failed });
     Z.kind = Z.failed ? '' : 'ok'; Z.head = Z.failed ? 'Selesai' : 'Betul'; Z.text = Z.failed ? '' : 'Kali ni kau jumpa move yang betul.';
     render(); return;
   }
+  const pzFresh = !store.pz.win[Z.p.id], pzSeen = !!store.pz.seen[Z.p.id];
   store.pz.seen[Z.p.id] = 1;
   if (!Z.failed) { store.pz.win[Z.p.id] = 1; schedulePuzzle(Z.p.id, true); countWins(); sfx('ok'); }
   if (!Z.failed) { if (Z.retry) { const k = store.pz.fail.indexOf(Z.p.id); if (k >= 0) store.pz.fail.splice(k, 1); } else zRate(true); }
   bump('puz');
+  act({ kind: 'puz', fresh: pzFresh, clean: !Z.failed, seen: pzSeen });
   Z.kind = Z.failed ? '' : 'ok';
   Z.head = Z.failed ? 'Selesai' : 'Betul';
   Z.text = '';

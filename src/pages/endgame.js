@@ -6,6 +6,7 @@ import { Chess } from 'chess.js';
 import { esc, sideName, uciMove } from '../core/util.js';
 import { ENDGAMES, EG, EG_LEVELS } from '../core/data.js';
 import { store, save, bump } from '../core/store.js';
+import { act } from '../core/reward.js';
 import { B, showBoard, promoFor } from '../core/board.js';
 import { sfx } from '../core/sfx.js';
 import { T, newTick, render, navigate } from '../core/app.js';
@@ -75,6 +76,7 @@ function endWin(text) {
     store.egs = store.egs || {};
     store.egs[G.eg.id] = Math.max(store.egs[G.eg.id] || 0, G.stars);
     bump('end');
+    act({ kind: 'end', first: store.eg[G.eg.id] === 1 });
   }
   render();
 }

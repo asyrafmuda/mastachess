@@ -6,9 +6,10 @@ import { render } from '../core/app.js';
 import { icon, communityCard } from '../core/ui.js';
 import {
   session, listKids, kidsCache, userFree, addKid, deleteKid, playAs, flush, deleteAccount, logout,
-  syncState, showPhone, normUser, okUser, summary, communityLink,
+  syncState, showPhone, normUser, okUser, summary, communityLink, setBoard,
 } from '../core/cloud.js';
 import { isPro, proState, priceHtml } from '../core/pro.js';
+import { BADGES } from '../core/badges.js';
 
 const A = { busy: '', msg: '', err: '', uname: '', kname: '', self: null, useHere: null, ucheck: '', askDel: '', loadErr: '', askGone: false, askOut: false };
 // Mesej sekali selepas daftar (dari page Daftar).
@@ -31,6 +32,15 @@ function agoMs(ms) {
   if (s < 86400) return `${Math.floor(s / 3600)} jam lepas`;
   return `${Math.floor(s / 86400)} hari lepas`;
 }
+// Streak dan XP dari summary (src/core/streak.js cloudSummary). Streak mati kalau 'until' dah lepas.
+const myToday = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+const kidStreak = (s) => (s.sk && s.sk.until && s.sk.until >= myToday() ? s.sk.cur || 0 : 0);
+const weekXp = (s) => {
+  if (!s.sk) return 0;
+  const d = new Date(Date.now() + 8 * 3600000); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  const w = d.toISOString().slice(0, 10);
+  return s.sk.w === w ? s.sk.xp || 0 : s.sk.pw === w ? s.sk.pxp || 0 : 0;
+};
 const work = (s) => ((s.pz && s.pz.n) || 0) + Object.keys(s.prog || {}).length + (s.games || []).length;
 
 async function load() {
@@ -62,6 +72,9 @@ function kidCard(k, here) {
       ${here ? `<span class="tag on">${icon('tick')}Main dalam device ni</span>` : `<button class="btn small primary" data-act="akplay" data-id="${k.id}" ${A.busy ? 'disabled' : ''}>${icon('f-play')}Main sebagai ${esc(nm)}</button>`}
     </div>
     <div class="ak-stats">${stats.map(([v, l]) => `<span><b>${esc(String(v))}</b><small>${l}</small></span>`).join('')}</div>
+    <p class="ak-sk">${icon('f-fire')}<span>Streak <b>${kidStreak(s)}</b> hari${s.sk && s.sk.best ? ` (terbaik ${s.sk.best})` : ''} · ${s.badges || 0}/${BADGES.length} lencana · ${weekXp(s)} XP minggu ni</span>
+      ${k.board_on === undefined ? '' : `<span class="ak-rk">Ranking kawan: <b>${k.board_on === false ? 'disorok' : 'ditunjuk'}</b>
+        <button class="btn small outline" data-act="akboard" data-id="${k.id}" data-on="${k.board_on === false ? '1' : '0'}" ${A.busy ? 'disabled' : ''} title="Kawan nampak username, XP minggu ni dan streak je">${k.board_on === false ? 'Tunjuk' : 'Sorok'}</button></span>`}</p>
     <p class="ak-more">${s.juara ? `${s.juara} game juara · ` : ''}${s.games ? `${s.games} game direkod · ` : ''}${z.n ? `${Math.round(((z.ok || 0) / z.n) * 100)}% puzzle bersih` : 'Belum main puzzle'}${here ? '' : ` · <button class="linkish" data-act="akdel" data-id="${k.id}">Buang</button>`}</p>
     ${del}
   </article>`;
@@ -227,6 +240,12 @@ export default {
     },
     aksync: async () => { try { await flush(true); } catch (e) { /* status dalam syncBar */ } await listKids().catch(() => {}); render(); },
     akdel: (t) => { A.askDel = t.dataset.id; render(); },
+    akboard: async (t) => {
+      A.busy = 'board'; A.err = ''; render();
+      try { await setBoard(t.dataset.id, t.dataset.on === '1'); A.msg = t.dataset.on === '1' ? 'Pemain ni muncul semula dalam ranking kawan.' : 'Pemain ni disorok dari ranking kawan.'; }
+      catch (e) { A.err = e.message; }
+      A.busy = ''; render();
+    },
     akdelno: () => { A.askDel = ''; render(); },
     akdelok: async (t) => {
       A.busy = 'del'; render();
