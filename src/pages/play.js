@@ -4,6 +4,7 @@ import { Chess } from 'chess.js';
 import { esc, pick, sideName, uciMove, sleep } from '../core/util.js';
 import { LESSONS } from '../core/data.js';
 import { store, save, bump, profColor } from '../core/store.js';
+import { act } from '../core/reward.js';
 import { B, showBoard, promoFor } from '../core/board.js';
 import { sfx } from '../core/sfx.js';
 import { S, T, newTick, render, navigate } from '../core/app.js';
@@ -208,7 +209,13 @@ function checkOver() {
   else P.over = '';
   // Rekod keputusan lawan bot (untuk laluan belajar dan statistik), sekali je setiap game.
   if (P.over && !P.won) { P.won = true; endChat(g.isCheckmate() ? g.turn() !== P.user : null); clearInterval(tick); tick = null; }
-  if (P.over && !P.counted && g.history().length >= 16) { P.counted = true; bump('game'); }
+  if (P.over && !P.counted && g.history().length >= 16) {
+    P.counted = true; bump('game');
+    // Streak dan lencana: menang = mate lawan bot. Kuda Pembunuh = move terakhir (mate) oleh kuda kau.
+    const win = g.isCheckmate() && g.turn() !== P.user;
+    const lastMv = g.history({ verbose: true }).slice(-1)[0];
+    act({ kind: 'game', win }, { knightMate: win && !!lastMv && lastMv.piece === 'n' && lastMv.color === P.user });
+  }
   return !!P.over;
 }
 function afterMove() {

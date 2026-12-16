@@ -3,6 +3,7 @@
 import { Chess } from 'chess.js';
 import { esc } from '../core/util.js';
 import { store, save } from '../core/store.js';
+import { act } from '../core/reward.js';
 import { sfx } from '../core/sfx.js';
 import { B, showBoard, shake, promoFor } from '../core/board.js';
 import { T, newTick, render } from '../core/app.js';
@@ -128,6 +129,7 @@ function stageDone() {
   if (last) {
     X.finished = true;
     store.basics[X.L.id] = (store.basics[X.L.id] || 0) + 1; save();
+    act({ kind: 'basic', first: store.basics[X.L.id] === 1 });
     X.msg = { kind: 'ok', head: `${praise} Kau dah lulus ${X.L.name}.`, text: X.stage.why || '' };
   } else {
     X.msg = { kind: 'ok', head: praise, text: X.stage.why || (X.st && X.stage.kind === 'stars' ? `Siap dalam ${X.st.n} move.` : '') };
