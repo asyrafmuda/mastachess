@@ -7,6 +7,7 @@ import { sideName, esc } from '../core/util.js';
 import { say } from '../core/ui.js';
 import { deck, record } from '../core/focus.js';
 import { trainingActions, missions, progress, repertoire, replayPanel } from './training.js';
+import { isPro, lockTag } from '../core/pro.js';
 
 const log = () => store.focusTraining ||= {days:{},cards:{}};
 import {review as report,overview,rules,week} from '../core/review.js';
@@ -50,8 +51,8 @@ export const coachPage={
       <p>${personal?'Rapid rated · ':''}${recent.length?`${recent.length} game terkini · ${losses.length} kalah · ${time} habis masa · ${mate} kena mate`:'Import semula untuk dapatkan status rated dan jenis masa.'}</p>
       ${recent.length?`<p>${top?tips[top[0]]:advice[personal?'Baca ancaman':focus]}</p>`:''}
       ${personal?'<p>Corak dalam kekalahan · '+losses.filter(g=>g.an).length+'/'+losses.length+' dianalisis Stockfish. Kiraan tangkapan tidak menilai pampasan jangka panjang.</p>':''}
-      <div class="mc-links"><a class="btn" href="#semak">Semak bahaya</a><a class="btn" href="#puzzle-silap">Silap aku</a><a class="btn" href="#selamat">Selamat ke tak?</a><a class="btn" href="#game">Game aku</a>${review?`<a class="btn" href="#g-${esc(review.id)}">Review kekalahan</a>`:''}</div></section>
-      <details class="mc-panel"><summary>Latihan tambahan</summary><div class="mc-links"><a class="btn" href="#ancaman">Cari sasaran</a><a class="btn" href="#ancaman-masa">Cabar masa · 15s</a><a class="btn" href="#semak">Semak bahaya</a><a class="btn" href="#puzzle-silap">Silap aku ${due || ''}</a></div></details>
+      <div class="mc-links"><a class="btn" href="#semak">Semak bahaya</a><a class="btn" href="#puzzle-silap">Silap aku${lockTag(!isPro())}</a><a class="btn" href="#selamat">Selamat ke tak?</a><a class="btn" href="#game">Game aku</a>${review?`<a class="btn" href="#g-${esc(review.id)}">Review kekalahan${lockTag(!isPro())}</a>`:''}</div></section>
+      <details class="mc-panel"><summary>Latihan tambahan</summary><div class="mc-links"><a class="btn" href="#ancaman">Cari sasaran</a><a class="btn" href="#ancaman-masa">Cabar masa · 15s</a><a class="btn" href="#semak">Semak bahaya</a><a class="btn" href="#puzzle-silap">Silap aku ${due || ''}${lockTag(!isPro())}</a></div></details>
       <details id="ulang" class="mc-panel" ${location.hash==="#fokus-ulang"?"open":""}><summary>Main semula kekalahan</summary>${replayPanel()||'<a class="btn" href="#game">Import game</a>'}</details>
       <details class="mc-panel"><summary>Kemajuan opening</summary>${repertoire()}</details>
       ${personal?discipline():""}<details class="mc-panel"><summary>Laporan mingguan</summary>${personal?resultsWeek(0)+resultsWeek(1)+'<small>Blunder ikut gred Masta: langkah yang jatuhkan peluang menang 20% atau lebih. Kiraan termasuk game menang dan seri yang sudah dianalisis.</small>':""}${progress()}</details></section>`;

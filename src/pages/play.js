@@ -400,7 +400,7 @@ function renderGame(h, myTurn) {
     }
   }
   side += movesGrid(g.history({ verbose: true }).map((m, i) => ({ san: m.san, color: m.color, num: Math.floor(i / 2) + 1 })), 0, false);
-  if(!timed())side+='<button class="btn" data-act="checkFirst">Semak dulu · '+(store.checkFirst?'Aktif':'Tutup')+'</button>'+(store.checkFirst||P.savedCount?'<p>Diselamatkan '+(P.savedCount||0)+' kali · Sasaran 0. Cuba tutup selepas satu game bersih.</p>':'');
+  if(!timed())side+='<button class="btn" data-act="checkFirst" aria-pressed="'+!!store.checkFirst+'">Semak dulu: '+(store.checkFirst?'On':'Off')+'</button><p class="hint">'+(store.checkFirst||P.savedCount?'Diselamatkan '+(P.savedCount||0)+' kali. Sasaran 0. Cuba Off selepas satu game bersih.':'Bila On, Masta tanya "Pasti?" sebelum move yang bagi lawan makan buah kau.')+'</p>';
   side += settings();
   const bar = P.over
     ? `<button class="btn" data-act="new">${icon('plus')}Baru</button>

@@ -6,7 +6,7 @@ export function positionBar(cp,waiting=false){
  const valid=Number.isFinite(cp), mate=valid&&Math.abs(cp)>=9000;
  const pct=!valid?50:mate?(cp>0?100:0):Math.min(99,Math.max(1,100/(1+Math.exp(-cp/260))));
  const side=cp>0?'Putih':'Hitam';
- const label=!valid?(waiting?'Stockfish sedang menilai…':'Penilaian tak tersedia'):mate?side+' ada mate':Math.abs(cp)<30?'Hampir seimbang':side+' lebih baik';
+ const label=!valid?(waiting?'Stockfish sedang menilai…':'Penilaian tak tersedia'):mate?side+' ada mate':Math.abs(cp)<60?'Hampir seimbang':side+' lebih baik';
  const score=!valid||mate?'':(cp>=5?'+':'')+(Math.abs(cp)<5?'0.0':(cp/100).toFixed(1));
  return `<div class="pos-meter ${valid?'':'unrated'}" title="Positif untuk Putih, negatif untuk Hitam. Anggaran posisi, bukan peratus kemenangan.">
  <div class="pos-caption"><span>Putih</span><strong>${label} ${score}</strong><span>Hitam</span></div>
