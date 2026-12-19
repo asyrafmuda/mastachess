@@ -31,7 +31,7 @@ export function mountBoard(slot) {
       // Klik petak (untuk latihan yang tekan piece, bukan gerak piece). Page set B.onSelect sendiri.
       events: { select: (k) => B.onSelect && B.onSelect(k) },
     });
-    window.addEventListener('resize', redraw);
+    window.addEventListener('resize', () => redraw(true));
     // Susunan page boleh beralih lepas papan dilukis (font siap dimuat, tajuk bertukar tinggi).
     // Kira semula kedudukan papan setiap kali disentuh, sebelum chessground tentukan petak mana yang ditekan.
     for (const ev of ['pointerdown', 'mousedown', 'touchstart']) B.frame.addEventListener(ev, () => B.cg && B.cg.state.dom.bounds.clear(), { capture: true, passive: true });
@@ -42,8 +42,11 @@ export function mountBoard(slot) {
 }
 // Lukis semula papan (pindah page atau saiz skrin berubah). Anak panah dilukis selepas papan ada saiz,
 // supaya chessground tak kira koordinat dari saiz 0 (NaN).
-function redraw() {
-  const sh = B.cg.state.drawable.autoShapes;
+// keep: saiz skrin berubah, jadi anak panah page yang sama dilukis balik. Bila pindah page, anak panah lama
+// dibuang; page baru lukis anak panah sendiri dalam showBoard(). Kalau tak, anak panah page lama muncul
+// atas papan page baru yang takde anak panah.
+function redraw(keep) {
+  const sh = keep ? B.cg.state.drawable.autoShapes : [];
   B.cg.state.drawable.autoShapes = [];
   B.cg.redrawAll();
   if (sh.length) requestAnimationFrame(() => { B.cg.state.dom.bounds.clear(); if (B.cg.state.dom.bounds().width && !B.cg.state.drawable.autoShapes.length) B.cg.setAutoShapes(sh); });

@@ -104,7 +104,7 @@ export const italian={
   if(done)body+='<p>'+(g.isCheckmate()?(g.turn()==='b'?'Checkmate untuk Putih.':'Hitam memberi mate.'):g.isDraw()?'Seri.':s.miss?'Cuba semula tanpa petunjuk.':'Ulang pada hari lain untuk uji ingatan.')+'</p>';
   const menu=titles.map((title,k)=>k===8&&!own.length?'<p>9 · Belum ada silap Italian sebagai Putih yang digred. <a href="#game">Import atau review game</a></p>':
    `<button class="daily-row ${k===i?'now':log()[k]?.clean?'ok':''}" data-act="itStart" data-i="${k}"><span>${log()[k]?.clean?'✓':k+1}</span><b>${title}</b><small>${k===8?own.length+' game':(log()[k]?.runs||0)+' sesi'}</small></button>`).join('');
-  const side=`<section class="mc-plan it-course"><div class="mc-panel">${body}<small>Penilaian Stockfish ringkas. Bersih jika pilihan pertama betul, tanpa petunjuk dan semua langkah kuat atau baik.</small></div><details class="mc-panel" ${done?'open':''}><summary>Pilih latihan · 9 tahap</summary>${menu}</details><a href="#fokus">← Mod Fokus</a></section>`;
+  const side=`<section class="mc-plan it-course"><div class="mc-panel">${body}<small>Penilaian Stockfish ringkas. Bersih jika pilihan pertama betul, tanpa petunjuk dan semua langkah kuat atau baik.</small></div><details class="mc-panel" ${done?'open':''}><summary>Pilih latihan · 9 tahap</summary>${menu}</details><a href="#fokus">← Coach</a></section>`;
   const bar=done?button('itRepeat','Ulang')+button('itStart',i===8?'Posisi seterusnya':'Seterusnya',i===8?8:i===7&&!own.length?0:i+1,true):!ask&&i<7&&!steps.length&&!busy?button('itHint','Tunjuk contoh'):'<b>'+(ask?'Pilih jawapan dahulu':busy?'Tunggu balasan':'Giliran Putih')+'</b>';
   return {head,bar,side,title:'Italian Middlegame',back:'#fokus'};
  }

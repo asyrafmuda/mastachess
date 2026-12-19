@@ -897,6 +897,8 @@ button.link { border: 0; background: none; padding: 0; color: var(--ink); font-w
 .import-card .row { flex-wrap: nowrap; }
 .import-card .row input { flex: 1; }
 .import-card .row .btn { flex: none; }
+/* Phone: username panjang terpotong kalau input kongsi baris dengan butang. */
+@media (max-width: 480px) { .import-card .row { flex-wrap: wrap; } .import-card .row input, .import-card .row .btn { flex: 1 1 100%; } }
 .import-card .pf-msg { margin: 0; }
 .games .guide-link { margin: 0 0 18px; }
 .g-filter { margin-bottom: 12px; }

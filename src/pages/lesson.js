@@ -337,7 +337,14 @@ function practiceBox() {
     <button class="btn" data-act="practice" data-cat="${L.cat}">Practice</button></div>`;
 }
 
-const dueText = (d) => { const t = new Date().toLocaleDateString('sv'); return d <= t ? 'hari ni' : d; };
+const dueText = (d) => {
+  const now = new Date(), t = now.toLocaleDateString('sv');
+  if (d <= t) return 'hari ni';
+  now.setDate(now.getDate() + 1);
+  if (d === now.toLocaleDateString('sv')) return 'esok';
+  const [y, m, day] = d.split('-').map(Number);
+  return new Date(y, m - 1, day).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' });
+};
 const engineToggle = () => `<label class="check eng-toggle"><input type="checkbox" data-act="engine" ${engineOn() ? 'checked' : ''}><span>Masta: nilai setiap move dan beritahu kalau ada yang lebih baik</span></label>`;
 
 function renderLearn() {
