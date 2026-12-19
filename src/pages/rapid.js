@@ -1,27 +1,32 @@
 import {starts} from '../core/position.js';
 import {activeLink} from '../core/cloud.js';
-import {isPro} from '../core/pro.js';
+import {isPro,lockTag} from '../core/pro.js';
 import {store,save} from '../core/store.js';
 import {dateKey} from '../core/focus.js';
 import {planFor} from '../core/rapid.js';
 import {esc} from '../core/util.js';
 import {render,navigate} from '../core/app.js';
 import {catById} from '../core/data.js';
-export const currentPlan=()=>planFor(store,activeLink(),new Date(),isPro());
+// Pelan Rapid ialah ciri Pro (kunci dalam core/pro.js). Tanpa Pro, pelan yang tersimpan tak aktif tapi tak dipadam.
+export const currentPlan=()=>isPro()?planFor(store,activeLink()):null;
+// Kad di Coach untuk yang belum ada pelan aktif: bawa ke page aktifkan (atau page kunci kalau bukan Pro).
+export function planPromo(){
+ if(currentPlan())return '';
+ return `<a class="daily-link" href="#pelan-rapid"><b>Pelan Rapid 1200 →${lockTag(!isPro())}</b><small>Lima tugas harian, peraturan harian dan laporan mingguan</small></a>`;
+}
 export function planCard(home=false){
  const p=currentPlan();
  if(!p)return '';
  const next=p.tasks.findIndex(([, ,x,n])=>x<n);
- const free=p.tasks[1][0]==='selamat';
- const names=['Baca ancaman',free?'Selamat ke tak?':'Silap aku','Main semula kekalahan','Rapid 15+10','Catatan game'];
- const hints=['Cari 5 sasaran dengan betul. Ambil masa untuk semak balasan lawan.',free?'Jawab 5 kad dengan betul. Kira semua tangkapan lawan sebelum jawab. Jika kosong, import game dahulu.':'Selesaikan satu posisi sendiri tanpa silap. Jika kosong, import game dan tunggu Stockfish.','Pilih posisi sebelum silap dan main satu langkah sendiri. Semak ancaman, kemudian cari buah paling pasif.','Pilih 15+10 dalam tetapan bot atau import game Chess.com 15+10 yang dah tamat.','Catat satu kesilapan dan langkah yang kau akan cuba lain kali.'];
+ const names=['Baca ancaman','Silap aku','Main semula kekalahan','Rapid 15+10','Catatan game'];
+ const hints=['Cari 5 sasaran dengan betul. Ambil masa untuk semak balasan lawan.','Selesaikan satu posisi sendiri tanpa silap. Jika kosong, import game dan tunggu Stockfish.','Pilih posisi sebelum silap dan main satu langkah sendiri. Semak ancaman, kemudian cari buah paling pasif.','Pilih 15+10 dalam tetapan bot atau import game Chess.com 15+10 yang dah tamat.','Catat satu kesilapan dan langkah yang kau akan cuba lain kali.'];
  const action=(i,body,cls)=>i===4&&!home?`<button class="${cls}" data-act="rapidWrite">${body}</button>`:`<a class="${cls}" href="#${i===4?'fokus-catatan':p.tasks[i][0]}">${body}</a>`;
  const note=store.rapidPlan.noteDay===p.day;
  return `<section class="mc-panel daily"><div class="daily-meta"><span>RAPID 1200 · HARI ${p.index}</span><strong>${p.done}/5 selesai</strong></div>
  <div class="daily-track" aria-hidden="true">${p.tasks.map(([, ,x,n],i)=>`<i class="${x>=n?'ok':i===next?'now':''}"></i>`).join('')}</div>
  <h2>${next<0?'Latihan hari ini selesai':esc(names[next])}</h2>
  <p>${next<0?'Semak semula game kau atau sambung esok.':hints[next]}</p>
- ${next<0?'<a class="btn" href="#game">Semak game</a>':action(next,['Cari sasaran',free?'Buka latihan':'Buka Silap aku','Pilih kekalahan','Buka papan','Tulis catatan'][next]+' →','btn primary')}
+ ${next<0?'<a class="btn" href="#game">Semak game</a>':action(next,['Cari sasaran','Buka Silap aku','Pilih kekalahan','Buka papan','Tulis catatan'][next]+' →','btn primary')}
  ${home?'<a class="daily-more" href="#fokus">Pelan penuh & laporan →</a>':''}
  <div class="daily-list">${p.tasks.map(([, ,x,n],i)=>action(i,`<span>${x>=n?'✓':i+1}</span><b>${esc(names[i])}</b><small>${Math.min(x,n)}/${n}</small>`,'daily-row '+(x>=n?'ok':i===next?'now':''))).join('')}</div>
  ${home?'':`<details id="daily-note" ${next===4||location.hash==='#fokus-catatan'?'open':''}><summary>Catatan hari ini ${note?'· Disimpan':''}</summary>

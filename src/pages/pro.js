@@ -45,6 +45,7 @@ const ROWS = [
   ['Stage puzzle', `Level 1 hingga ${FREE.stage}`, 'Level 1 hingga 10'],
   ['Lawan bot', `${FREE.bot} bot (sampai ${botByLv(FREE.bot).rating})`, 'Semua 8 bot (sampai 2400)'],
   ['Review game oleh Masta', '–', 'Setiap game'],
+  ['Pelan Rapid 1200', '–', 'Tugas harian dan laporan mingguan'],
   ['Endgame', 'Level 1 (Mate asas)', 'Semua 28 posisi, 5 level'],
   ['Strategi middlegame', `${FREE.strategy} pelajaran`, 'Semua 14'],
   ['Game juara dunia', '1 game', `Semua ${CHAMPS.length}`],

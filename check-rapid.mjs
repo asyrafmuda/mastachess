@@ -10,13 +10,7 @@ s.games=[{tc:'3 min',date:+now}];assert.equal(planFor(s,profile,now).done,0);
 s.games.push({tc:'15+10',date:+now});s.rapidPlan.mineDay=s.rapidPlan.replayDay=s.rapidPlan.noteDay=s.rapidPlan.start;
 s.knightPractice={days:{'2026-12-19':{ok:5}}};s.focusTraining={days:{'2026-12-19':{correct:5}}};
 assert.equal(planFor(s,profile,now).done,5);
-// Free profile: the Pro-only task is replaced by the free safety drill.
-assert.equal(planFor(s,profile,now,false).tasks[1][0],'selamat');
-assert.equal(planFor(s,profile,now,false).done,4);
-s.safetyPractice={days:{'2026-12-19':{seen:6,ok:5}}};
-assert.equal(planFor(s,profile,now,false).done,5);
 assert.equal(planFor(s,profile,now).tasks[1][0],'puzzle-silap');
 assert.equal(planFor(s,profile,new Date(2026,11,20,12)).done,0);
-assert.equal(planFor(s,profile,new Date(2026,11,20,12),false).done,0);
 assert.deepEqual(Array.from({length:8},(_,i)=>planFor(s,profile,new Date(2026,11,19+i,12)).cat.slice(4)),['italian','caro','italian','qgd','caro','italian','caro','italian']);
 console.log('Profile isolation, day rollover, rotation and missions passed');

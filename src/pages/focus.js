@@ -1,5 +1,5 @@
 import {italianCard} from "./italian.js";
-import {currentPlan,planCard,rapidActions} from './rapid.js';
+import {currentPlan,planCard,planPromo,rapidActions} from './rapid.js';
 import { store, save, dueMine } from '../core/store.js';
 import { B, showBoard } from '../core/board.js';
 import { navigate, render } from '../core/app.js';
@@ -44,7 +44,7 @@ export const coachPage={
     const {recent,losses,mate,time,focus,top}=stats(), due=dueMine().length;
     const personal=currentPlan();
     const review=losses.find(g=>!g.an)||losses[0];
-    return `<section class="page mc-plan"><a href="#utama">← Utama</a>${planCard()}${italianCard()}
+    return `<section class="page mc-plan"><a href="#utama">← Utama</a>${planCard()}${planPromo()}${italianCard()}
       ${currentPlan()?'':missions()}
       <section class="mc-panel"><small>ANALISIS GAME</small><h2>${top?top[0]+' · '+top[1]+' kali':personal?'Semak ancaman':recent.length?focus:'Kenali corak permainan'}</h2>
       <p>${personal?'Rapid rated · ':''}${recent.length?`${recent.length} game terkini · ${losses.length} kalah · ${time} habis masa · ${mate} kena mate`:'Import semula untuk dapatkan status rated dan jenis masa.'}</p>

@@ -1,7 +1,6 @@
 import {dateKey} from './focus.js';
 const cycle=['italian','caro','italian','qgd','caro','italian','caro'];
-// Silap aku is a Pro page, so a free profile gets the free safety drill as its second task.
-export function planFor(s,profile,now=new Date(),pro=true){
+export function planFor(s,profile,now=new Date()){
  const plan=s.rapidPlan;
  if(!plan||!profile?.kid||plan.kid!==profile.kid||plan.owner!==profile.owner||!profile.owner)return null;
  const day=dateKey(now);
@@ -11,7 +10,7 @@ export function planFor(s,profile,now=new Date(),pro=true){
  const games=s.games.filter(g=>!g.example&&g.tc==='15+10'&&dateKey(new Date(g.date))===day);
  const tasks=[
  ['ancaman','Cari ancaman tanpa hint',a?.correct||0,5],
- pro?['puzzle-silap','Silap aku',plan.mineDay===day?1:0,1]:['selamat','Selamat ke tak?',s.safetyPractice?.days?.[day]?.ok||0,5],
+ ['puzzle-silap','Silap aku',plan.mineDay===day?1:0,1],
  ['fokus-ulang','Main semula kekalahan',plan.replayDay===day?1:0,1],
  ['main','Rapid 15+10',games.length,1],
  ['game','Catat satu kesilapan',plan.noteDay===day?1:0,1]
