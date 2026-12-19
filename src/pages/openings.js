@@ -1,3 +1,4 @@
+import {currentPlan} from './rapid.js';
 // Page Opening: semua line ikut kumpulan (Repertoire, Trap, Elak trap, Asas, Game GM) dengan carian.
 import { esc, sideName } from '../core/util.js';
 import { catLocked, lockTag } from '../core/pro.js';
@@ -7,7 +8,7 @@ import { PICKS, SECTIONS } from '../repertoire/index.js';
 import { icon, mini, meter, dot } from '../core/ui.js';
 import { navigate, render } from '../core/app.js';
 import { LV, isCourse, lvStars, courseLevel, courseStars } from '../core/course.js';
-import { opMode, opWhy, started, FOCUS_PICK, FOCUS_AT } from '../core/level.js';
+import { opMode, started, FOCUS_PICK } from '../core/level.js';
 
 let group = GROUPS[0];
 let q = '';
@@ -44,6 +45,7 @@ const opName = (cat) => esc(catById[cat].short || catById[cat].name);
 
 // Kad "Mana satu nak pilih?": cadangan ikut gaya pemain, dan jadual banding cepat.
 function pickCard() {
+  if(currentPlan())return '';
   const P = PICKS[group.id];
   if (!P) return '';
   const chip = (cat) => { const i = catById[cat].info || {}; return `<button class="op-chip" data-act="opencat" data-cat="${cat}">${i.nick ? esc(i.nick) : opName(cat)}</button>`; };
@@ -79,6 +81,8 @@ export function infoBlock(c) {
 
 function catBlock(cat) {
   const c = catById[cat], ls = lessonsIn(cat);
+  const plan=currentPlan();
+  const badge=plan ? (plan.cat===cat?'Hari ini':'') : c.info?.pick?'Disyorkan':'';
   if (!ls.length) return '';
   const done = doneIn(ls);
   const hero = c.hero || ls[0].hero;
@@ -87,7 +91,7 @@ function catBlock(cat) {
     const now = courseLevel(cat), st = courseStars(cat);
     const pips = LV.map((l) => `<i class="${lvStars(cat, l.n) >= 3 ? 'full' : lvStars(cat, l.n) ? 'half' : ''} ${l.n === now ? 'now' : ''}"></i>`).join('');
     return `<a class="course-row" href="#op-${cat}">${mini(fen, hero, 'big')}
-      <span class="cr-txt"><b>${esc(c.short || c.name)}${c.info && c.info.pick ? ' <span class="tag pick-tag">Disyorkan</span>' : ''}${lockTag(catLocked(cat))}</b>
+      <span class="cr-txt"><b>${esc(c.short || c.name)}${badge ? ` <span class="tag pick-tag">${badge}</span>` : ''}${lockTag(catLocked(cat))}</b>
         <small>Kau ${sideName(hero)}${c.info ? `, ${esc(firstMove(c.info))}` : ''}, ${ls.length} line</small>
         <span class="lv-pips" aria-label="Level ${now} dari 5">${pips}</span><small class="cr-lv">Level ${now}: ${LV[now - 1].name}</small></span>
       <span class="cr-st">${icon('f-star')}<b>${st}</b><small>/15</small></span>${icon('next')}</a>`;
@@ -95,7 +99,7 @@ function catBlock(cat) {
   if (isRep(ls[0])) {
     return `<details class="grp rep" data-cat="${cat}" ${openSet.has(cat) ? 'open' : ''}>
       <summary class="grp-head">${mini(fen, hero, 'big')}
-        <span class="grp-txt"><span class="grp-name">${esc(c.short || c.name)}${c.info && c.info.pick ? ' <span class="tag pick-tag">Disyorkan</span>' : ''}${lockTag(catLocked(cat))}</span><span class="grp-sub"><span class="tag side-${hero}">Kau ${sideName(hero)}</span> ${c.info ? esc(firstMove(c.info)) + ', ' : ''}${ls.length} line</span>
+        <span class="grp-txt"><span class="grp-name">${esc(c.short || c.name)}${badge ? ` <span class="tag pick-tag">${badge}</span>` : ''}${lockTag(catLocked(cat))}</span><span class="grp-sub"><span class="tag side-${hero}">Kau ${sideName(hero)}</span> ${c.info ? esc(firstMove(c.info)) + ', ' : ''}${ls.length} line</span>
         <span class="grp-prog">${meter(done, ls.length)}<span>${done}/${ls.length} hafal</span></span></span>
         <span class="grp-act"><button class="btn primary" data-act="practice" data-cat="${cat}">${icon('bolt')}Practice</button><span class="chev">${icon('next')}<span class="lbl-open">Tengok line</span><span class="lbl-close">Tutup</span></span></span></summary>
       ${infoBlock(c)}<h3 class="op-lines-h">${ls.length} line untuk dihafal</h3><ul class="lines">${ls.map(row).join('')}</ul></details>`;
@@ -118,22 +122,20 @@ function sectioned() {
 
 // Mod fokus (bawah 1200): opening disyorkan dan yang dah dimula dulu, semua yang lain dalam satu bahagian yang boleh dibuka.
 function focusView() {
-  const rec = FOCUS_PICK[group.id] || [];
+  const rec = currentPlan() ? (group.id==='putih'?['rep-italian']:['rep-caro','rep-qgd']) : FOCUS_PICK[group.id] || [];
   const mine = group.cats.filter((c) => started(c) && !rec.includes(c));
   const show = [...rec, ...mine];
   const white = group.id === 'putih';
   const n = group.cats.length;
   return `<div class="focus-card">
-      <div class="fc-txt"><h2>Mod fokus</h2>
-        <p>${esc(opWhy())} Bawah ${FOCUS_AT}, game selalu kalah sebab taktik, bukan opening. ${white ? 'Pilih satu opening Putih' : 'Pilih satu lawan 1.e4 dan satu lawan 1.d4'}, lepas tu banyakkan puzzle.</p>
-        <div class="row"><a class="btn primary" href="#puzzle">${icon('f-puzzle')}Buat puzzle</a><a class="btn" href="#semak">${icon('search')}Semak bahaya</a></div></div>
+      <div class="fc-txt"><h2>Senarai ringkas</h2><p>Opening pilihan dan yang pernah kau cuba. Menukar paparan tak mengubah pelan kau.</p></div>
       <button class="linkbtn fc-switch" data-act="opmode" data-v="all">Tunjuk semua opening</button>
     </div>
-    <section class="op-sec"><div class="op-sec-h"><h2>Disyorkan untuk kau</h2><p>${white ? 'Dua-dua senang dan ajar asas yang betul. Pilih satu.' : 'Caro-Kann lawan 1.e4, QGD lawan 1.d4. Solid dan kurang risiko.'}${mine.length ? ' Opening yang kau dah mula pun ada kat sini.' : ''}</p><span>${show.length} opening</span></div>${show.map(catBlock).join('')}</section>
+    <section class="op-sec"><div class="op-sec-h"><h2>${white?'Putih':'Hitam'} · Koleksi ringkas</h2><span>${show.length} opening</span></div>${show.map(catBlock).join('')}</section>
     <details class="op-all"><summary>${icon('next')}<span><b>Semua opening ${white ? 'Putih' : 'Hitam'}</b><small>${n} opening, untuk bila kau dah sedia</small></span></summary>
       <div class="op-all-body">${pickCard()}${sectioned()}</div></details>`;
 }
-const allBar = () => `<p class="mode-bar">Semua opening ditunjuk. <button class="linkbtn" data-act="opmode" data-v="focus">Tukar ke mod fokus</button>${store.oplv ? ' <button class="linkbtn" data-act="opmode" data-v="">Ikut rating aku</button>' : ''}</p>`;
+const allBar = () => `<p class="mode-bar">Semua opening ditunjuk. <button class="linkbtn" data-act="opmode" data-v="focus">Senarai ringkas</button>${store.oplv ? ' <button class="linkbtn" data-act="opmode" data-v="">Paparan automatik</button>' : ''}</p>`;
 
 export default {
   id: 'openings', tab: 'opening', board: false,
@@ -156,6 +158,7 @@ export default {
       <header class="page-head"><h1>Opening</h1><p class="kpi"><b>${done}</b><span>dari ${LESSONS.length} line dah hafal</span></p></header>
       <div class="search">${icon('search')}<input id="q" type="search" placeholder="Cari line: caro, london, mate…" value="${esc(q)}" aria-label="Cari line"></div>
       <nav class="chips" aria-label="Kumpulan line">${GROUPS.map((g) => `<a href="#${g.hash}" aria-current="${!term && g === group ? 'page' : 'false'}">${g.name}<span>${doneIn(g.cats.flatMap(lessonsIn))}/${g.cats.flatMap(lessonsIn).length}</span></a>`).join('')}</nav>
+       ${currentPlan()?`<a class="mc-focus" href="#op-${currentPlan().cat}"><span><small>RAPID 1200 · OPENING HARI INI</small><strong>${opName(currentPlan().cat)}</strong></span><span class="btn primary">Buka →</span></a><a href="#fokus">← Kembali ke pelan</a>`:''}
       <div id="op-body">${body}</div>
     </section>`;
   },

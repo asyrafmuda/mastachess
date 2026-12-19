@@ -19,24 +19,46 @@ function row(g) {
     <small>${[SRC[g.src], g.tc, dateText(g.date), g.opening].filter(Boolean).map(esc).join(', ')}</small>${bad}</span>${an}</a>`;
 }
 
+import {analyzeGame,pauseAnalysis,resultFor as outcome} from '../core/games.js';
+import {ratedRapid} from '../core/review.js';
+import {S} from '../core/app.js';
+let batch=0;
+// Every loss, plus every rated Rapid game whatever the result, so the weekly blunder rate is not built from losses only.
+async function gradeImported(src,user){
+ const token=++batch;
+ const queue=store.games.filter(g=>g.src===src&&!g.an&&(outcome(g)==='loss'||ratedRapid(g))&&
+   (g.user==='w'?g.white:g.black)?.toLowerCase()===user.toLowerCase()).sort((a,b)=>Number(ratedRapid(b))-Number(ratedRapid(a)));
+ const active=()=>token===batch&&S.page?.id==='games';
+ const message=t=>{const el=document.getElementById('batch-status');if(el)el.textContent=t;};
+ for(const [i,g] of queue.entries()){
+  if(!active()||!store.games.includes(g))return;
+  const ok=await analyzeGame(g,(k,n)=>message('Stockfish · game '+(i+1)+'/'+queue.length+' · '+k+'/'+n+' posisi'));
+  if(!active())return;
+  if(!ok){message('Analisis terhenti. Import semula untuk sambung.');return;}
+  render();
+ }
+ if(active()&&queue.length)message('Stockfish selesai · '+queue.length+' game');
+}
 async function doImport(kind) {
+  if(F.busy)return;
+  if(store.games.length>100&&!confirm("Import sehingga 100 game. Hanya 200 game terkini disimpan. Game lama mungkin terkeluar. Teruskan?"))return;
   const inp = document.getElementById(kind === 'cc' ? 'u-cc' : 'u-li');
   const u = (inp && inp.value || '').trim();
   if (!u) { F.msg = 'Masukkan username dulu.'; render(); return; }
   store.acc[kind === 'cc' ? 'chesscom' : 'lichess'] = u; save();
-  F.busy = kind; F.msg = ''; render();
+  batch++;pauseAnalysis();F.busy = kind; F.msg = ''; render();
   try {
     const r = kind === 'cc' ? await importChessCom(u) : await importLichess(u);
-    F.msg = r.found ? `Jumpa ${r.found} game terbaru, ${r.added} baru. Tekan satu game untuk analisis.` : 'Takde game standard yang baru dijumpai.';
+    F.msg = r.found ? `Jumpa ${r.found} game terbaru, ${r.added} baru. Kekal di sini: Stockfish analisis semua kekalahan dan semua Rapid rated. Import semula untuk sambung.` : 'Takde game standard yang baru dijumpai.';
     F.src = kind === 'cc' ? 'chesscom' : 'lichess';
   } catch (e) {
     F.msg = e && e.message && !/fetch|network|Load failed/i.test(e.message) ? e.message : 'Tak dapat sambung. Import perlukan internet. Kalau kau buka dari link Claude, cuba buka masta-chess.pages.dev.';
   }
-  F.busy = ''; render();
+  F.busy = ''; render();if(F.msg.startsWith('Jumpa'))gradeImported(F.src,u);
 }
 
 export default {
-  id: 'games', tab: 'play', board: false,
+  id: 'games', leave(){batch++;pauseAnalysis();}, tab: 'play', board: false,
   match: (h) => (h === 'game' ? '' : null),
   render() {
     const all = store.games;
@@ -46,10 +68,10 @@ export default {
     return `<section class="page games">
       ${gtabs('games')}
       <header class="page-head"><h1>Game aku</h1><p>Game lawan bot dan 2 pemain disimpan sendiri bila habis. Import game chess.com atau Lichess kau untuk Masta analisis.</p></header>
-      <div class="import-card">
+      <a class="btn" href="#fokus">Coach hari ini →</a><p id="batch-status"></p><div class="import-card">
         <label class="field"><span>Username chess.com</span><div class="row"><input id="u-cc" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(store.acc.chesscom || '')}" placeholder="username"><button class="btn" data-act="imp" data-k="cc" ${F.busy ? 'disabled' : ''}>${F.busy === 'cc' ? 'Tengah ambil…' : `${icon('download')}Ambil game`}</button></div></label>
         <label class="field"><span>Username Lichess</span><div class="row"><input id="u-li" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(store.acc.lichess || '')}" placeholder="username"><button class="btn" data-act="imp" data-k="li" ${F.busy ? 'disabled' : ''}>${F.busy === 'li' ? 'Tengah ambil…' : `${icon('download')}Ambil game`}</button></div></label>
-        ${F.msg ? `<p class="pf-msg">${esc(F.msg)}</p>` : '<small class="hint">Ambil 20 game terbaru. Masta cari blunder kau dan jadikan puzzle untuk diulang.</small>'}
+        ${F.msg ? `<p class="pf-msg">${esc(F.msg)}</p>` : '<small class="hint">Ambil sehingga 100 game terbaru. Sejarah menyimpan 200 game terkini. Masta cari blunder kau dan jadikan puzzle untuk diulang.</small>'}
       </div>
       ${mine ? `<a class="guide-link" href="#puzzle-silap">${icon('f-puzzle')}<span><b>Silap aku: ${mine} posisi</b><small>Posisi dari game kau di mana kau buat silap. Ulang sampai betul.</small></span>${icon('next')}</a>` : ''}
       <div class="seg seg4 g-filter">${[['', 'Semua', all.length], ['bot', 'Bot', cnt('bot')], ...(cnt('duo') ? [['duo', '2P', cnt('duo')]] : []), ['chesscom', 'chess.com', cnt('chesscom')], ['lichess', 'Lichess', cnt('lichess')]].map(([k, n, c]) => `<button data-act="gsrc" data-v="${k}" aria-pressed="${F.src === k}">${n}${c ? ` <small>${c}</small>` : ''}</button>`).join('')}</div>

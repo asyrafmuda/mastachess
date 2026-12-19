@@ -1,3 +1,8 @@
+import {italian} from "./pages/italian.js";
+import {safety} from './pages/safety.js';
+import {setup} from './pages/rapid.js';
+import fork from './pages/fork.js';
+import { coachPage, threatPage } from './pages/focus.js';
 // Titik mula app. Daftar page, sambung event, mula router.
 // Nak tambah page baru: buat fail dalam src/pages/, import kat sini, masukkan dalam register(),
 // dan tambah link dalam NAV kalau nak ia muncul dalam menu.
@@ -51,7 +56,7 @@ import { BOTS, botMove } from './core/bots.js';
 import { engineSearch } from './core/engine.js';
 
 // Urutan penting: page pertama ialah default bila hash tak dikenali.
-register(home, lencana, kawan, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, akaun, masuk, daftar, privasi, guide, profil, admin, pro, lockPage, lagi, ranking);
+register(home, italian, safety, setup, fork, coachPage, threatPage, lencana, kawan, path, basics, openings, course, lesson, puzzle, pstages, scan, calc, play, duo, analysis, games, endgameList, endgame, champList, champ, akaun, masuk, daftar, privasi, guide, profil, admin, pro, lockPage, lagi, ranking);
 // Benda Pro yang dibuka tanpa Pro: router tunjuk page kunci (src/pages/pro.js).
 setGate(lockFor, lockPage);
 

@@ -117,6 +117,7 @@ const SRC = ['src', 'tools', 'supabase', 'build.mjs', 'package.json', 'README.md
 // logo-full.png dan logo-word.png tak dipakai dalam app, jadi tak masuk zip (jimat ~1 MB).
 // src/puzzles.js ialah data (puzzle Lichess, CC0), bukan kod. Data yang sama dihantar dalam chunk c-*.js di site ni,
 // dan boleh dijana semula dengan tools/puzzles.py dari database puzzle Lichess. Jadi tak masuk zip (jimat ~0.9 MB).
-const SKIP = ['src/assets/logo-full.png', 'src/assets/logo-word.png', 'src/puzzles.js'].map((f) => `'${f}'`).join(' ');
+// tools/buku-*, tools/semak-* dan tools/cari-kritikal.mjs ialah penjana dan isi buku berbayar, bukan kod app. Jangan masuk zip awam.
+const SKIP = ['src/assets/logo-full.png', 'src/assets/logo-word.png', 'src/puzzles.js', 'tools/buku-*', 'tools/semak-*', 'tools/cari-kritikal.mjs'].map((f) => `'${f}'`).join(' ');
 try { if (existsSync(W + 'source.zip')) rmSync(W + 'source.zip'); execSync(`zip -9 -qr ${W}source.zip ${SRC.join(' ')} -x ${SKIP}`); } catch (e) { console.log('zip takde, source.zip tak dibuat'); }
 console.log('built dist/web (PWA), versi', version, '| index.html', (html.length / 1e6).toFixed(2), 'MB,', files.join(', '));

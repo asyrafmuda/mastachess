@@ -1,3 +1,4 @@
+import {positionBar} from '../core/position.js';
 // Papan analisis.
 //   #analisis      papan bebas: gerak piece kedua-dua pihak, tampal FEN atau PGN, engine tunjuk 3 move terbaik.
 //   #g-<id>        satu game yang disimpan (lawan bot atau import): Masta analisis semua move, gred setiap move,
@@ -11,7 +12,7 @@ import { engineSearch, pvSan, lineText, PIECE } from '../core/engine.js';
 import { evalText, GRADES, gradeHtml } from '../core/coach.js';
 import { icon, movesGrid, say, gtabs, meter } from '../core/ui.js';
 import { explainMove, explainHtml, explainShapes } from '../core/explain.js';
-import { gameById, replay, analyzeGame, pauseAnalysis, job, GR, GLYPH, winPct, resultFor, RESULT, oppName, oppRating, countGr, gamePgn, pgnName } from '../core/games.js';
+import { gameById, replay, analyzeGame, pauseAnalysis, job, GR, GLYPH, resultFor, RESULT, oppName, oppRating, countGr, gamePgn, pgnName } from '../core/games.js';
 
 const A = { g: null, fens: [START], hv: [], base: null, i: 0, orient: 'w', ex: null, msg: '', inputMsg: '' };
 const LIVE = new Map();
@@ -85,8 +86,7 @@ function startAnalysis() {
 function headHtml() {
   const g = A.g;
   const ev = evalNow();
-  const wp = ev == null ? 50 : winPct(ev);
-  const bar = `<div class="evalbar" title="Nilai posisi dari sudut Putih"><i style="width:${wp}%"></i><span>${ev == null ? '…' : esc(evalText(ev))}</span></div>`;
+  const bar=positionBar(ev,ev==null&&livePending===curFen());
   if (!g) return `${gtabs('analysis')}<div class="t-title"><h1>Papan analisis</h1><p class="meta"><span>${sideName(new Chess(curFen()).turn())} jalan</span></p></div>${bar}`;
   const r = resultFor(g);
   const acc = g.an ? `<span class="tag">Ketepatan kau ${g.an.acc[g.user]}%</span>` : '';

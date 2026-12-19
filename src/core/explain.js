@@ -4,7 +4,7 @@
 // dan disahkan dengan Stockfish (line terbaik lepas move tu, dan threat kedua-dua pihak).
 import { Chess } from 'chess.js';
 import { analyze, threatOf, pvSan, lineText, matSwing, VAL } from './engine.js';
-import { evalText } from './coach.js';
+
 import { esc, uciMove } from './util.js';
 
 const NAMA = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
@@ -139,7 +139,7 @@ export function explainHtml(x, { title } = {}) {
     <b class="ex-h">${esc(title || `Kenapa ${x.san}?`)}</b>
     <ul class="ex-why">${x.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
     ${x.reply ? `<p><span class="ex-l">Lawan dijangka balas</span> <b>${esc(x.reply.san)}</b>${x.reply.text ? `, ${esc(x.reply.text)}` : ''}.</p>` : ''}
-    ${x.line ? `<p class="pv">Kalau ikut: ${esc(x.line)} <span class="tag">Eval ${esc(evalText(x.evalWhite))}</span></p>` : ''}
+    ${x.line ? `<p class="pv">Kalau ikut: ${esc(x.line)}</p>` : ''}
     ${x.threat ? `<p class="ex-th">${esc(x.threat.text)}</p>` : ''}
   </div>`;
 }

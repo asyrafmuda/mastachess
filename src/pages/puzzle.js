@@ -83,7 +83,7 @@ function zDone() {
   if (Z.pend) { Z.pend = false; zFail(); }
   Z.done = true; Z.wait = false; Z.shapes = [];
   if (Z.p.my) {
-    if (!Z.failed) { scheduleMine(Z.p.id, true); sfx('ok'); }
+    if (!Z.failed) { if(store.rapidPlan)store.rapidPlan.mineDay=new Date().toLocaleDateString('sv'); scheduleMine(Z.p.id, true); sfx('ok'); }
     bump('puz');
     act({ kind: 'mine', clean: !Z.failed });
     Z.kind = Z.failed ? '' : 'ok'; Z.head = Z.failed ? 'Selesai' : 'Betul'; Z.text = Z.failed ? '' : 'Kali ni kau jumpa move yang betul.';

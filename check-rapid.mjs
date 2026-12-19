@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {planFor} from './src/core/rapid.js';
+const profile={kid:'a',owner:'x'};
+const s={rapidPlan:{...profile,start:'2026-12-19'},games:[]};
+const now=new Date(2026,11,19,12);
+for(const other of [null,{kid:'b',owner:'x'},{kid:'a',owner:'y'}])assert.equal(planFor(s,other,now),null);
+assert.equal(planFor({},profile,now),null);
+assert.equal(planFor(s,profile,now).done,0);
+s.games=[{tc:'3 min',date:+now}];assert.equal(planFor(s,profile,now).done,0);
+s.games.push({tc:'15+10',date:+now});s.rapidPlan.mineDay=s.rapidPlan.replayDay=s.rapidPlan.noteDay=s.rapidPlan.start;
+s.knightPractice={days:{'2026-12-19':{ok:5}}};s.focusTraining={days:{'2026-12-19':{correct:5}}};
+assert.equal(planFor(s,profile,now).done,5);
+assert.equal(planFor(s,profile,now).tasks[1][0],'puzzle-silap');
+assert.equal(planFor(s,profile,new Date(2026,11,20,12)).done,0);
+assert.deepEqual(Array.from({length:8},(_,i)=>planFor(s,profile,new Date(2026,11,19+i,12)).cat.slice(4)),['italian','caro','italian','qgd','caro','italian','caro','italian']);
+console.log('Profile isolation, day rollover, rotation and missions passed');

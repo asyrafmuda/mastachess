@@ -163,6 +163,7 @@ export function lockFor(h) {
     return { what: `Game juara: ${c ? c.who : 'juara dunia'}`, why: `Semua ${CHAMPS.length} game juara dunia, dari Morphy sampai Gukesh, dengan mod Teka move.` };
   }
   if (h === 'rush') return { what: 'Puzzle Rush', why: '3 minit, makin lama makin susah. Latihan laju untuk naik rating.' };
+  if (h === 'pelan-rapid') return { what: 'Pelan Rapid 1200', why: 'Lima tugas harian ikut silap kau sendiri, peraturan harian dan laporan mingguan Rapid rated.' };
   if (h === 'puzzle-silap') return { what: 'Silap aku', why: 'Setiap blunder dalam game kau jadi puzzle, ulang sampai tak silap lagi.' };
   if ((m = /^pz-.+-(\d+)$/.exec(h)) && stageLocked(+m[1])) return { what: `Stage puzzle level ${m[1]}`, why: `Level ${FREE.stage + 1} hingga 10 untuk setiap tema puzzle.` };
   if ((m = /^kira-(\d+)$/.exec(h)) && kiraLocked(+m[1])) return { what: `Kira dalam kepala level ${m[1]}`, why: 'Semua 4 level latihan kira dan bayang tanpa papan bergerak.' };

@@ -1,3 +1,5 @@
+import {currentPlan,planCard} from './rapid.js';
+import { focusCard } from './focus.js';
 // Page Utama. Kali pertama: tanya dah reti main ke belum. Lepas tu: sambutan + target hari ni, langkah seterusnya
 // dalam laluan, line terakhir, dan repertoire. Pemain yang masih belajar asas dapat skrin ringkas (kidHome).
 import { esc, sideName } from '../core/util.js';
@@ -76,7 +78,7 @@ function saveScreen() {
     <div class="wl-top"><span class="onb-step">Langkah 2 dari 2</span></div>
     <h1>Simpan progress kau${nm ? `, ${esc(nm)}` : ''}.</h1>
     <p class="wl-sub">Buat akaun percuma guna no phone. Satu minit je, takde SMS.</p>
-    <ul class="onb-why">
+      <ul class="onb-why">
       <li>${icon('cloud')}<span>Progress selamat walaupun tukar phone atau clear browser</span></li>
       <li>${icon('f-family')}<span>Satu akaun untuk satu keluarga, sampai 10 pemain</span></li>
       <li>${icon('f-crown')}<span>Boleh naik ke Masta Pro bila-bila masa</span></li>
@@ -220,6 +222,16 @@ export default {
   },
   render() {
     if (session() && !activeLink()) return whoScreen();
+    if (currentPlan()){
+      const nm=playerName(), sv=streakView();
+      return `<section class="page home clean-home">${topbar()}
+      <header class="hello-row"><div><p class="hello-sub">${greet()}${nm?', '+esc(nm):''}</p><h1>Latihan hari ini</h1></div>
+      <a href="#lencana" class="streak on">${icon('f-fire')} ${sv.cur} hari</a></header>
+      ${flash()}
+      <div class="daily-grid"><div>${planCard(true)}</div><aside>
+      <section class="mc-panel"><h2>Ruang latihan</h2>${[['game','Game aku','Import dan ulang posisi'],['opening','Koleksi opening','Semua variasi'],['analisis','Papan analisis','Cuba langkah lain'],['laluan','Laluan belajar','Pelajaran ikut tahap']].map(([h,t,d])=>`<a class="daily-link" href="#${h}"><b>${t} →</b><small>${d}</small></a>`).join('')}</section>
+      <a href="#lencana" class="daily-link"><b>${sv.done?'Streak hari ini dijaga':'Rekod streak'} →</b><small>Lihat konsistensi, XP dan lencana</small></a>${installCard()}</aside></div></section>`;
+    }
     if (!store.start) return welcome();
     if (store.onb === 'save' && !session()) return saveScreen();
     const nx = nextStep();
@@ -264,10 +276,11 @@ export default {
               <a href="#endgame"><b>${passed}<i>/${ENDGAMES.length}</i></b><span>Endgame</span><small>Lulus lawan engine</small></a>
             </div></section>
           ${communityCard(communityLink())}
-          <section class="panel"><div class="panel-h"><h2>Repertoire kau</h2><a href="#opening">Ubah</a></div>${focus ? `<p class="rep-focus">${icon('f-puzzle')}<span>Mod fokus: bawah ${FOCUS_AT}, puzzle lagi penting dari opening. Cukup satu opening setiap warna.</span></p>` : ''}<div class="rep2">${repList(GROUPS[0], 'w')}${repList(GROUPS[1], 'b')}</div></section>
+          <section class="panel"><div class="panel-h"><h2>Repertoire kau</h2><a href="#opening">Ubah</a></div>${focus ? `<p class="rep-focus">${icon('f-puzzle')}<span>Pilihan ringkas untuk rujukan. Latihan harian ada di atas.</span></p>` : ''}<div class="rep2">${repList(GROUPS[0], 'w')}${repList(GROUPS[1], 'b')}</div></section>
           <nav class="quick">
             <a href="#duo">${icon('pawn')}<span><b>2 pemain</b><small>Lawan kawan dalam satu phone</small></span></a>
             <a href="#game">${icon('list')}<span><b>Game aku</b><small>Review dan import game</small></span></a>
+            <a href="#fokus">${icon('bulb')}<span><b>Coach</b><small>Corak silap dari game kau dan latihan untuknya</small></span></a>
             <a href="#analisis">${icon('search')}<span><b>Analisis</b><small>Move terbaik dan kenapa</small></span></a>
             <a href="#juara">${icon('f-crown')}<span><b>Belajar dari juara</b><small>Game juara dunia, move demi move</small></span></a>
             <a href="#akaun">${icon('f-family')}<span><b>Akaun</b><small>Simpan progress dalam cloud</small></span></a>

@@ -25,18 +25,18 @@ function newsLine(v) {
 export function streakCard() {
   const v = streakView();
   const got = Object.keys(store.badges || {}).length;
-  const need = v.done ? '' : v.repair ? '' : v.cur ? 'Siapkan 1 misi hari ni untuk sambung streak.' : 'Siapkan 1 misi untuk mula streak.';
-  const repair = v.repair ? `<div class="sk-repair">${icon('f-fire')}<span><b>Pulihkan streak ${v.repair.before} hari</b><small>Semalam terlepas. Siapkan ${v.repair.need} misi hari ni (${Math.min(v.repair.have, v.repair.need)}/${v.repair.need}) dan streak kau sambung balik.</small></span></div>` : '';
+  const need = v.done ? '' : v.repair ? '' : v.cur ? 'Siapkan 1 aktiviti hari ni untuk sambung streak.' : 'Siapkan 1 aktiviti untuk mula streak.';
+  const repair = v.repair ? `<div class="sk-repair">${icon('f-fire')}<span><b>Pulihkan streak ${v.repair.before} hari</b><small>Semalam terlepas. Siapkan ${v.repair.need} aktiviti hari ni (${Math.min(v.repair.have, v.repair.need)}/${v.repair.need}) dan streak kau sambung balik.</small></span></div>` : '';
   const pzLeft = CONFIG.puzzlesPerUnit - (v.puzzles % CONFIG.puzzlesPerUnit);
   return `<section class="panel sk-card ${v.done ? 'done' : ''}">
     <div class="sk-top">
       <span class="sk-flame ${v.cur ? 'on' : ''}">${icon('f-fire')}<b>${v.cur}</b></span>
-      <span class="sk-t"><b>${v.cur ? `Streak ${v.cur} hari` : 'Belum ada streak'}</b><small>${v.done ? 'Misi hari ni siap. Jumpa esok!' : esc(need)}</small></span>
+      <span class="sk-t"><b>${v.cur ? `Streak ${v.cur} hari` : 'Belum ada streak'}</b><small>${v.done ? 'Streak hari ini dijaga.' : esc(need)}</small></span>
       <span class="sk-frz" aria-label="${v.frz} freeze">${frzIcons(v.frz)}</span>
     </div>
     ${newsLine(v)}
     ${repair}
-    ${v.done ? '' : `<p class="sk-how">Misi = 1 line drill, 1 pelajaran asas, 1 endgame, 1 game lawan bot, atau ${CONFIG.puzzlesPerUnit} puzzle baru betul${v.puzzles % CONFIG.puzzlesPerUnit ? ` (tinggal ${pzLeft} lagi)` : ''}.</p>`}
+    ${v.done ? '' : `<p class="sk-how">Aktiviti streak = 1 line drill, 1 pelajaran asas, 1 endgame, 1 game lawan bot, atau ${CONFIG.puzzlesPerUnit} puzzle baru betul${v.puzzles % CONFIG.puzzlesPerUnit ? ` (tinggal ${pzLeft} lagi)` : ''}.</p>`}
     <div class="sk-foot"><a href="#lencana">${icon('f-medal')}<span>${got}/${BADGES.length} lencana</span></a><a href="#kawan">${icon('f-chart')}<span>${v.week} XP minggu ni</span></a></div>
   </section>`;
 }
@@ -81,10 +81,10 @@ export default {
       </div>
       <details class="panel sk-rules"><summary>Cara streak berfungsi</summary>
         <ul>
-          <li>Siapkan 1 misi sehari: 1 line drill, 1 pelajaran asas, 1 endgame lulus, 1 game lawan bot (16 ply ke atas), atau ${CONFIG.puzzlesPerUnit} puzzle baru yang betul tanpa silap.</li>
+          <li>Siapkan 1 aktiviti sehari: 1 line drill, 1 pelajaran asas, 1 endgame lulus, 1 game lawan bot (16 ply ke atas), atau ${CONFIG.puzzlesPerUnit} puzzle baru yang betul tanpa silap.</li>
           <li>Hari ikut waktu Malaysia, bertukar pukul 12 tengah malam.</li>
           <li>Freeze selamatkan streak kalau kau terlepas sehari, dipakai sendiri. Simpan paling banyak ${CONFIG.freezeMax}. Dapat 1 setiap kali streak sampai ${CONFIG.freezeEvery}, ${CONFIG.freezeEvery * 2}, ${CONFIG.freezeEvery * 3} hari dan seterusnya.</li>
-          <li>Terlepas sehari tanpa freeze? Esoknya siapkan ${CONFIG.repairUnits} misi dan streak sambung balik. Boleh sekali dalam ${CONFIG.repairGapDays} hari.</li>
+          <li>Terlepas sehari tanpa freeze? Esoknya siapkan ${CONFIG.repairUnits} aktiviti dan streak sambung balik. Boleh sekali dalam ${CONFIG.repairGapDays} hari.</li>
         </ul></details>
       ${groups}
     </section>`;

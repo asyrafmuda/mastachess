@@ -16,6 +16,12 @@ export const PROF = (() => {
 const saveProf = () => { try { localStorage.setItem(PKEY, JSON.stringify(PROF)); } catch (e) { /* tak apa */ } };
 export const KEY = PROF.list.find((x) => x.id === PROF.active).key;
 // Senarai profil dengan nama dan rating puzzle (dibaca terus dari simpanan setiap profil).
+export function localTraining(owner, kid) {
+  const p=PROF.list.find(x=>x.owner===owner && x.kid===kid);
+  if(!owner||!kid||!p)return null;
+  const s=p.id===PROF.active ? store : readJSON(p.key);
+  return s?.focusTraining?.days || null;
+}
 export function profiles() {
   return PROF.list.map((x) => {
     const s = x.id === PROF.active ? store : readJSON(x.key) || {};
