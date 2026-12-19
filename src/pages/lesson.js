@@ -1,3 +1,4 @@
+import {planFor} from '../core/rapid.js';import {activeLink} from '../core/cloud.js';
 // Skrin satu line, tiga fasa:
 //   1. Belajar (learn): anak panah tunjuk move kau, kau gerak sendiri, lawan jalan auto, penerangan setiap move.
 //   2. Cuba (try): takde anak panah. Salah boleh cuba lagi, ada Hint. Tak dikira.
@@ -45,6 +46,17 @@ function nextInCourse(x) {
   const cand = [...order.slice(i + 1), ...order.slice(0, Math.max(0, i))].filter((y) => y.id !== x.id && lvOpen(x.cat, lvOf(y)));
   return cand.find((y) => !ready(y)) || null;
 }
+// Line seterusnya dalam kumpulan tanpa course (Trap, Elak trap, Asas, Game GM): ikut susunan senarai dalam page Opening,
+// line yang belum hafal dulu. Kalau semua dah hafal, terus ke line selepasnya. Tak pernah keluar dari kumpulan tu.
+function nextInGroup(x) {
+  const g = groupOf(x.cat);
+  if (isRep(x) || !g.cats.includes(x.cat)) return null;
+  const order = g.cats.flatMap(lessonsIn);
+  const i = order.findIndex((y) => y.id === x.id);
+  if (i < 0 || order.length < 2) return null;
+  const rest = [...order.slice(i + 1), ...order.slice(0, i)];
+  return rest.find((y) => statusOf(y) !== 'full') || rest[0];
+}
 
 // ───────── sesi: practice satu level, atau ujian opening ─────────
 // SESS = { kind: 'level' | 'exam', cat, n, ids, k, res: [{ id, mistakes, hints }] }
@@ -91,6 +103,11 @@ export function nextDrill() {
     const nx = nextInCourse(L);
     if (nx) return openLesson(nx.id, phaseFor(nx));
     return navigate('op-' + L.cat);
+  }
+  // Trap, Elak trap, Asas, Game GM: kekal dalam kumpulan yang sama, bukan lompat ke opening lain.
+  if (onLesson) {
+    const nx = nextInGroup(L);
+    if (nx) return openLesson(nx.id, phaseFor(nx));
   }
   // Ulangan berjadual dulu: line yang dah sampai masa ulang.
   const due = dueLines(LESSONS).filter((x) => x.id !== curId);
@@ -269,6 +286,8 @@ function finishDrill() {
   }
   sfx(clean ? 'win' : 'ok');
   if (clean) p.perfect++;
+  const personal=planFor(store,activeLink());
+  if(clean && personal && L.cat===personal.cat)store.rapidPlan.clean=personal.day;
   bump('drill');
   act({ kind: 'drill', first: p.runs === 1 });
   const nextDue = scheduleLine(L.id, clean);
@@ -396,6 +415,8 @@ function nextStep() {
     const nx = nextInCourse(L);
     return nx ? { short: 'Line seterusnya', long: `Seterusnya: ${esc(nx.name)}` } : { short: 'Balik ke course', long: 'Balik ke course' };
   }
+  const nx = nextInGroup(L);
+  if (nx) return { short: 'Line seterusnya', long: `Seterusnya: ${esc(nx.name)}` };
   return { short: 'Line lain', long: isRep(L) ? `Line ${esc(catShort(L.cat))} lain` : 'Line lain' };
 }
 

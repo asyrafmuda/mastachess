@@ -55,7 +55,7 @@ export function act(ev, extra) {
   const r = record(s, ev, Date.now());
   save();
   if (r.repaired) toast('Streak dipulihkan', `${s.cur} hari. Hebat, kau tak putus asa!`, 'fire');
-  else if (r.up) toast(s.cur === 1 && was === 0 ? 'Streak bermula' : 'Misi hari ni siap', `Streak ${s.cur} hari`, 'fire');
+  else if (r.up) toast(s.cur === 1 && was === 0 ? 'Streak bermula' : 'Streak hari ini dijaga', `Streak ${s.cur} hari`, 'fire');
   if (r.freeze) setTimeout(() => toast('Dapat freeze', 'Freeze selamatkan streak kau kalau terlepas sehari.', 'ice'), 1200);
   checkBadges(extra);
   return r;

@@ -9,16 +9,16 @@ import { Chess } from 'chess.js';
 import { store, save } from './store.js';
 import { engineSearch } from './engine.js';
 
-export const MAX_GAMES = 80;
+export const MAX_GAMES = 200;
 export const gameById = (id) => store.games.find((g) => g.id === id) || null;
 
-export function addGame(g) {
+export function addGame(g, batch=false) {
   const i = store.games.findIndex((x) => x.id === g.id);
   if (i >= 0) store.games[i] = { ...g, an: store.games[i].an || g.an };
   else store.games.push(g);
   store.games.sort((a, b) => b.date - a.date);
   if (store.games.length > MAX_GAMES) store.games.length = MAX_GAMES;
-  save();
+  if(!batch)save();
   return g;
 }
 
@@ -84,6 +84,10 @@ export const job = JOB;
 
 export function analyzeGame(g, onStep) {
   if (g.an) return Promise.resolve(g.an);
+  if(JOB.running && JOB.gid!==g.id){
+    JOB.want=false;
+    return JOB.promise.then(()=>gameById(g.id)===g?analyzeGame(g,onStep):null);
+  }
   if (JOB.gid !== g.id) Object.assign(JOB, { gid: g.id, k: 0, ev: [], best: [] });
   JOB.want = true;
   JOB.onStep = onStep;
@@ -93,13 +97,14 @@ export function analyzeGame(g, onStep) {
     const { fens, hv } = replay(g);
     JOB.n = fens.length;
     while (JOB.k < fens.length) {
-      if (!JOB.want || JOB.gid !== g.id) { JOB.running = false; return null; }
+      if (!JOB.want || JOB.gid !== g.id || gameById(g.id)!==g) { JOB.running = false; return null; }
       const i = JOB.k, c = new Chess(fens[i]);
       if (c.isCheckmate()) { JOB.ev[i] = c.turn() === 'w' ? -10000 : 10000; JOB.best[i] = ''; }
       else if (c.isGameOver()) { JOB.ev[i] = 0; JOB.best[i] = ''; }
       else {
         const r = await engineSearch(fens[i], { depth: 14, ms: 700, queue: true });
-        const sc = r && r.score != null ? r.score : 0;
+        if(!JOB.want||!Number.isFinite(r?.score)||gameById(g.id)!==g){JOB.running=false;return null;}
+        const sc = r.score;
         JOB.ev[i] = c.turn() === 'w' ? sc : -sc;
         JOB.best[i] = r && r.best && r.best.length >= 4 ? r.best : '';
       }
@@ -119,7 +124,7 @@ export function analyzeGame(g, onStep) {
     g.an = an;
     JOB.running = false; JOB.gid = null;
     return an;
-  })();
+  })().catch(()=>{JOB.running=false;JOB.gid=null;return null;});
   return JOB.promise;
 }
 export const pauseAnalysis = () => { JOB.want = false; };
@@ -160,6 +165,7 @@ export function minePuzzle(id) {
 
 // ───────── Import ─────────
 const tcText = (tc) => { if (!tc || tc === '-') return ''; const [b, i] = String(tc).split('+'); const m = Math.round(+b / 60); return i && +i ? `${m}+${i}` : `${m} min`; };
+import { clocks } from './training.js';
 function pgnMoves(pgn) {
   const c = new Chess();
   c.loadPgn(pgn);
@@ -178,10 +184,10 @@ export async function importChessCom(user) {
     const r = await fetch(url);
     if (!r.ok) continue;
     games = games.concat((await r.json()).games || []);
-    if (games.length >= 20) break;
+    if (games.length >= 100) break;
   }
   const std = (x) => x.rules === 'chess' && x.pgn && (!x.initial_setup || x.initial_setup.startsWith('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR'));
-  games = games.filter(std).sort((a, b) => b.end_time - a.end_time).slice(0, 20);
+  games = games.filter(std).sort((a, b) => b.end_time - a.end_time).slice(0, 100);
   let n = 0;
   for (const x of games) {
     let moves = '';
@@ -194,16 +200,16 @@ export async function importChessCom(user) {
     const op = x.eco ? decodeURIComponent(x.eco.split('/').pop() || '').replace(/-/g, ' ').replace(/\s\d+\..*$/, '') : '';
     const id = 'cc' + ((x.url || '').split('/').pop() || x.uuid || x.end_time);
     const had = gameById(id);
-    addGame({ id, src: 'chesscom', date: (x.end_time || 0) * 1000, white: w.username, black: b.username, wr: w.rating, br: b.rating, user, result: res2, how: CC_HOW[loser] || '', tc: tcText(x.time_control), moves, url: x.url || '', opening: op, an: had ? had.an : undefined });
+    addGame({ id, src: 'chesscom', rated:x.rated, speed:x.time_class, date: (x.end_time || 0) * 1000, white: w.username, black: b.username, wr: w.rating, br: b.rating, user, result: res2, how: CC_HOW[loser] || '', tc: tcText(x.time_control), clocks: clocks(x.pgn,x.time_control,moves.split(' ').length), moves, url: x.url || '', opening: op, an: had ? had.an : undefined },true);
     if (!had) n++;
   }
-  return { found: games.length, added: n };
+  save();return { found: games.length, added: n };
 }
 
 const LI_HOW = { mate: 'checkmate', resign: 'menyerah', outoftime: 'masa habis', timeout: 'tinggal game', draw: 'seri', stalemate: 'stalemate', noStart: 'tak mula' };
 export async function importLichess(user) {
   const u = user.trim();
-  const res = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=20&opening=true&moves=true&clocks=false&evals=false`, { headers: { Accept: 'application/x-ndjson' } });
+  const res = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=100&opening=true&moves=true&clocks=false&evals=false`, { headers: { Accept: 'application/x-ndjson' } });
   if (res.status === 404) throw new Error('Username Lichess tu tak jumpa.');
   if (!res.ok) throw new Error('Lichess tak jawab. Cuba lagi sekejap.');
   const rows = (await res.text()).split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean);
@@ -217,8 +223,8 @@ export async function importLichess(user) {
     const id = 'li' + x.id;
     const had = gameById(id);
     const cl = x.clock ? tcText(`${x.clock.initial}+${x.clock.increment}`) : '';
-    addGame({ id, src: 'lichess', date: x.lastMoveAt || x.createdAt, white: wn, black: bn, wr: w.rating, br: b.rating, user, result: x.winner === 'white' ? '1-0' : x.winner === 'black' ? '0-1' : '1/2-1/2', how: LI_HOW[x.status] || '', tc: cl, moves: x.moves, url: 'https://lichess.org/' + x.id, opening: x.opening ? x.opening.name : '', an: had ? had.an : undefined });
+    addGame({ id, src: 'lichess', rated:x.rated, speed:x.speed, date: x.lastMoveAt || x.createdAt, white: wn, black: bn, wr: w.rating, br: b.rating, user, result: x.winner === 'white' ? '1-0' : x.winner === 'black' ? '0-1' : '1/2-1/2', how: LI_HOW[x.status] || '', tc: cl, moves: x.moves, url: 'https://lichess.org/' + x.id, opening: x.opening ? x.opening.name : '', an: had ? had.an : undefined },true);
     if (!had) n++;
   }
-  return { found, added: n };
+  save();return { found, added: n };
 }

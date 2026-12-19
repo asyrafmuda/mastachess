@@ -17,3 +17,8 @@ Claude outputs/
 
 # Alat local Claude (server ujian)
 .claude/
+
+# Penjana dan isi buku berbayar. Repo ni public, jadi jangan commit.
+tools/buku-*
+tools/semak-*
+tools/cari-kritikal.mjs

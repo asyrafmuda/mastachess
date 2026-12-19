@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {clocks,remaining,weekly,diagnose} from './src/core/training.js';
+import {dateKey} from './src/core/focus.js';
+const pgn = '1. f3 {[%clk 0:03:00]} e5 {[%clk 0:02:59.1]} 2. g4 {[%clk 0:02:39]} Qh4# {[%clk 0:02:58]}';
+const game={moves:'f3 e5 g4 Qh4#',user:'w',clocks:clocks(pgn,'180',4)};
+assert.equal(clocks(pgn,'180',5),undefined);
+assert.equal(clocks(pgn,'invalid',4),undefined);
+for(const [i,[w,b]] of [[180,180],[180,180],[180,179.1],[159,179.1],[159,178]].entries())
+  assert.deepEqual(remaining(game,i),{w:w*1000,b:b*1000,inc:0});
+assert.equal(diagnose(game)[0].issue,'Mate satu langkah');
+assert.equal(diagnose(game)[0].seconds,21);
+assert.equal(remaining({},3),undefined);
+assert.equal(remaining({...game,clocks:clocks(pgn,'180+2',4)},2).inc,2000);
+assert.equal(diagnose({moves:'e4 e5 Bc4 Bc5 Qf3 f6 c3 Nc6 b4 Nh6 h3 a6 bxc5 d6',user:'b'})[0].issue,'Buah dimakan tanpa balasan terus');
+const days={[dateKey()]:{count:2,correct:1,seconds:7}};
+assert.equal(weekly(days).correct,1);
+assert.equal(weekly(days,7).count,0);
+console.log('Training checks passed');
+const loss={user:'b',moves:'b3 e5 Bb2 Nc6 e3 d6 Bb5 Nf6 Nc3 Bd7 Nge2 a6 Bxc6 Bxc6 O-O Be7 Ng3 O-O d4 h6 d5 Nxd5 Nxd5 Bxd5 Qxd5 Bh4 Qxb7 Qg5 Qxc7 f5 Qxd6 f4 Qd5+ Kh8 Ne4 f3 Nxg5 fxg2 Rfe1 Bxg5 Re2 Rad8 Qxe5 Rde8 Qxg7#'};
+assert.equal(diagnose(loss).find(p=>p.i===35).issue,'Pertukaran kurang nilai');
+assert.equal(diagnose(loss).at(-1).issue,'Mate satu langkah');

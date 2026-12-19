@@ -1,5 +1,6 @@
 // Main lawan bot yang main macam manusia (src/core/bots.js), dengan jam dan Masta yang tegur silap.
 // Game yang habis disimpan dalam Game aku; Review buka analisis penuh (src/pages/analysis.js).
+import {loose} from '../core/safety.js';
 import { Chess } from 'chess.js';
 import { esc, pick, sideName, uciMove, sleep } from '../core/util.js';
 import { LESSONS } from '../core/data.js';
@@ -16,13 +17,14 @@ import { icon, glyphHtml, movesGrid, say, gtabs } from '../core/ui.js';
 import { explainMove, explainHtml, explainShapes, readMove, readHtml } from '../core/explain.js';
 import { addGame } from '../core/games.js';
 import { playerName, initial } from '../core/profile.js';
-import { evalText, gradeHtml } from '../core/coach.js';
+import {whiteScore, positionBar, openingGuide} from '../core/position.js';
+import { gradeHtml } from '../core/coach.js';
 
 const P = { eval: null, game: new Chess(), user: 'w', busy: false, over: '', shapes: [], engineErr: false, counted: false, verdict: null, pending: false, guide: null, chat: '', clock: null, saved: null };
 const bot = () => botByLv(store.level || 3);
 
 // ───────── jam ─────────
-export const TC = [['none', 'Tanpa jam', 0, 0], ['10', '10 min', 600, 0], ['5', '5 min', 300, 0], ['3+2', '3+2', 180, 2]];
+export const TC = [['none', 'Tanpa jam', 0, 0], ['15+10','15+10',900,10], ['10', '10 min', 600, 0], ['5', '5 min', 300, 0], ['3+2', '3+2', 180, 2]];
 let tick = null;
 const fmt = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 function clockNew() {
@@ -77,7 +79,7 @@ function saveGame(userWon) {
   const res = userWon === null ? '1/2-1/2' : (userWon === true) === (P.user === 'w') ? '1-0' : '0-1';
   const how = P.game.isCheckmate() ? 'checkmate' : P.over.includes('Masa') ? 'masa habis' : P.over.includes('menyerah') ? 'menyerah' : userWon === null ? 'seri' : '';
   const tc = (TC.find((x) => x[0] === (store.tc || 'none')) || TC[0]);
-  const g = { id: 'b' + Date.now().toString(36), src: 'bot', date: Date.now(), white: P.user === 'w' ? me : b.name, black: P.user === 'b' ? me : b.name, wr: P.user === 'w' ? null : b.rating, br: P.user === 'b' ? null : b.rating, user: P.user, result: res, how, tc: tc[2] ? tc[1] : '', moves: h.join(' ') };
+  const g = { id: 'b' + Date.now().toString(36), src: 'bot', date: Date.now(), white: P.user === 'w' ? me : b.name, black: P.user === 'b' ? me : b.name, wr: P.user === 'w' ? null : b.rating, br: P.user === 'b' ? null : b.rating, user: P.user, result: res, how, rescues:P.savedCount||0, tc: P.practice?'Latihan opening':P.replayClock ? 'Baki asal' : tc[2] ? tc[1] : '', moves: h.join(' ') };
   addGame(g);
   P.saved = g.id;
 }
@@ -127,7 +129,7 @@ async function coachJudge(fenBefore, mv, wasBook) {
   const ml = await moveLoss(fenBefore, uci, fenAfter);
   if (t !== T.n) return;
   const fl = ml ? flagMove(ml, mv.color, fenBefore, fenAfter) : null;
-  if (ml) P.eval = mv.color === 'w' ? ml.userVal : -ml.userVal;
+
   if (!fl || !fl.flagged) {
     if (ml && uci === ml.a0.best) P.verdict = { kind: 'ok', head: `${mv.san} is the best move`, grade: 'best', text: '' };
     else if (ml && ml.a0.best) {
@@ -179,23 +181,31 @@ async function showGuide() {
   const stale = () => P.game.fen() !== fen || !here() || P.pending;
   P.guide = { fen, ex: null }; render();
   const a = await analyze(fen);
-  if (stale() || !a.best) return;
+  if(stale())return;
+  if(!a.best){P.guide=null;P.engineErr=true;render();return;}
   P.shapes = [{ orig: a.best.slice(0, 2), dest: a.best.slice(2, 4), brush: 'green' }];
   render();
   const ex = await explainMove(fen, a.best);
   if (stale() || !P.guide || P.guide.fen !== fen) return;
-  P.guide.ex = ex;
+  if(ex)P.guide.ex=ex;else P.guide=null;
   if (ex) P.shapes = explainShapes(ex);
   render();
 }
 
-export function newGame(prefix, user) {
+export function newGame(prefix, user, replayClock, practice=false,fromLoss=false) {
   newTick();
   P.game = new Chess();
   for (const s of prefix || []) P.game.move(s);
   P.user = user || P.user; P.eval = null; P.busy = false; P.over = ''; P.shapes = []; P.counted = false; P.won = false; P.verdict = null; P.pending = false; P.guide = null; P.saved = null; P.read = null;
   P.chat = bot().say.hello;
+  P.fromLoss=fromLoss;P.savedCount=0;P.practice=practice;P.practiceStart=P.game.history().length;
   clockNew();
+  if(practice) P.clock=null;
+  P.replayClock = !!replayClock;
+  if (replayClock) {
+    P.clock = {...replayClock, on:true, t0:null};
+    clockResume();
+  }
   sfx('start');
   AN.clear(); THREATS.clear();
   afterMove();
@@ -229,7 +239,7 @@ function afterMove() {
   if (P.game.turn() !== P.user) { oppTurn(); return; }
   P.busy = false;
   render();
-  if (store.coach.guide) playHint();
+  if (store.coach.guide && !P.practice) playHint();
   else if (coachOn()) analyze(P.game.fen());
 }
 // Baca lawan: lepas bot jalan, Masta terangkan tujuan move dia dan ancaman dia (bukan dalam game berjam).
@@ -246,9 +256,9 @@ async function oppTurn() {
   const h = P.game.history();
   const fenB = P.game.fen();
   let done = false;
-  if (store.script) {
+  if (store.script && !P.practice) {
     const c = bookFor(h, P.user);
-    if (c.length) { await sleep(550); if (t !== T.n) return; P.game.move(pick(c).sans[h.length]); done = true; }
+    if (c.length && !P.practice) { await sleep(550); if (t !== T.n) return; P.game.move(pick(c).sans[h.length]); done = true; }
   }
   if (!done) {
     const b = bot();
@@ -279,7 +289,14 @@ function playUser(orig, dest, promo) {
   const h = P.game.history();
   let mv;
   try { mv = P.game.move({ from: orig, to: dest, promotion: promo }); } catch (e) { render(); return; }
+  if(!timed()&&store.checkFirst){
+    const hits=loose(P.game,mv);
+    if(hits.size&&!confirm('Pasti? Lawan boleh makan di '+[...hits.keys()].join(', ')+' dan kau rugi material. Batal untuk pilih semula.')){
+      P.game.undo();P.savedCount=(P.savedCount||0)+1;render();return;
+    }
+  }
   newTick();
+  if(P.fromLoss&&store.rapidPlan){store.rapidPlan.replayDay=new Date().toLocaleDateString('sv');save();P.fromLoss=false;}
   clockMoved(mv.color);
   P.shapes = []; P.guide = null; P.verdict = null;
   if (!coachOn()) return afterMove();
@@ -287,19 +304,19 @@ function playUser(orig, dest, promo) {
   coachJudge(fenBefore, mv, wasBook);
 }
 function playUndo() {
-  if (!P.game.history().length || timed()) return;
+  if (!P.game.history().length || timed() || (P.practice && P.game.history().length<=P.practiceStart)) return;
   newTick();
   P.game.undo();
   if (P.game.turn() !== P.user && P.game.history().length) P.game.undo();
   P.busy = false; P.over = ''; P.shapes = []; P.pending = false; P.guide = null;
-  if (P.verdict && P.verdict.kind === 'no') P.verdict = { kind: '', head: 'Cuba lagi', text: P.verdict.text };
+  P.verdict=null;P.read=null;
   if (P.game.turn() !== P.user) oppTurn(); else render();
 }
 function playHint() {
   if (P.busy || P.over || P.pending || P.game.turn() !== P.user || timed()) return;
   const h = P.game.history();
   const c = bookFor(h, P.user);
-  if (c.length) {
+  if (c.length && !P.practice) {
     const seen = new Set();
     P.shapes = [];
     for (const L of c) { const m = L.line[h.length]; if (!seen.has(m.san)) { seen.add(m.san); P.shapes.push({ orig: m.from, dest: m.to, brush: 'yellow' }); } }
@@ -313,16 +330,17 @@ function settings() {
   const tn = store.coach.tone;
   const vsel = pickVoice();
   const b = bot(), st = (store.botStats || {})[b.id];
-  const tcName = (TC.find((x) => x[0] === (store.tc || 'none')) || TC[0])[1];
+  const tcName = P.practice ? 'Latihan tanpa jam' : P.replayClock ? 'Baki asal' : (TC.find((x) => x[0] === (store.tc || 'none')) || TC[0])[1];
   return `<details class="settings" ${(setOpen ?? !P.game.history().length) ? 'open' : ''}><summary>${icon('gear')}Tetapan game<span>${sideName(P.user)}, lawan ${esc(b.name)}, ${tcName}</span></summary>
     <div class="field"><span>Pilih lawan</span><div class="bots">${BOTS.map((x) => `<button class="bot-pick" data-act="pickbot" data-lv="${x.lv}" aria-pressed="${x.lv === b.lv}"><span class="bot-av" style="--c:${x.color}">${initials(x.name)}</span><span><b>${esc(x.name)}${lockTag(botLocked(x.lv))}</b><small>${x.rating}, ${esc(x.style)}</small></span></button>`).join('')}</div>
       <small class="hint">${esc(b.blurb)}${st ? ` Rekod kau: menang ${st.w}, kalah ${st.l}, seri ${st.d}.` : ''}</small>
       ${P.proBot && botLocked(P.proBot) ? `<div class="pro-inline">${icon('lock')}<span><b>${esc(botByLv(P.proBot).name)} (${botByLv(P.proBot).rating}) untuk Masta Pro</b><small>Lawan semua 8 bot sampai Masta Bot 2400. RM${esc(PRICE())} sekali bayar.</small></span><a class="btn small primary" href="#pro">Dapatkan Pro</a></div>` : ''}</div>
     <div class="field"><span>Kau main</span><div class="seg"><button data-act="color" data-c="w" aria-pressed="${P.user === 'w'}">Putih</button><button data-act="color" data-c="b" aria-pressed="${P.user === 'b'}">Hitam</button></div></div>
-    <div class="field"><span>Jam</span><div class="seg seg4">${TC.map(([k, n]) => `<button data-act="tc" data-v="${k}" aria-pressed="${(store.tc || 'none') === k}">${n}</button>`).join('')}</div>
+    <div class="field"><span>Jam</span><div class="seg mc-times">${TC.map(([k, n]) => `<button data-act="tc" data-v="${k}" aria-pressed="${(store.tc || 'none') === k}">${n}</button>`).join('')}</div>
       <small class="hint">Dengan jam: macam game sebenar. Takde undo, takde hint, Masta cuma komen.</small></div>
     <div class="field"><span>Masta (komen masa main)</span><div class="seg seg4">${[['off', 'Off'], ['gentle', 'Lembut'], ['strict', 'Strict'], ['savage', 'Savage']].map(([k, n]) => `<button data-act="tone" data-t="${k}" aria-pressed="${tn === k}">${n}</button>`).join('')}</div>
     ${tn === 'savage' ? '<small class="hint">Savage guna bahasa kasar dalam English, termasuk suara.</small>' : ''}</div>
+    <label class="check"><input type="checkbox" data-act="meter" ${store.coach.meter!==false?'checked':''}><span>Bar posisi tanpa jam · + Putih, − Hitam. Anggaran enjin, bukan peratus menang.</span></label>
     <label class="check"><input type="checkbox" data-act="read" ${store.coach.read !== false ? 'checked' : ''}><span>Baca lawan: terangkan setiap move lawan dan apa yang dia ugut.</span></label>
     <label class="check"><input type="checkbox" data-act="guide" ${store.coach.guide ? 'checked' : ''}><span>Tunjuk move terbaik dan threat lawan sebelum aku jalan.</span></label>
     <label class="check"><input type="checkbox" data-act="script" ${store.script ? 'checked' : ''}><span>Lawan ikut skrip line buku selagi move aku padan.</span></label>
@@ -331,6 +349,24 @@ function settings() {
   </details>`;
 }
 
+// Discard stale engine replies after undo, navigation or a new game.
+function meter(){
+ if(timed()||store.coach.meter===false||P.over)return '';
+ const g=P.game,fen=g.fen(),turn=g.turn();
+ if(P.busy && !P.pending)return positionBar(null,true);
+ if(P.eval?.fen!==fen){
+   const entry=P.eval={fen,cp:null,waiting:true};
+   analyze(fen).then(a=>a?.best?whiteScore(turn,a.score):null).catch(()=>null).then(cp=>{
+     if(P.eval!==entry)return;
+     entry.cp=cp;entry.waiting=false;
+     if(here()&&P.game===g&&g.fen()===fen&&!P.over&&!timed()&&store.coach.meter!==false){
+       const el=document.getElementById('bot-meter');
+       if(el)el.innerHTML=positionBar(cp);
+     }
+   });
+ }
+ return `<div id="bot-meter">${positionBar(P.eval.cp,P.eval.waiting)}</div>`;
+}
 function renderGame(h, myTurn) {
   const g = P.game;
   const vd = P.verdict;
@@ -349,10 +385,14 @@ function renderGame(h, myTurn) {
   const rd = P.read && P.read.fen === g.fen() && !P.over ? P.read : null;
   if (rd) side += rd.x ? readHtml(rd.x, bot().name) : '<div class="read"><b class="read-h">Masta tengah baca move lawan…</b></div>';
   const gd = P.guide && P.guide.fen === g.fen() ? P.guide : null;
+  if(myTurn&&!timed()&&(P.practice||coachOn())&&h.length&&(P.practice||!bookFor(h,P.user).length)){
+    const cue=openingGuide(g,h,P.user);
+    if(cue)side=`<div class="radar"><b>${esc(cue.title)} · Apa rancangan kau?</b>${esc(cue.text)}</div>`+side;
+  }
   if (gd) side += gd.ex ? explainHtml(gd.ex, { title: `Move terbaik: ${gd.ex.san}` }) + '<p class="hint">Hijau ialah move terbaik, biru jawapan lawan yang dijangka, merah threat lawan sekarang.</p>' : say('', 'Masta tengah fikir…', ['Cari move terbaik, kenapa, dan threat lawan.']);
   else if (!P.over && !P.pending && g.turn() === P.user) {
     const c = bookFor(h, P.user);
-    if (c.length && h.length && !timed()) {
+    if (c.length && h.length && !timed() && !P.practice) {
       const names = c.slice(0, 4).map((L) => `<a href="#l-${L.id}">${esc(L.name)}</a>`).join(', ');
       side += `<div class="radar"><b>Kau masih dalam line buku</b>${names}${c.length > 4 ? ` dan ${c.length - 4} lagi` : ''}. Tekan Hint kalau lupa move seterusnya.</div>`;
     } else if (!h.length) {
@@ -360,13 +400,14 @@ function renderGame(h, myTurn) {
     }
   }
   side += movesGrid(g.history({ verbose: true }).map((m, i) => ({ san: m.san, color: m.color, num: Math.floor(i / 2) + 1 })), 0, false);
+  if(!timed())side+='<button class="btn" data-act="checkFirst">Semak dulu · '+(store.checkFirst?'Aktif':'Tutup')+'</button>'+(store.checkFirst||P.savedCount?'<p>Diselamatkan '+(P.savedCount||0)+' kali · Sasaran 0. Cuba tutup selepas satu game bersih.</p>':'');
   side += settings();
   const bar = P.over
     ? `<button class="btn" data-act="new">${icon('plus')}Baru</button>
     <button class="btn grow primary" data-act="review" ${P.saved ? '' : 'disabled'}>${icon('eye')}Review</button>
     <button class="btn icon" data-act="flip" aria-label="Pusing papan">${icon('flip')}</button>`
     : `<button class="btn" data-act="new">${icon('plus')}Baru</button>
-    ${timed() ? `<button class="btn grow" data-act="resign" ${!h.length ? 'disabled' : ''}>${icon('flag')}Menyerah</button>` : `<button class="btn" data-act="undo" ${h.length ? '' : 'disabled'}>${icon('undo')}Undo</button>
+    ${timed() ? `<button class="btn grow" data-act="resign" ${!h.length ? 'disabled' : ''}>${icon('flag')}Menyerah</button>` : `<button class="btn" data-act="undo" ${h.length && (!P.practice||h.length>P.practiceStart) ? '' : 'disabled'}>${icon('undo')}Undo</button>
     <button class="btn grow primary" data-act="phint" ${myTurn ? '' : 'disabled'}>${icon('bulb')}Hint</button>`}
     <button class="btn icon" data-act="flip" aria-label="Pusing papan">${icon('flip')}</button>`;
   return { side, bar };
@@ -378,7 +419,7 @@ export default {
   leave() { clockPause(); },
   enter(param, opts) {
     B.mover = onMove;
-    if (opts.prefix) return newGame(opts.prefix, opts.user);
+    if (opts.prefix) return newGame(opts.prefix, opts.user, opts.replayClock, opts.practice,opts.fromLoss);
     clockResume();
     if (opts.fresh || !P.game.history().length || P.over) return newGame([], P.user);
     if (P.game.turn() !== P.user && !P.pending && !P.over) oppTurn();
@@ -398,15 +439,20 @@ export default {
     const top = `<div class="player ${turn(opp)}"><span class="bot-av" style="--c:${b.color}">${initials(b.name)}</span><span class="pl-txt"><b>${esc(b.name)}</b><small>${b.rating}, ${esc(b.style)}</small></span>${clk(opp)}</div>
       ${P.chat ? `<p class="chat">${esc(P.chat)}</p>` : ''}`;
     const nm = playerName() || 'Kau';
-    const foot = `<div class="player ${turn(P.user)}"><span class="avatar" style="background:${profColor()}">${esc(initial())}</span><span class="pl-txt"><b>${esc(nm)}</b><small>Kau main ${sideName(P.user)}${h.length ? `, ${Math.ceil(h.length / 2)} move` : ''}</small></span>${P.eval != null && coachOn() ? `<span class="tag" title="Nilai posisi dari sudut Putih">${evalText(P.eval)}</span>` : ''}${clk(P.user)}</div>`;
+    const foot = `<div class="player ${turn(P.user)}"><span class="avatar" style="background:${profColor()}">${esc(initial())}</span><span class="pl-txt"><b>${esc(nm)}</b><small>Kau main ${sideName(P.user)}${h.length ? `, ${Math.ceil(h.length / 2)} move` : ''}</small></span>${clk(P.user)}</div>`;
     // Phone: papan penuh skrin, jadi ancaman lawan ditunjuk terus bawah papan (kad penuh ada dalam panel bawah).
     const rd = P.read && P.read.x && P.read.fen === P.game.fen() && !P.over ? P.read.x : null;
     const foot2 = rd && rd.threat ? `<p class="read-mini">${icon('eye')}<span><b>${esc(rd.san)}:</b> ${esc(rd.threat)}</span></p>` : '';
     const v = renderGame(h, myTurn);
+    if(P.practice){
+      const played=Math.ceil((h.length-P.practiceStart)/2);
+      v.side=`<div class="row"><a class="btn" href="#fokus">← Coach</a><b>${played>=3?'3 langkah selesai · teruskan jika mahu':played+'/3 langkah selepas opening'}</b></div>`+v.side;
+    }
     const tc = (TC.find((x) => x[0] === (store.tc || 'none')) || TC[0]);
-    return { head, top, foot: foot + foot2, title: `Lawan ${b.name}`, sub: `Rating ${b.rating}${tc[2] ? `, ${tc[1]}` : ''}`, back: '#utama', ...v };
+    return { head, top, foot: meter() + foot + foot2, title: `Lawan ${b.name}`, sub: `Rating ${b.rating}${P.practice ? ', Latihan tanpa jam' : P.replayClock ? ', Baki asal' : tc[2] ? `, ${tc[1]}` : ''}`, back: '#utama', ...v };
   },
   actions: {
+    checkFirst(){store.checkFirst=!store.checkFirst;save();render();},
     new: () => newGame([], P.user),
     undo: () => playUndo(),
     phint: () => playHint(),
@@ -426,7 +472,8 @@ export default {
   },
   onInput(t) {
     const a = t.dataset.act;
-    if (a === 'script') { store.script = t.checked; save(); }
+    if (a === 'meter') {store.coach.meter=t.checked;save();render();}
+    else if (a === 'script') { store.script = t.checked; save(); }
     else if (a === 'read') { store.coach.read = t.checked; save(); if (!t.checked) P.read = null; render(); }
     else if (a === 'guide') { store.coach.guide = t.checked; save(); if (store.coach.guide) playHint(); else { P.shapes = []; P.guide = null; render(); } }
     else if (a === 'voice') { store.coach.voice = t.checked; save(); if (!store.coach.voice && 'speechSynthesis' in window) window.speechSynthesis.cancel(); }

@@ -23,7 +23,7 @@ export default {
     id: 'ak-kenal', cat: 'rep-ale', hero: 'b', name: 'Kenal Alekhine: lawan Modern 4.Nf3', opening: 'Alekhine, Modern', win: 'setup',
     idea: 'Knight ke d5, ...d6 pukul e5. Lawan 4.Nf3, pin dengan ...Bg4, lepas tu ...e6, ...Be7, castle dan ...d5.',
     pgn: `1. e4 Nf6 {Alekhine: serang e4 dengan knight.} 2. e5 Nd5 {Knight ke tengah.} 3. d4 d6 {Pukul pawn e5.} 4. Nf3 Bg4 {Pin knight yang jaga e5.} 5. Be2 e6 6. O-O Be7 7. h3 Bh5 8. c4 Nb6 {Undur ke b6. Knight tekan c4.} 9. Nc3 O-O 10. Be3 d5 {Pukul pawn c4. Struktur macam French, tapi bishop kau di luar.}`,
-    note: 'Engine bagi Putih sedikit kelebihan. Plan: ...dxc4 atau ...Nc6, lepas tu ...Bxf3 dan tekan d4.',
+    note: 'Engine bagi Putih kelebihan (sekitar +1). Plan: ...dxc4 atau ...Nc6, lepas tu ...Bxf3 dan tekan d4.',
   },
   {
     id: 'ak-exch', cat: 'rep-ale', hero: 'b', name: 'Dia tukar: Exchange 5.exd6', opening: 'Alekhine, Exchange', win: 'setup',
